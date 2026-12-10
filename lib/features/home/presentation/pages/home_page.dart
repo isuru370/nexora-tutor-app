@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/sync/auto_sync.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../auth/domain/entities/session.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
@@ -24,7 +25,17 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => sl<ClassesCubit>()..load(),
-      child: Builder(builder: (context) => _build(context)),
+      child: Builder(
+        builder: (context) => AutoSync(
+          // Internet back / app opened: send offline saves, refresh the login
+          onSync: () async {
+            final auth = context.read<AuthCubit>();
+            if (auth.state.isOffline) await auth.refresh();
+            await context.read<ClassesCubit>().syncIfNeeded();
+          },
+          child: _build(context),
+        ),
+      ),
     );
   }
 

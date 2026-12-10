@@ -7,6 +7,7 @@ import 'package:nexora_tutor/features/classes/data/models/tutor_class_model.dart
 import 'package:nexora_tutor/features/classes/data/repositories/class_repository_impl.dart';
 import 'package:nexora_tutor/features/classes/domain/entities/tutor_class.dart';
 import 'package:nexora_tutor/features/classes/domain/usecases/class_usecases.dart';
+import 'package:nexora_tutor/features/classes/presentation/bloc/classes_cubit.dart';
 
 TutorClass draft({
   String name = 'Grade 11 Maths',
@@ -188,6 +189,34 @@ void main() {
       expect(online.classes.single.isSynced, isTrue);
     });
 
+    test('auto sync sends offline saves when the internet is back', () async {
+      final remote = _CountingRemote()..offline = true;
+      final local = FakeLocal();
+      final repo = ClassRepositoryImpl(remote: remote, local: local);
+      final cubit = ClassesCubit(getClasses: GetClasses(repo), syncPending: SyncPendingClasses(repo));
+
+      await cubit.load();
+      cubit.added(await repo.createClass(draft()));
+      expect(cubit.state.pendingCount, 1);
+
+      // Still offline: nothing changes
+      await cubit.syncIfNeeded();
+      expect(local.pending, hasLength(1));
+
+      // Internet back
+      remote.offline = false;
+      await cubit.syncIfNeeded();
+      expect(local.pending, isEmpty);
+      expect(cubit.state.pendingCount, 0);
+      expect(cubit.state.isOffline, isFalse);
+
+      // Nothing waiting: no extra server calls
+      final calls = remote.lists;
+      await cubit.syncIfNeeded();
+      expect(remote.lists, calls);
+      await cubit.close();
+    });
+
     test('a server validation error is shown, not saved offline', () async {
       final local = FakeLocal();
       final repo = ClassRepositoryImpl(remote: _Rejecting(), local: local);
@@ -199,6 +228,16 @@ void main() {
       expect(local.pending, isEmpty);
     });
   });
+}
+
+class _CountingRemote extends FakeRemote {
+  int lists = 0;
+
+  @override
+  Future<List<TutorClass>> list() {
+    lists++;
+    return super.list();
+  }
 }
 
 class _Rejecting extends FakeRemote {

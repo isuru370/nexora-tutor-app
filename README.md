@@ -39,6 +39,8 @@ With `SMS_DRIVER=log` on the server, the login code is in the server's `storage/
 - Login needs internet (the SMS code).
 - After login the session is saved on the phone (secure storage), so the app opens and works without internet.
 - Classes: the list is kept on the phone. A class made offline is saved on the phone (with a `client_uuid`) and sent when the app is online again (pull down to refresh, or Retry). The server makes each uuid only once.
+- Sync is automatic (`core/sync/auto_sync.dart`): when the internet comes back, when the app is opened again, and every 2 minutes while something is waiting. Pull down to sync at once.
+- Everything ends up in the server's MySQL database; the phone copy is only for working offline.
 - Logout wipes everything saved on the phone.
 
 ## Tests

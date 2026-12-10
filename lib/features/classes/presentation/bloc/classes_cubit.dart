@@ -75,6 +75,15 @@ class ClassesCubit extends Cubit<ClassesState> {
     }
   }
 
+  /// Called by AutoSync (internet back, app opened, every few minutes):
+  /// only talks to the server when something is waiting or we were offline.
+  Future<void> syncIfNeeded() async {
+    if (state.loading) return;
+    if (state.pendingCount > 0 || state.isOffline || state.error != null) {
+      await load();
+    }
+  }
+
   /// A class was just saved on the form page
   void added(TutorClass saved) {
     emit(state.copyWith(
