@@ -7,7 +7,9 @@ import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/usecases/auth_usecases.dart';
 import '../../features/auth/presentation/bloc/auth_cubit.dart';
 import '../../features/auth/presentation/bloc/login_cubit.dart';
+import '../../features/intro/presentation/bloc/intro_cubit.dart';
 import '../network/api_client.dart';
+import '../storage/app_preferences.dart';
 import '../storage/token_storage.dart';
 
 final sl = GetIt.instance;
@@ -17,6 +19,10 @@ void initDependencies() {
   // Core
   sl.registerLazySingleton(() => TokenStorage());
   sl.registerLazySingleton(() => ApiClient(tokenStorage: sl()));
+  sl.registerLazySingleton(() => AppPreferences());
+
+  // Intro (welcome slides)
+  sl.registerLazySingleton(() => IntroCubit(sl()));
 
   // Auth: data
   sl.registerLazySingleton(() => AuthRemoteDataSource(sl()));

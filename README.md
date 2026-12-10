@@ -64,6 +64,8 @@ lib/
       domain/        entities, repository interface, use cases (pure Dart)
       data/          models (JSON), remote + local data sources, repository impl
       presentation/  cubits + pages (phone -> SMS code -> onboarding)
+    intro/
+      presentation/  3 welcome slides (shown once, before the first login)
     home/
       presentation/
 ```

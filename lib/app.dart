@@ -7,16 +7,22 @@ import 'features/auth/presentation/bloc/auth_cubit.dart';
 import 'features/auth/presentation/pages/login_page.dart';
 import 'features/auth/presentation/pages/onboarding_page.dart';
 import 'features/home/presentation/pages/home_page.dart';
+import 'features/intro/presentation/bloc/intro_cubit.dart';
+import 'features/intro/presentation/pages/intro_page.dart';
 
 class NexoraTutorApp extends StatelessWidget {
-  const NexoraTutorApp({super.key, required this.authCubit});
+  const NexoraTutorApp({super.key, required this.authCubit, required this.introCubit});
 
   final AuthCubit authCubit;
+  final IntroCubit introCubit;
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: authCubit,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: authCubit),
+        BlocProvider.value(value: introCubit),
+      ],
       child: MaterialApp(
         title: 'Nexora Tutor',
         debugShowCheckedModeBanner: false,
@@ -33,15 +39,26 @@ class _AuthGate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final introSeen = context.watch<IntroCubit>().state;
+
     return BlocBuilder<AuthCubit, AuthState>(
       builder: (context, state) {
-        return switch (state.status) {
+        final screen = switch (state.status) {
           AuthStatus.checking => const _SplashPage(),
+          // First time on this phone: 3 welcome slides, then login
+          AuthStatus.loggedOut when introSeen == null => const _SplashPage(),
+          AuthStatus.loggedOut when introSeen == false => const IntroPage(),
           AuthStatus.loggedOut => LoginPage(message: state.message),
           AuthStatus.onboarding => OnboardingPage(session: state.session!),
           AuthStatus.loggedIn => HomePage(session: state.session!, isOffline: state.isOffline),
           AuthStatus.offline => _OfflinePage(message: state.message),
         };
+
+        // Soft fade between the main screens
+        return AnimatedSwitcher(
+          duration: const Duration(milliseconds: 350),
+          child: KeyedSubtree(key: ValueKey(screen.runtimeType), child: screen),
+        );
       },
     );
   }
