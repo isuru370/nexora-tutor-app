@@ -1,30 +1,34 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/core/widgets/brand_header.dart';
 
-import 'package:nexora_tutor/main.dart';
-
+/// Replaces the counter test from `flutter create` (there is no MyApp here).
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  Widget wrap(Widget child) => MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(body: Center(child: child)),
+      );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('ErrorBox shows the message', (tester) async {
+    await tester.pumpWidget(wrap(const ErrorBox('Wrong code. 4 tries left.')));
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(find.text('Wrong code. 4 tries left.'), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('LoadingButton shows a spinner and cannot be tapped while loading', (tester) async {
+    var taps = 0;
+
+    await tester.pumpWidget(wrap(LoadingButton(label: 'Save class', loading: false, onPressed: () => taps++)));
+    await tester.tap(find.text('Save class'));
+    expect(taps, 1);
+
+    await tester.pumpWidget(wrap(LoadingButton(label: 'Save class', loading: true, onPressed: () => taps++)));
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.text('Save class'), findsNothing);
+
+    await tester.tap(find.byType(FilledButton));
+    expect(taps, 1);
   });
 }
