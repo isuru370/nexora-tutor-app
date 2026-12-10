@@ -14,6 +14,12 @@ import '../../features/classes/domain/repositories/class_repository.dart';
 import '../../features/classes/domain/usecases/class_usecases.dart';
 import '../../features/classes/presentation/bloc/classes_cubit.dart';
 import '../../features/intro/presentation/bloc/intro_cubit.dart';
+import '../../features/students/data/datasources/student_local_data_source.dart';
+import '../../features/students/data/datasources/student_remote_data_source.dart';
+import '../../features/students/data/repositories/student_repository_impl.dart';
+import '../../features/students/domain/repositories/student_repository.dart';
+import '../../features/students/domain/usecases/student_usecases.dart';
+import '../../features/students/presentation/bloc/students_cubit.dart';
 import '../network/api_client.dart';
 import '../storage/app_preferences.dart';
 import '../storage/local_cache.dart';
@@ -74,6 +80,17 @@ void initDependencies() {
   sl.registerLazySingleton(() => AddCategoryType(sl()));
   sl.registerLazySingleton(() => RemoveCategoryType(sl()));
   sl.registerFactory(() => ClassesCubit(getClasses: sl(), syncPending: sl()));
+
+  // Students
+  sl.registerLazySingleton(() => StudentRemoteDataSource(sl()));
+  sl.registerLazySingleton(() => StudentLocalDataSource(sl()));
+  sl.registerLazySingleton<StudentRepository>(
+    () => StudentRepositoryImpl(remote: sl(), local: sl()),
+  );
+  sl.registerLazySingleton(() => GetStudents(sl()));
+  sl.registerLazySingleton(() => AddStudent(sl()));
+  sl.registerLazySingleton(() => SyncPendingStudents(sl()));
+  sl.registerFactory(() => StudentsCubit(getStudents: sl(), syncPending: sl()));
 
   // A logged-in call answered 401 -> back to login
   sl<ApiClient>().onUnauthorized = sl<AuthCubit>().sessionExpired;

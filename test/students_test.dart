@@ -1,0 +1,152 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/core/network/api_client.dart';
+import 'package:nexora_tutor/core/utils/card_number.dart';
+import 'package:nexora_tutor/features/students/data/datasources/student_local_data_source.dart';
+import 'package:nexora_tutor/features/students/data/datasources/student_remote_data_source.dart';
+import 'package:nexora_tutor/features/students/data/models/student_model.dart';
+import 'package:nexora_tutor/features/students/data/repositories/student_repository_impl.dart';
+import 'package:nexora_tutor/features/students/domain/entities/student.dart';
+import 'package:nexora_tutor/features/students/domain/usecases/student_usecases.dart';
+import 'package:nexora_tutor/features/students/presentation/bloc/students_cubit.dart';
+
+Student draft({String card = 'sa-1001', String name = 'S. Perera', String mobile = '077 123 4567', String? photo}) =>
+    Student(
+      clientUuid: 'uuid-$card',
+      cardNumber: card,
+      initialName: name,
+      gender: Gender.female,
+      grade: '11',
+      guardianMobile: mobile,
+      localPhoto: photo,
+    );
+
+class FakeRemote implements StudentRemoteDataSource {
+  bool offline = false;
+  final saved = <Student>[];
+  final sentBodies = <Map<String, dynamic>>[];
+
+  @override
+  Future<List<Student>> list() async {
+    if (offline) throw ApiException('No internet connection.');
+    return List.of(saved);
+  }
+
+  @override
+  Future<Student> create(Student draft) async {
+    if (offline) throw ApiException('No internet connection.');
+    sentBodies.add(StudentModel.toRequestJson(draft));
+    final s = StudentModel.fromJson({
+      ...StudentModel.toJson(draft),
+      'id': saved.length + 1,
+      'local_photo': null,
+      'photo_url': draft.localPhoto == null ? null : 'https://x/photo',
+      'is_synced': true,
+    });
+    saved.add(s);
+    return s;
+  }
+}
+
+class FakeLocal implements StudentLocalDataSource {
+  List<Student> cache = [];
+  List<Student> pending = [];
+
+  @override
+  Future<List<Student>> getCached() async => cache;
+
+  @override
+  Future<void> saveCached(List<Student> students) async => cache = students;
+
+  @override
+  Future<List<Student>> getPending() async => List.of(pending);
+
+  @override
+  Future<void> addPending(Student draft) async =>
+      pending = [...pending.where((s) => s.clientUuid != draft.clientUuid), draft];
+
+  @override
+  Future<void> removePending(String clientUuid) async =>
+      pending = pending.where((s) => s.clientUuid != clientUuid).toList();
+
+  @override
+  Future<void> addToCache(Student saved) async => cache = [saved, ...cache];
+}
+
+void main() {
+  test('card numbers are read like the server does', () {
+    expect(CardNumber.normalize(' sa-11045 '), 'SA-11045');
+    expect(CardNumber.normalize('{"std_ID":"SA11045"}'), 'SA11045');
+    expect(CardNumber.normalize('   '), isNull);
+  });
+
+  group('AddStudent', () {
+    late FakeRemote remote;
+    late AddStudent add;
+
+    setUp(() {
+      remote = FakeRemote();
+      add = AddStudent(StudentRepositoryImpl(remote: remote, local: FakeLocal()));
+    });
+
+    test('cleans the card and the mobile before sending', () async {
+      final s = await add(draft());
+
+      expect(s.cardNumber, 'SA-1001');
+      expect(remote.sentBodies.single['guardian_mobile'], '94771234567');
+      expect(remote.sentBodies.single['gender'], 'female');
+      expect(remote.sentBodies.single.containsKey('photo'), isFalse);
+    });
+
+    test('checks the quick form on the phone', () async {
+      await expectLater(add(draft(card: ' ')), throwsA(isA<Failure>()));
+      await expectLater(add(draft(name: ' ')), throwsA(isA<Failure>()));
+      await expectLater(add(draft(mobile: '123')), throwsA(isA<Failure>()));
+      expect(remote.sentBodies, isEmpty);
+    });
+
+    test('a card already on the phone is refused (even offline)', () async {
+      final existing = [draft(card: 'SA-1001')];
+      await expectLater(add(draft(card: 'sa-1001'), existing: existing), throwsA(isA<Failure>()));
+    });
+  });
+
+  test('offline: the student and the photo wait on the phone, then go', () async {
+    final remote = FakeRemote()..offline = true;
+    final local = FakeLocal();
+    final repo = StudentRepositoryImpl(remote: remote, local: local);
+    final cubit = StudentsCubit(getStudents: GetStudents(repo), syncPending: SyncPendingStudents(repo));
+
+    await cubit.load();
+    final saved = await AddStudent(repo)(draft(photo: 'aGVsbG8='));
+    cubit.added(saved);
+
+    expect(saved.isSynced, isFalse);
+    expect(local.pending.single.localPhoto, 'aGVsbG8=');
+    expect(cubit.state.pendingCount, 1);
+
+    remote.offline = false;
+    await cubit.syncIfNeeded();
+
+    expect(local.pending, isEmpty);
+    expect(remote.sentBodies.single['photo'], 'aGVsbG8=');
+    expect(cubit.state.pendingCount, 0);
+    expect(cubit.state.students.single.photoUrl, isNotNull);
+    await cubit.close();
+  });
+
+  test('search by name, card or parent mobile', () {
+    final state = StudentsState(
+      loading: false,
+      students: [
+        draft(card: 'SA-1', name: 'S. Perera', mobile: '94771234567'),
+        draft(card: 'SA-2', name: 'K. Silva', mobile: '94711111111'),
+      ],
+    );
+
+    expect(state.copyWith(query: 'silva').filtered.single.cardNumber, 'SA-2');
+    expect(state.copyWith(query: 'sa-1').filtered.single.initialName, 'S. Perera');
+    expect(state.copyWith(query: '0711111111').filtered.single.initialName, 'K. Silva');
+    expect(state.grades, ['11']);
+  });
+}

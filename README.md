@@ -71,6 +71,10 @@ lib/
       domain/        TutorClass, ClassCategory, FeeOption, use cases (+ validation)
       data/          API + offline copy and pending saves (secure storage)
       presentation/  classes list, one-page "New class" form, class page
+    students/
+      domain/        Student, AddStudent (same checks as the server)
+      data/          API + offline copy; offline adds keep their photo until sent
+      presentation/  Students tab (search), quick "New student" form, QR card scanner
     intro/
       presentation/  3 welcome slides (shown once, before the first login)
     home/

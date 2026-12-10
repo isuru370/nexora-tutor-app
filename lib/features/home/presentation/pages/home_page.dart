@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/sync/auto_sync.dart';
@@ -11,8 +11,12 @@ import '../../../classes/domain/entities/tutor_class.dart';
 import '../../../classes/presentation/bloc/classes_cubit.dart';
 import '../../../classes/presentation/pages/class_form_page.dart';
 import '../../../classes/presentation/widgets/classes_list.dart';
+import '../../../students/domain/entities/student.dart';
+import '../../../students/presentation/bloc/students_cubit.dart';
+import '../../../students/presentation/pages/student_form_page.dart';
+import '../../../students/presentation/widgets/students_view.dart';
 
-/// Home after login: hello, trial, and the teacher's classes.
+/// Home after login: Classes and Students tabs.
 class HomePage extends StatelessWidget {
   const HomePage({super.key, required this.session, this.isOffline = false});
 
@@ -23,8 +27,11 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<ClassesCubit>()..load(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => sl<ClassesCubit>()..load()),
+        BlocProvider(create: (_) => sl<StudentsCubit>()..load()),
+      ],
       child: Builder(
         builder: (context) => AutoSync(
           // Internet back / app opened: send offline saves, refresh the login
@@ -32,20 +39,33 @@ class HomePage extends StatelessWidget {
             final auth = context.read<AuthCubit>();
             if (auth.state.isOffline) await auth.refresh();
             await context.read<ClassesCubit>().syncIfNeeded();
+            if (context.mounted) await context.read<StudentsCubit>().syncIfNeeded();
           },
-          child: _build(context),
+          child: _HomeShell(session: session, isOffline: isOffline),
         ),
       ),
     );
   }
+}
 
-  Widget _build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final trialEnds = session.tenant.trialEndsAt;
+class _HomeShell extends StatefulWidget {
+  const _HomeShell({required this.session, required this.isOffline});
 
+  final Session session;
+  final bool isOffline;
+
+  @override
+  State<_HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<_HomeShell> {
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(session.tenant.name ?? 'Nexora Tutor'),
+        title: Text(_tab == 0 ? (widget.session.tenant.name ?? 'Nexora Tutor') : 'Students'),
         actions: [
           IconButton(
             tooltip: 'Log out',
@@ -55,66 +75,46 @@ class HomePage extends StatelessWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _newClass(context),
+        onPressed: () => _tab == 0 ? _newClass(context) : _newStudent(context),
         backgroundColor: AppColors.navy,
         foregroundColor: Colors.white,
-        icon: const Icon(Icons.add),
-        label: const Text('New class'),
+        icon: Icon(_tab == 0 ? Icons.add : Icons.person_add_alt_1),
+        label: Text(_tab == 0 ? 'New class' : 'New student'),
       ),
-      body: RefreshIndicator(
-        onRefresh: () => context.read<ClassesCubit>().load(),
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-              sliver: SliverList.list(
-                children: [
-                  if (isOffline) ...[
-                    const OfflineBanner(),
-                    const SizedBox(height: 16),
-                  ],
-                  Text('Hello, ${session.user.name ?? ''}', style: text.headlineSmall),
-                  const SizedBox(height: 4),
-                  Text(
-                    session.tenant.subject ?? 'Welcome to Nexora Tutor',
-                    style: text.bodyLarge?.copyWith(color: AppColors.muted),
-                  ),
-                  if (session.tenant.isTrial && trialEnds != null) ...[
-                    const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: AppColors.cyanLight,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.workspace_premium_outlined, color: AppColors.cyanDark),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              'Free trial until ${DateFormat('d MMM yyyy').format(trialEnds)}',
-                              style: const TextStyle(color: AppColors.navy, fontWeight: FontWeight.w600),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 24),
-                  Text('Your classes', style: text.titleMedium),
-                  const SizedBox(height: 12),
-                ],
-              ),
+      body: Column(
+        children: [
+          if (widget.isOffline)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 4, 20, 8),
+              child: OfflineBanner(),
             ),
-            const SliverPadding(
-              // Room for the "New class" button
-              padding: EdgeInsets.fromLTRB(20, 0, 20, 96),
-              sliver: ClassesList(),
+          Expanded(
+            child: IndexedStack(
+              index: _tab,
+              children: [
+                _ClassesTab(session: widget.session),
+                const StudentsView(),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _tab,
+        onDestinationSelected: (i) => setState(() => _tab = i),
+        indicatorColor: AppColors.cyanLight,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.class_outlined),
+            selectedIcon: Icon(Icons.class_),
+            label: 'Classes',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.groups_outlined),
+            selectedIcon: Icon(Icons.groups),
+            label: 'Students',
+          ),
+        ],
       ),
     );
   }
@@ -125,7 +125,7 @@ class HomePage extends StatelessWidget {
 
     final saved = await Navigator.push<TutorClass>(
       context,
-      MaterialPageRoute(builder: (_) => ClassFormPage(subject: session.tenant.subject)),
+      MaterialPageRoute(builder: (_) => ClassFormPage(subject: widget.session.tenant.subject)),
     );
     if (saved == null) return;
 
@@ -134,6 +134,26 @@ class HomePage extends StatelessWidget {
       content: Text(saved.isSynced
           ? '${saved.name} saved. All class days are ready.'
           : '${saved.name} saved on this phone. It will be sent when you are online.'),
+    ));
+  }
+
+  Future<void> _newStudent(BuildContext context) async {
+    final cubit = context.read<StudentsCubit>();
+    final messenger = ScaffoldMessenger.of(context);
+
+    final saved = await Navigator.push<Student>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => StudentFormPage(grades: cubit.state.grades, existing: cubit.state.students),
+      ),
+    );
+    if (saved == null) return;
+
+    cubit.added(saved);
+    messenger.showSnackBar(SnackBar(
+      content: Text(saved.isSynced
+          ? '${saved.initialName} saved.'
+          : '${saved.initialName} saved on this phone. It will be sent when you are online.'),
     ));
   }
 
@@ -157,6 +177,71 @@ class HomePage extends StatelessWidget {
     if (yes == true && context.mounted) {
       await context.read<AuthCubit>().logout();
     }
+  }
+}
+
+/// Hello, trial and the classes list.
+class _ClassesTab extends StatelessWidget {
+  const _ClassesTab({required this.session});
+
+  final Session session;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final trialEnds = session.tenant.trialEndsAt;
+
+    return RefreshIndicator(
+      onRefresh: () => context.read<ClassesCubit>().load(),
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+            sliver: SliverList.list(
+              children: [
+                Text('Hello, ${session.user.name ?? ''}', style: text.headlineSmall),
+                const SizedBox(height: 4),
+                Text(
+                  session.tenant.subject ?? 'Welcome to Nexora Tutor',
+                  style: text.bodyLarge?.copyWith(color: AppColors.muted),
+                ),
+                if (session.tenant.isTrial && trialEnds != null) ...[
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: AppColors.cyanLight,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.workspace_premium_outlined, color: AppColors.cyanDark),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'Free trial until ${DateFormat('d MMM yyyy').format(trialEnds)}',
+                            style: const TextStyle(color: AppColors.navy, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 24),
+                Text('Your classes', style: text.titleMedium),
+                const SizedBox(height: 12),
+              ],
+            ),
+          ),
+          const SliverPadding(
+            // Room for the "New class" button
+            padding: EdgeInsets.fromLTRB(20, 0, 20, 96),
+            sliver: ClassesList(),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -186,6 +271,7 @@ class OfflineBanner extends StatelessWidget {
             onPressed: () {
               context.read<AuthCubit>().refresh();
               context.read<ClassesCubit>().load();
+              context.read<StudentsCubit>().load();
             },
             child: const Text('Retry'),
           ),

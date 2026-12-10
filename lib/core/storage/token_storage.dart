@@ -18,6 +18,9 @@ class TokenStorage {
 
   String? _cached;
 
+  /// The token if it was already read once (for image headers)
+  String? get cachedToken => _cached;
+
   Future<String?> read() async => _cached ??= await _storage.read(key: _tokenKey);
 
   Future<void> write(String token) async {

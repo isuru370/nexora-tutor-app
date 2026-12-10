@@ -1,0 +1,24 @@
+import '../entities/student.dart';
+
+class StudentList {
+  const StudentList({required this.students, required this.isOffline});
+
+  /// Waiting-for-internet students first, then by name
+  final List<Student> students;
+
+  /// Shown from the copy on the phone (no internet)
+  final bool isOffline;
+}
+
+/// Every method throws a Failure (core/error/failure.dart) on error.
+abstract class StudentRepository {
+  /// From the server when online, else from the phone.
+  Future<StudentList> getStudents();
+
+  /// Saves on the server, or on the phone when offline (isSynced = false).
+  /// The photo (draft.localPhoto) goes with it.
+  Future<Student> addStudent(Student draft);
+
+  /// Sends students saved offline. Returns how many were sent.
+  Future<int> syncPending();
+}

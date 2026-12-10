@@ -1,0 +1,68 @@
+import 'package:equatable/equatable.dart';
+
+enum Gender {
+  male,
+  female;
+
+  String get label => this == male ? 'Male' : 'Female';
+
+  static Gender parse(String? value) => value == 'female' ? female : male;
+}
+
+/// A student. The phone adds the short form; the web has every detail.
+class Student extends Equatable {
+  const Student({
+    required this.clientUuid,
+    required this.cardNumber,
+    required this.initialName,
+    required this.gender,
+    required this.guardianMobile,
+    this.id,
+    this.grade,
+    this.fullName,
+    this.school,
+    this.photoUrl,
+    this.localPhoto,
+    this.isSynced = true,
+  });
+
+  /// null until the server has it (added offline)
+  final int? id;
+  final String clientUuid;
+
+  /// Number on the printed QR card
+  final String cardNumber;
+
+  /// S. Perera
+  final String initialName;
+  final Gender gender;
+  final String? grade;
+
+  /// Parent mobile, 94XXXXXXXXX (SMS go here)
+  final String guardianMobile;
+
+  final String? fullName;
+  final String? school;
+
+  /// Server photo (needs the login token)
+  final String? photoUrl;
+
+  /// Photo taken offline, base64 JPEG, sent with the student
+  final String? localPhoto;
+
+  /// false = saved on this phone, waiting for internet
+  final bool isSynced;
+
+  bool get hasPhoto => photoUrl != null || localPhoto != null;
+
+  /// "S. Perera" -> "P"
+  String get initial {
+    final withoutInitials = initialName.replaceAll(RegExp(r'^([A-Za-z]\.\s*)+'), '').trim();
+    final source = withoutInitials.isEmpty ? initialName.trim() : withoutInitials;
+    return source.isEmpty ? '?' : source[0].toUpperCase();
+  }
+
+  @override
+  List<Object?> get props =>
+      [id, clientUuid, cardNumber, initialName, gender, grade, guardianMobile, fullName, school, photoUrl, localPhoto, isSynced];
+}

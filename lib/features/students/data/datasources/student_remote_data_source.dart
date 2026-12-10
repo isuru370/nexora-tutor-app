@@ -1,0 +1,23 @@
+import '../../../../core/network/api_client.dart';
+import '../../domain/entities/student.dart';
+import '../models/student_model.dart';
+
+/// /api/v1/students (server: Api\V1\StudentController). Throws ApiException.
+class StudentRemoteDataSource {
+  const StudentRemoteDataSource(this._api);
+
+  final ApiClient _api;
+
+  Future<List<Student>> list() async {
+    final json = await _api.get('/students');
+    return [
+      for (final item in (json['data'] as List? ?? const []))
+        if (item is Map<String, dynamic>) StudentModel.fromJson(item),
+    ];
+  }
+
+  Future<Student> create(Student draft) async {
+    final json = await _api.post('/students', StudentModel.toRequestJson(draft));
+    return StudentModel.fromJson(json['data'] as Map<String, dynamic>);
+  }
+}
