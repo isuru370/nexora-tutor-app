@@ -1,0 +1,71 @@
+# Nexora Tutor App
+
+Flutter mobile app for **Nexora Tutor**. Private tutors manage classes, students, QR attendance and fees from their phone.
+
+Server: [nexora-tutor-server](https://github.com/isuru370/nexora-tutor-server)
+
+## First time setup (Windows)
+
+This repo has the Dart code only. Create the Android / iOS folders once:
+
+```bash
+flutter create . --org lk.nexorait --project-name nexora_tutor --platforms android,ios
+flutter pub get
+```
+
+`flutter create .` does not touch `lib/`, `test/` or `pubspec.yaml` that are already here.
+
+**Local server over http:** Android blocks plain http by default. For testing with `php artisan serve`, open `android/app/src/debug/AndroidManifest.xml` and add `android:usesCleartextTraffic="true"` to the `<application>` tag (debug builds only).
+
+## Run
+
+Start the server on your PC (`php artisan serve --host 0.0.0.0`), then:
+
+```bash
+# Android emulator (talks to your PC at 10.0.2.2:8000)
+flutter run
+
+# Real phone on the same Wi-Fi
+flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000
+
+# Live server
+flutter build apk --dart-define=API_BASE_URL=https://tutor.nexorait.lk
+```
+
+With `SMS_DRIVER=log` on the server, the login code is in the server's `storage/logs/laravel.log`.
+
+## Offline
+
+- Login needs internet (the SMS code).
+- After login the session is saved on the phone (secure storage), so the app opens and works without internet.
+- When the internet is back, the app refreshes from the server. Classes and attendance will be saved on the phone and synced the same way.
+
+## Tests
+
+```bash
+flutter test
+```
+
+## Structure
+
+Clean Architecture, one folder per feature:
+
+```
+lib/
+  core/
+    di/            get_it wiring (injection.dart)
+    error/         Failure (what the UI sees when something goes wrong)
+    network/       ApiClient (JSON, token, timeouts)
+    storage/       secure storage (token + offline session)
+    theme/         Nexora colours
+    utils/ widgets/
+  features/
+    auth/
+      domain/        entities, repository interface, use cases (pure Dart)
+      data/          models (JSON), remote + local data sources, repository impl
+      presentation/  cubits + pages (phone -> SMS code -> onboarding)
+    home/
+      presentation/
+```
+
+The rule: `presentation` -> `domain` <- `data`. Pages and cubits only use use cases; only `data` knows about HTTP and storage.

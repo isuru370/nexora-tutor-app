@@ -1,0 +1,52 @@
+import 'package:get_it/get_it.dart';
+
+import '../../features/auth/data/datasources/auth_local_data_source.dart';
+import '../../features/auth/data/datasources/auth_remote_data_source.dart';
+import '../../features/auth/data/repositories/auth_repository_impl.dart';
+import '../../features/auth/domain/repositories/auth_repository.dart';
+import '../../features/auth/domain/usecases/auth_usecases.dart';
+import '../../features/auth/presentation/bloc/auth_cubit.dart';
+import '../../features/auth/presentation/bloc/login_cubit.dart';
+import '../network/api_client.dart';
+import '../storage/token_storage.dart';
+
+final sl = GetIt.instance;
+
+/// Wires the layers together: core -> data -> domain -> presentation.
+void initDependencies() {
+  // Core
+  sl.registerLazySingleton(() => TokenStorage());
+  sl.registerLazySingleton(() => ApiClient(tokenStorage: sl()));
+
+  // Auth: data
+  sl.registerLazySingleton(() => AuthRemoteDataSource(sl()));
+  sl.registerLazySingleton(() => AuthLocalDataSource(sl()));
+  sl.registerLazySingleton<AuthRepository>(
+    () => AuthRepositoryImpl(remote: sl(), local: sl()),
+  );
+
+  // Auth: domain
+  sl.registerLazySingleton(() => RequestOtp(sl()));
+  sl.registerLazySingleton(() => VerifyOtp(sl()));
+  sl.registerLazySingleton(() => GetCurrentSession(sl()));
+  sl.registerLazySingleton(() => GetSavedSession(sl()));
+  sl.registerLazySingleton(() => IsLoggedIn(sl()));
+  sl.registerLazySingleton(() => UpdateProfile(sl()));
+  sl.registerLazySingleton(() => Logout(sl()));
+  sl.registerLazySingleton(() => ClearLocalSession(sl()));
+
+  // Auth: presentation
+  sl.registerLazySingleton(
+    () => AuthCubit(
+      isLoggedIn: sl(),
+      getSavedSession: sl(),
+      getCurrentSession: sl(),
+      logout: sl(),
+      clearLocalSession: sl(),
+    ),
+  );
+  sl.registerFactory(() => LoginCubit(requestOtp: sl(), verifyOtp: sl()));
+
+  // A logged-in call answered 401 -> back to login
+  sl<ApiClient>().onUnauthorized = sl<AuthCubit>().sessionExpired;
+}

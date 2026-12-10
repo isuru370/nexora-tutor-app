@@ -1,0 +1,130 @@
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/error/failure.dart';
+import '../../domain/entities/session.dart';
+import '../../domain/usecases/auth_usecases.dart';
+
+enum AuthStatus {
+  /// Checking the saved login (splash)
+  checking,
+
+  /// Show the login screen
+  loggedOut,
+
+  /// Logged in, but no name / business name yet
+  onboarding,
+
+  /// Show the app
+  loggedIn,
+
+  /// Saved login, no internet and no session saved on the phone yet.
+  /// Shows "Try again".
+  offline,
+}
+
+class AuthState extends Equatable {
+  const AuthState(
+    this.status, {
+    this.session,
+    this.message,
+    this.isOffline = false,
+  });
+
+  final AuthStatus status;
+  final Session? session;
+  final String? message;
+
+  /// The app is running from the session saved on the phone
+  final bool isOffline;
+
+  @override
+  List<Object?> get props => [status, session, message, isOffline];
+}
+
+/// Who is logged in. The whole app follows this (see app.dart).
+///
+/// Login needs internet (the SMS code). After that the app opens with the
+/// session saved on the phone when there is no internet, and refreshes it
+/// from the server when there is.
+class AuthCubit extends Cubit<AuthState> {
+  AuthCubit({
+    required IsLoggedIn isLoggedIn,
+    required GetSavedSession getSavedSession,
+    required GetCurrentSession getCurrentSession,
+    required Logout logout,
+    required ClearLocalSession clearLocalSession,
+  })  : _isLoggedIn = isLoggedIn,
+        _getSavedSession = getSavedSession,
+        _getCurrentSession = getCurrentSession,
+        _logout = logout,
+        _clearLocalSession = clearLocalSession,
+        super(const AuthState(AuthStatus.checking));
+
+  final IsLoggedIn _isLoggedIn;
+  final GetSavedSession _getSavedSession;
+  final GetCurrentSession _getCurrentSession;
+  final Logout _logout;
+  final ClearLocalSession _clearLocalSession;
+
+  /// On app start
+  Future<void> start() async {
+    if (!await _isLoggedIn()) {
+      emit(const AuthState(AuthStatus.loggedOut));
+      return;
+    }
+
+    // Open at once with the saved session (works offline) ...
+    final saved = await _getSavedSession();
+    if (saved != null) {
+      _use(saved, offline: true);
+    }
+
+    // ... then check it with the server.
+    await refresh();
+  }
+
+  /// Ask the server for the latest session (also "Retry" when offline)
+  Future<void> refresh() async {
+    try {
+      _use(await _getCurrentSession());
+    } on Failure catch (f) {
+      if (f.isUnauthorized || f.isForbidden) {
+        // Token deleted / account disabled: back to login
+        await _clearLocalSession();
+        emit(AuthState(AuthStatus.loggedOut, message: f.isUnauthorized ? null : f.message));
+      } else if (state.session != null) {
+        // No internet / server down: keep working offline
+        _use(state.session!, offline: true);
+      } else {
+        emit(AuthState(AuthStatus.offline, message: f.message));
+      }
+    }
+  }
+
+  /// After the code was verified
+  void loggedIn(Session session) => _use(session);
+
+  /// After onboarding / profile edit
+  void profileSaved(Session session) => _use(session);
+
+  Future<void> logout() async {
+    await _logout();
+    emit(const AuthState(AuthStatus.loggedOut));
+  }
+
+  /// A logged-in call answered 401 (token deleted / expired)
+  Future<void> sessionExpired() async {
+    if (state.status == AuthStatus.loggedOut) return;
+    await _clearLocalSession();
+    emit(const AuthState(AuthStatus.loggedOut, message: 'Please log in again.'));
+  }
+
+  void _use(Session session, {bool offline = false}) {
+    emit(AuthState(
+      session.needsOnboarding ? AuthStatus.onboarding : AuthStatus.loggedIn,
+      session: session,
+      isOffline: offline,
+    ));
+  }
+}
