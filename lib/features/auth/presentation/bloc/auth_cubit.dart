@@ -48,6 +48,14 @@ class AuthState extends Equatable {
 /// session saved on the phone when there is no internet, and refreshes it
 /// from the server when there is.
 class AuthCubit extends Cubit<AuthState> {
+  /// Ignore updates that arrive after the cubit was closed
+  /// (the screen closed while a request was still running).
+  @override
+  void emit(AuthState state) {
+    if (isClosed) return;
+    super.emit(state);
+  }
+
   AuthCubit({
     required IsLoggedIn isLoggedIn,
     required GetSavedSession getSavedSession,

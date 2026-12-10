@@ -51,6 +51,14 @@ class ClassesCubit extends Cubit<ClassesState> {
   final GetClasses _getClasses;
   final SyncPendingClasses _syncPending;
 
+  /// The screen may close while the server is still answering
+  /// (logout, leaving home): then there is nobody to update.
+  @override
+  void emit(ClassesState state) {
+    if (isClosed) return;
+    super.emit(state);
+  }
+
   /// Send offline saves (if any), then load the list.
   Future<void> load() async {
     emit(state.copyWith(loading: true, clearError: true));

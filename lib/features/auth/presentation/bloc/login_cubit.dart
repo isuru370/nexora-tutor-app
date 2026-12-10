@@ -57,6 +57,14 @@ class LoginState extends Equatable {
 
 /// The two login steps: phone number -> SMS code.
 class LoginCubit extends Cubit<LoginState> {
+  /// Ignore updates that arrive after the cubit was closed
+  /// (the screen closed while a request was still running).
+  @override
+  void emit(LoginState state) {
+    if (isClosed) return;
+    super.emit(state);
+  }
+
   LoginCubit({required RequestOtp requestOtp, required VerifyOtp verifyOtp})
       : _requestOtp = requestOtp,
         _verifyOtp = verifyOtp,
