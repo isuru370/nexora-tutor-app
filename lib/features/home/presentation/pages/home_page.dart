@@ -17,7 +17,7 @@ import '../../../students/presentation/pages/student_form_page.dart';
 import '../../../students/presentation/widgets/students_view.dart';
 import '../widgets/app_drawer.dart';
 
-/// Home after login: Classes and Students tabs.
+/// Home after login: Classes and Students (switched from the side drawer).
 class HomePage extends StatelessWidget {
   const HomePage({super.key, required this.session, this.isOffline = false});
 
@@ -96,23 +96,6 @@ class _HomeShellState extends State<_HomeShell> {
                 const StudentsView(),
               ],
             ),
-          ),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        indicatorColor: AppColors.cyanLight,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.class_outlined),
-            selectedIcon: Icon(Icons.class_),
-            label: 'Classes',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.groups_outlined),
-            selectedIcon: Icon(Icons.groups),
-            label: 'Students',
           ),
         ],
       ),
