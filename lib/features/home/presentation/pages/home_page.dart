@@ -15,6 +15,7 @@ import '../../../students/domain/entities/student.dart';
 import '../../../students/presentation/bloc/students_cubit.dart';
 import '../../../students/presentation/pages/student_form_page.dart';
 import '../../../students/presentation/widgets/students_view.dart';
+import '../widgets/app_drawer.dart';
 
 /// Home after login: Classes and Students tabs.
 class HomePage extends StatelessWidget {
@@ -66,13 +67,12 @@ class _HomeShellState extends State<_HomeShell> {
     return Scaffold(
       appBar: AppBar(
         title: Text(_tab == 0 ? (widget.session.tenant.name ?? 'Nexora Tutor') : 'Students'),
-        actions: [
-          IconButton(
-            tooltip: 'Log out',
-            icon: const Icon(Icons.logout),
-            onPressed: () => _confirmLogout(context),
-          ),
-        ],
+      ),
+      drawer: AppDrawer(
+        session: widget.session,
+        selected: _tab,
+        onSelect: (tab) => setState(() => _tab = tab),
+        onLogout: () => _confirmLogout(context),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _tab == 0 ? _newClass(context) : _newStudent(context),
