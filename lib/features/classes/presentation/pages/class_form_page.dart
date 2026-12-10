@@ -39,25 +39,43 @@ class _OptionDraft {
   }
 }
 
+/// One day a week: Saturday 08:00-10:00, Hall A
+class _DayDraft {
+  _DayDraft({
+    this.day = 6, // Saturday
+    this.start = const TimeOfDay(hour: 8, minute: 0),
+    this.end = const TimeOfDay(hour: 10, minute: 0),
+    String hall = '',
+  }) : hall = TextEditingController(text: hall);
+
+  final Key key = UniqueKey();
+  int day;
+  TimeOfDay start;
+  TimeOfDay end;
+  final TextEditingController hall;
+
+  void dispose() => hall.dispose();
+}
+
 class _CategoryDraft {
   _CategoryDraft({required String name, required this.startMonth, required this.endMonth})
       : name = TextEditingController(text: name),
+        days = [_DayDraft()],
         options = [_OptionDraft(name: 'Normal', isDefault: true)];
 
   final Key key = UniqueKey();
   final TextEditingController name;
-  final TextEditingController hall = TextEditingController();
   FeeType feeType = FeeType.monthly;
-  int day = 6; // Saturday
-  TimeOfDay start = const TimeOfDay(hour: 8, minute: 0);
-  TimeOfDay end = const TimeOfDay(hour: 10, minute: 0);
   DateTime startMonth;
   DateTime endMonth;
+  final List<_DayDraft> days;
   final List<_OptionDraft> options;
 
   void dispose() {
     name.dispose();
-    hall.dispose();
+    for (final d in days) {
+      d.dispose();
+    }
     for (final o in options) {
       o.dispose();
     }
@@ -133,12 +151,17 @@ class _ClassFormPageState extends State<ClassFormPage> {
             ClassCategory(
               name: c.name.text.trim(),
               feeType: c.feeType,
-              dayOfWeek: c.day,
-              startTime: _hhmm(c.start),
-              endTime: _hhmm(c.end),
               startMonth: c.startMonth,
               endMonth: c.endMonth,
-              hall: c.hall.text.trim(),
+              schedules: [
+                for (final d in c.days)
+                  ClassSchedule(
+                    dayOfWeek: d.day,
+                    startTime: _hhmm(d.start),
+                    endTime: _hhmm(d.end),
+                    hall: d.hall.text.trim(),
+                  ),
+              ],
               feeOptions: [
                 for (final o in c.options)
                   FeeOption(
@@ -288,46 +311,6 @@ class _ClassFormPageState extends State<ClassFormPage> {
         ),
         const SizedBox(height: 16),
 
-        // Day + time
-        DropdownButtonFormField<int>(
-          initialValue: c.day,
-          decoration: const InputDecoration(labelText: 'Day'),
-          items: [
-            for (var d = 1; d <= 7; d++)
-              DropdownMenuItem(value: d, child: Text(ClassCategory.dayNames[d - 1])),
-          ],
-          onChanged: (value) => setState(() => c.day = value ?? c.day),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _PickerField(
-                label: 'Start time',
-                value: c.start.format(context),
-                icon: Icons.schedule,
-                onTap: () async {
-                  final picked = await showTimePicker(context: context, initialTime: c.start);
-                  if (picked != null) setState(() => c.start = picked);
-                },
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _PickerField(
-                label: 'End time',
-                value: c.end.format(context),
-                icon: Icons.schedule,
-                onTap: () async {
-                  final picked = await showTimePicker(context: context, initialTime: c.end);
-                  if (picked != null) setState(() => c.end = picked);
-                },
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-
         // Months
         Row(
           children: [
@@ -360,12 +343,33 @@ class _ClassFormPageState extends State<ClassFormPage> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: c.hall,
-          decoration: const InputDecoration(labelText: 'Hall (optional)', hintText: 'Hall A'),
-        ),
         const SizedBox(height: 16),
+
+        // Days (one or more a week)
+        const Text('Days and times', style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.navy)),
+        const Text(
+          'Add every day this category meets in a week.',
+          style: TextStyle(fontSize: 12, color: AppColors.muted),
+        ),
+        const SizedBox(height: 8),
+        for (final d in c.days) _dayRow(context, c, d),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => setState(() {
+              final last = c.days.isEmpty ? null : c.days.last;
+              c.days.add(_DayDraft(
+                day: last == null ? 6 : (last.day % 7) + 1,
+                start: last?.start ?? const TimeOfDay(hour: 8, minute: 0),
+                end: last?.end ?? const TimeOfDay(hour: 10, minute: 0),
+                hall: last?.hall.text ?? '',
+              ));
+            }),
+            icon: const Icon(Icons.add),
+            label: const Text('Add another day'),
+          ),
+        ),
+        const SizedBox(height: 8),
 
         // Fee type
         const Text('How students pay', style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.navy)),
@@ -447,6 +451,85 @@ class _ClassFormPageState extends State<ClassFormPage> {
           ),
         ),
       ],
+    );
+  }
+
+  /// One day row inside a category card.
+  Widget _dayRow(BuildContext context, _CategoryDraft c, _DayDraft d) {
+    return Container(
+      key: d.key,
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
+      decoration: BoxDecoration(color: AppColors.navyLight, borderRadius: BorderRadius.circular(14)),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: DropdownButtonFormField<int>(
+                  initialValue: d.day,
+                  decoration: const InputDecoration(labelText: 'Day', isDense: true),
+                  items: [
+                    for (var day = 1; day <= 7; day++)
+                      DropdownMenuItem(value: day, child: Text(ClassSchedule.dayNames[day - 1])),
+                  ],
+                  onChanged: (value) => setState(() => d.day = value ?? d.day),
+                ),
+              ),
+              if (c.days.length > 1)
+                IconButton(
+                  tooltip: 'Remove day',
+                  onPressed: () {
+                    setState(() => c.days.remove(d));
+                    d.dispose();
+                  },
+                  icon: const Icon(Icons.close, color: AppColors.muted),
+                )
+              else
+                const SizedBox(width: 8),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _PickerField(
+                    label: 'Start',
+                    value: d.start.format(context),
+                    icon: Icons.schedule,
+                    onTap: () async {
+                      final picked = await showTimePicker(context: context, initialTime: d.start);
+                          if (picked != null) setState(() => d.start = picked);
+                    },
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _PickerField(
+                    label: 'End',
+                    value: d.end.format(context),
+                    icon: Icons.schedule,
+                    onTap: () async {
+                      final picked = await showTimePicker(context: context, initialTime: d.end);
+                          if (picked != null) setState(() => d.end = picked);
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: TextField(
+              controller: d.hall,
+              decoration: const InputDecoration(labelText: 'Hall (optional)', hintText: 'Hall A', isDense: true),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

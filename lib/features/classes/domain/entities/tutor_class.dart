@@ -47,24 +47,49 @@ class TutorClass extends Equatable {
       [id, clientUuid, name, grade, subject, categories, sessionsCount, nextSessionDate, isSynced];
 }
 
-/// Theory / Revision / Paper class ... with its own day, time, months and fees.
+/// Theory / Revision / Paper class ... with its months, days and fees.
 class ClassCategory extends Equatable {
   const ClassCategory({
     required this.name,
     required this.feeType,
-    required this.dayOfWeek,
-    required this.startTime,
-    required this.endTime,
     required this.startMonth,
     required this.endMonth,
+    required this.schedules,
     required this.feeOptions,
     this.id,
-    this.hall,
   });
 
   final int? id;
   final String name;
   final FeeType feeType;
+
+  /// First day of the month
+  final DateTime startMonth;
+  final DateTime endMonth;
+
+  /// One or more days a week (Sat 8-10, Wed 4-6 ...)
+  final List<ClassSchedule> schedules;
+
+  final List<FeeOption> feeOptions;
+
+  /// "Sat 08:00, Wed 16:00"
+  String get daysSummary => schedules.map((s) => '${s.shortDayName} ${s.startTime}').join(', ');
+
+  @override
+  List<Object?> get props => [id, name, feeType, startMonth, endMonth, schedules, feeOptions];
+}
+
+/// One day a week a category meets: Saturday 08:00-10:00, Hall A.
+class ClassSchedule extends Equatable {
+  const ClassSchedule({
+    required this.dayOfWeek,
+    required this.startTime,
+    required this.endTime,
+    this.hall,
+    this.id,
+  });
+
+  final int? id;
 
   /// 1 = Monday ... 7 = Sunday
   final int dayOfWeek;
@@ -72,21 +97,16 @@ class ClassCategory extends Equatable {
   /// "08:00"
   final String startTime;
   final String endTime;
-
-  /// First day of the month
-  final DateTime startMonth;
-  final DateTime endMonth;
-
   final String? hall;
-  final List<FeeOption> feeOptions;
 
   static const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
   String get dayName => dayNames[(dayOfWeek - 1).clamp(0, 6)];
 
+  String get shortDayName => dayName.substring(0, 3);
+
   @override
-  List<Object?> get props =>
-      [id, name, feeType, dayOfWeek, startTime, endTime, startMonth, endMonth, hall, feeOptions];
+  List<Object?> get props => [id, dayOfWeek, startTime, endTime, hall];
 }
 
 /// A price for a category: Normal 2000, 50% discount 1000, With theory 1800 ...

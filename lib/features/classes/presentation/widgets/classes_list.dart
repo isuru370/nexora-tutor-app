@@ -110,7 +110,7 @@ class _ClassCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
-                          '${cat.name} · ${cat.dayName.substring(0, 3)} ${cat.startTime}',
+                          '${cat.name} · ${cat.daysSummary}',
                           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.navy),
                         ),
                       ),

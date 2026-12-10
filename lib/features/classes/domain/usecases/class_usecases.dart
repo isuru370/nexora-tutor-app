@@ -43,8 +43,20 @@ class CreateClass {
       final label = c.name.trim().isEmpty ? 'A category' : c.name.trim();
 
       if (c.name.trim().isEmpty) return 'Enter a name for every category.';
-      if (c.endTime.compareTo(c.startTime) <= 0) {
-        return '$label: the end time must be after the start time.';
+      if (c.schedules.isEmpty) return '$label: add at least one day.';
+
+      for (var i = 0; i < c.schedules.length; i++) {
+        final s = c.schedules[i];
+        if (s.endTime.compareTo(s.startTime) <= 0) {
+          return '$label, ${s.dayName}: the end time must be after the start time.';
+        }
+        // Same day twice is fine (morning + evening), but not at the same time
+        for (final other in c.schedules.take(i)) {
+          final overlaps = other.dayOfWeek == s.dayOfWeek &&
+              s.startTime.compareTo(other.endTime) < 0 &&
+              other.startTime.compareTo(s.endTime) < 0;
+          if (overlaps) return '$label: two times on ${s.dayName} overlap.';
+        }
       }
 
       final months = (c.endMonth.year - c.startMonth.year) * 12 + c.endMonth.month - c.startMonth.month;

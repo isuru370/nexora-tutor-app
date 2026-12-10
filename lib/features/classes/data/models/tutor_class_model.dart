@@ -26,12 +26,14 @@ class TutorClassModel {
         id: (json['id'] as num?)?.toInt(),
         name: (json['name'] ?? '').toString(),
         feeType: FeeType.parse(json['fee_type'] as String?),
-        dayOfWeek: (json['day_of_week'] as num?)?.toInt() ?? 1,
-        startTime: (json['start_time'] ?? '00:00').toString(),
-        endTime: (json['end_time'] ?? '00:00').toString(),
         startMonth: parseMonth(json['start_month']),
         endMonth: parseMonth(json['end_month']),
-        hall: json['hall'] as String?,
+        schedules: [
+          for (final s in (json['schedules'] as List? ?? const []))
+            if (s is Map<String, dynamic>) _schedule(s),
+          // Older data: one day on the category itself
+          if (json['schedules'] is! List && json['day_of_week'] != null) _schedule({...json, 'id': null}),
+        ],
         feeOptions: [
           for (final o in (json['fee_options'] as List? ?? const []))
             if (o is Map<String, dynamic>)
@@ -42,6 +44,14 @@ class TutorClassModel {
                 isDefault: o['is_default'] == true,
               ),
         ],
+      );
+
+  static ClassSchedule _schedule(Map<String, dynamic> json) => ClassSchedule(
+        id: (json['id'] as num?)?.toInt(),
+        dayOfWeek: (json['day_of_week'] as num?)?.toInt() ?? 1,
+        startTime: (json['start_time'] ?? '00:00').toString(),
+        endTime: (json['end_time'] ?? '00:00').toString(),
+        hall: json['hall'] as String?,
       );
 
   static Map<String, dynamic> toJson(TutorClass c) => {
@@ -68,12 +78,18 @@ class TutorClassModel {
         if (withIds) 'id': c.id,
         'name': c.name.trim(),
         'fee_type': c.feeType.name,
-        'day_of_week': c.dayOfWeek,
-        'start_time': c.startTime,
-        'end_time': c.endTime,
         'start_month': formatMonth(c.startMonth),
         'end_month': formatMonth(c.endMonth),
-        'hall': _filled(c.hall) ? c.hall!.trim() : null,
+        'schedules': [
+          for (final s in c.schedules)
+            {
+              if (withIds) 'id': s.id,
+              'day_of_week': s.dayOfWeek,
+              'start_time': s.startTime,
+              'end_time': s.endTime,
+              'hall': _filled(s.hall) ? s.hall!.trim() : null,
+            },
+        ],
         'fee_options': [
           for (final o in c.feeOptions)
             {

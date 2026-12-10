@@ -15,6 +15,7 @@ TutorClass draft({
   DateTime? from,
   DateTime? to,
   double amount = 2000,
+  List<ClassSchedule>? days,
 }) =>
     TutorClass(
       clientUuid: 'uuid-1',
@@ -25,9 +26,7 @@ TutorClass draft({
         ClassCategory(
           name: 'Theory',
           feeType: FeeType.monthly,
-          dayOfWeek: 6,
-          startTime: start,
-          endTime: end,
+          schedules: days ?? [ClassSchedule(dayOfWeek: 6, startTime: start, endTime: end)],
           startMonth: from ?? DateTime(2027, 1),
           endMonth: to ?? DateTime(2027, 12),
           feeOptions: [
@@ -93,6 +92,18 @@ void main() {
       expect(CreateClass.validate(draft(from: DateTime(2027, 5), to: DateTime(2027, 4))), contains('end month'));
       expect(CreateClass.validate(draft(from: DateTime(2027, 1), to: DateTime(2029, 1))), contains('24 months'));
       expect(CreateClass.validate(draft(amount: -1)), contains('less than 0'));
+      expect(CreateClass.validate(draft(days: const [])), contains('at least one day'));
+    });
+
+    test('several days a week; the same day only when times do not overlap', () {
+      const sat = ClassSchedule(dayOfWeek: 6, startTime: '08:00', endTime: '10:00');
+      const wed = ClassSchedule(dayOfWeek: 3, startTime: '16:00', endTime: '18:00', hall: 'Hall B');
+      const satOverlap = ClassSchedule(dayOfWeek: 6, startTime: '09:00', endTime: '11:00');
+      const satEvening = ClassSchedule(dayOfWeek: 6, startTime: '16:00', endTime: '18:00');
+
+      expect(CreateClass.validate(draft(days: const [sat, wed])), isNull);
+      expect(CreateClass.validate(draft(days: const [sat, satEvening])), isNull);
+      expect(CreateClass.validate(draft(days: const [sat, satOverlap])), contains('overlap'));
     });
   });
 
@@ -102,10 +113,50 @@ void main() {
 
     expect(json['client_uuid'], 'uuid-1');
     expect(category['fee_type'], 'monthly');
-    expect(category['day_of_week'], 6);
+    expect(category['schedules'], [
+      {'day_of_week': 6, 'start_time': '08:00', 'end_time': '10:00', 'hall': null},
+    ]);
     expect(category['start_month'], '2027-01');
     expect(category['end_month'], '2027-12');
     expect((category['fee_options'] as List).first, {'name': 'Normal', 'amount': 2000.0, 'is_default': true});
+  });
+
+  test('reads several days from the server, and the older one-day shape', () {
+    final c = TutorClassModel.fromJson({
+      'id': 1,
+      'client_uuid': 'x',
+      'name': 'Grade 11 Maths',
+      'categories': [
+        {
+          'name': 'Theory',
+          'fee_type': 'weekly',
+          'start_month': '2027-01',
+          'end_month': '2027-12',
+          'schedules': [
+            {'id': 5, 'day_of_week': 6, 'start_time': '08:00', 'end_time': '10:00', 'hall': null},
+            {'id': 6, 'day_of_week': 3, 'start_time': '16:00', 'end_time': '18:00', 'hall': 'Hall B'},
+          ],
+          'fee_options': [],
+        },
+        {
+          'id': 9,
+          'name': 'Paper',
+          'fee_type': 'monthly',
+          'day_of_week': 2,
+          'start_time': '14:00',
+          'end_time': '16:00',
+          'start_month': '2027-01',
+          'end_month': '2027-01',
+          'fee_options': [],
+        },
+      ],
+    });
+
+    expect(c.categories[0].schedules, hasLength(2));
+    expect(c.categories[0].daysSummary, 'Sat 08:00, Wed 16:00');
+    expect(c.categories[0].feeType, FeeType.weekly);
+    expect(c.categories[1].schedules.single.dayOfWeek, 2);
+    expect(c.categories[1].schedules.single.id, isNull);
   });
 
   test('the offline copy survives a save and load', () {

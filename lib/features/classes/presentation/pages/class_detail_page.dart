@@ -78,10 +78,28 @@ class _CategoryCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          _Row('Day', category.dayName),
-          _Row('Time', '${category.startTime} – ${category.endTime}'),
           _Row('Months', '${month.format(category.startMonth)} – ${month.format(category.endMonth)}'),
-          if (category.hall != null && category.hall!.isNotEmpty) _Row('Hall', category.hall!),
+          const SizedBox(height: 8),
+          for (final s in category.schedules)
+            Container(
+              margin: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(color: AppColors.navyLight, borderRadius: BorderRadius.circular(10)),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(s.dayName, style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.navy)),
+                  ),
+                  Text(
+                    [
+                      '${s.startTime} – ${s.endTime}',
+                      if (s.hall != null && s.hall!.isNotEmpty) s.hall!,
+                    ].join(' · '),
+                    style: const TextStyle(color: AppColors.navy),
+                  ),
+                ],
+              ),
+            ),
           const Divider(height: 24),
           for (final o in category.feeOptions)
             Padding(
