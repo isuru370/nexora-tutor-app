@@ -1,4 +1,5 @@
 import '../../../../core/storage/local_cache.dart';
+import '../../domain/entities/category_type.dart';
 import '../../domain/entities/tutor_class.dart';
 import '../models/tutor_class_model.dart';
 
@@ -10,6 +11,8 @@ class ClassLocalDataSource {
 
   static const _cacheKey = 'classes_cache';
   static const _pendingKey = 'classes_pending';
+  static const _typesKey = 'category_types_cache';
+  static const _typesPendingKey = 'category_types_pending';
 
   final LocalCache _cache;
 
@@ -44,4 +47,20 @@ class ClassLocalDataSource {
 
   Future<void> _savePending(List<TutorClass> pending) =>
       _cache.writeList(_pendingKey, pending.map(TutorClassModel.toJson).toList());
+
+  /* Category names ------------------------------------------------------ */
+
+  Future<List<CategoryType>> getCategoryTypes() async => (await _cache.readList(_typesKey))
+      .map((j) => CategoryType(id: (j['id'] as num?)?.toInt(), name: (j['name'] ?? '').toString()))
+      .toList();
+
+  Future<void> saveCategoryTypes(List<CategoryType> types) =>
+      _cache.writeList(_typesKey, [for (final t in types) {'id': t.id, 'name': t.name}]);
+
+  /// Names added offline, waiting to be sent
+  Future<List<String>> getPendingTypeNames() async =>
+      (await _cache.readList(_typesPendingKey)).map((j) => (j['name'] ?? '').toString()).toList();
+
+  Future<void> savePendingTypeNames(List<String> names) =>
+      _cache.writeList(_typesPendingKey, [for (final n in names) {'name': n}]);
 }

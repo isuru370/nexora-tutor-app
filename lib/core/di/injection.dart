@@ -70,6 +70,9 @@ void initDependencies() {
   sl.registerLazySingleton(() => GetClasses(sl()));
   sl.registerLazySingleton(() => CreateClass(sl()));
   sl.registerLazySingleton(() => SyncPendingClasses(sl()));
+  sl.registerLazySingleton(() => GetCategoryTypes(sl()));
+  sl.registerLazySingleton(() => AddCategoryType(sl()));
+  sl.registerLazySingleton(() => RemoveCategoryType(sl()));
   sl.registerFactory(() => ClassesCubit(getClasses: sl(), syncPending: sl()));
 
   // A logged-in call answered 401 -> back to login

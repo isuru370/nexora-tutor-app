@@ -5,6 +5,7 @@ import 'package:nexora_tutor/features/classes/data/datasources/class_local_data_
 import 'package:nexora_tutor/features/classes/data/datasources/class_remote_data_source.dart';
 import 'package:nexora_tutor/features/classes/data/models/tutor_class_model.dart';
 import 'package:nexora_tutor/features/classes/data/repositories/class_repository_impl.dart';
+import 'package:nexora_tutor/features/classes/domain/entities/category_type.dart';
 import 'package:nexora_tutor/features/classes/domain/entities/tutor_class.dart';
 import 'package:nexora_tutor/features/classes/domain/usecases/class_usecases.dart';
 import 'package:nexora_tutor/features/classes/presentation/bloc/classes_cubit.dart';
@@ -41,6 +42,33 @@ TutorClass draft({
 class FakeRemote implements ClassRemoteDataSource {
   bool offline = false;
   final created = <TutorClass>[];
+  final types = <CategoryType>[
+    const CategoryType(id: 1, name: 'Theory'),
+    const CategoryType(id: 2, name: 'Revision'),
+    const CategoryType(id: 3, name: 'Paper class'),
+  ];
+
+  @override
+  Future<List<CategoryType>> categoryTypes() async {
+    if (offline) throw ApiException('No internet connection.');
+    return List.of(types);
+  }
+
+  @override
+  Future<CategoryType> addCategoryType(String name) async {
+    if (offline) throw ApiException('No internet connection.');
+    final existing = types.where((t) => t.name.toLowerCase() == name.toLowerCase());
+    if (existing.isNotEmpty) return existing.first;
+    final type = CategoryType(id: types.length + 1, name: name);
+    types.add(type);
+    return type;
+  }
+
+  @override
+  Future<void> removeCategoryType(int id) async {
+    if (offline) throw ApiException('No internet connection.');
+    types.removeWhere((t) => t.id == id);
+  }
 
   @override
   Future<List<TutorClass>> list() async {
@@ -60,6 +88,20 @@ class FakeRemote implements ClassRemoteDataSource {
 class FakeLocal implements ClassLocalDataSource {
   List<TutorClass> cache = [];
   List<TutorClass> pending = [];
+  List<CategoryType> typeCache = [];
+  List<String> pendingTypes = [];
+
+  @override
+  Future<List<CategoryType>> getCategoryTypes() async => typeCache;
+
+  @override
+  Future<void> saveCategoryTypes(List<CategoryType> types) async => typeCache = types;
+
+  @override
+  Future<List<String>> getPendingTypeNames() async => List.of(pendingTypes);
+
+  @override
+  Future<void> savePendingTypeNames(List<String> names) async => pendingTypes = names;
 
   @override
   Future<List<TutorClass>> getCached() async => cache;
@@ -215,6 +257,38 @@ void main() {
       await cubit.syncIfNeeded();
       expect(remote.lists, calls);
       await cubit.close();
+    });
+
+    test('my own category names: add online, add offline and send later', () async {
+      final remote = FakeRemote();
+      final local = FakeLocal();
+      final repo = ClassRepositoryImpl(remote: remote, local: local);
+
+      expect((await repo.getCategoryTypes()).map((t) => t.name), ['Theory', 'Revision', 'Paper class']);
+
+      final group = await repo.addCategoryType('Group class');
+      expect(group.id, 4);
+
+      remote.offline = true;
+      final individual = await repo.addCategoryType('Individual');
+      expect(individual.isSynced, isFalse);
+
+      final offlineNames = (await repo.getCategoryTypes()).map((t) => t.name);
+      expect(offlineNames, containsAll(['Group class', 'Individual']));
+
+      remote.offline = false;
+      await repo.syncPending();
+      expect(local.pendingTypes, isEmpty);
+      expect(remote.types.map((t) => t.name), contains('Individual'));
+
+      await repo.removeCategoryType(group);
+      expect(remote.types.map((t) => t.name), isNot(contains('Group class')));
+    });
+
+    test('with no internet and nothing saved, the 3 defaults are shown', () async {
+      final repo = ClassRepositoryImpl(remote: FakeRemote()..offline = true, local: FakeLocal());
+
+      expect((await repo.getCategoryTypes()).map((t) => t.name), ['Theory', 'Revision', 'Paper class']);
     });
 
     test('a server validation error is shown, not saved offline', () async {

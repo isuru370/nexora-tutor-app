@@ -1,4 +1,5 @@
 import '../../../../core/error/failure.dart';
+import '../entities/category_type.dart';
 import '../entities/tutor_class.dart';
 import '../repositories/class_repository.dart';
 
@@ -71,4 +72,33 @@ class CreateClass {
     }
     return null;
   }
+}
+
+class GetCategoryTypes {
+  const GetCategoryTypes(this._repository);
+
+  final ClassRepository _repository;
+
+  Future<List<CategoryType>> call() => _repository.getCategoryTypes();
+}
+
+class AddCategoryType {
+  const AddCategoryType(this._repository);
+
+  final ClassRepository _repository;
+
+  Future<CategoryType> call(String name) async {
+    final clean = name.trim();
+    if (clean.isEmpty) throw const Failure('Enter a category name.', type: FailureType.validation);
+    if (clean.length > 100) throw const Failure('The name is too long.', type: FailureType.validation);
+    return _repository.addCategoryType(clean);
+  }
+}
+
+class RemoveCategoryType {
+  const RemoveCategoryType(this._repository);
+
+  final ClassRepository _repository;
+
+  Future<void> call(CategoryType type) => _repository.removeCategoryType(type);
 }

@@ -1,5 +1,6 @@
 import '../../../../core/error/failure.dart';
 import '../../../../core/network/api_client.dart';
+import '../../domain/entities/category_type.dart';
 import '../../domain/entities/tutor_class.dart';
 import '../../domain/repositories/class_repository.dart';
 import '../datasources/class_local_data_source.dart';
@@ -46,6 +47,19 @@ class ClassRepositoryImpl implements ClassRepository {
 
   @override
   Future<int> syncPending() async {
+    // Category names first (the classes may use them)
+    final names = await local.getPendingTypeNames();
+    for (final name in names) {
+      try {
+        await remote.addCategoryType(name);
+        await local.savePendingTypeNames((await local.getPendingTypeNames())..remove(name));
+      } on ApiException catch (e) {
+        if (_isNetwork(e)) return 0;
+        // Bad name: drop it, the class keeps its own category name anyway
+        await local.savePendingTypeNames((await local.getPendingTypeNames())..remove(name));
+      }
+    }
+
     final pending = await local.getPending();
     var sent = 0;
 
@@ -63,6 +77,66 @@ class ClassRepositoryImpl implements ClassRepository {
     }
     return sent;
   }
+
+  @override
+  Future<List<CategoryType>> getCategoryTypes() async {
+    final pendingNames = await local.getPendingTypeNames();
+    final pending = [for (final n in pendingNames) CategoryType(name: n, isSynced: false)];
+
+    try {
+      final types = await remote.categoryTypes();
+      await local.saveCategoryTypes(types);
+      return [...types, ...pending.where((p) => !_contains(types, p.name))];
+    } on ApiException catch (e) {
+      if (!_isNetwork(e)) throw _failure(e);
+
+      final cached = await local.getCategoryTypes();
+      final base = cached.isEmpty ? CategoryType.defaults : cached;
+      return [...base, ...pending.where((p) => !_contains(base, p.name))];
+    }
+  }
+
+  @override
+  Future<CategoryType> addCategoryType(String name) async {
+    try {
+      final saved = await remote.addCategoryType(name);
+      final cached = await local.getCategoryTypes();
+      if (!_contains(cached, saved.name)) await local.saveCategoryTypes([...cached, saved]);
+      return saved;
+    } on ApiException catch (e) {
+      if (!_isNetwork(e)) throw _failure(e);
+
+      final names = await local.getPendingTypeNames();
+      if (!names.any((n) => n.toLowerCase() == name.toLowerCase())) {
+        await local.savePendingTypeNames([...names, name]);
+      }
+      return CategoryType(name: name, isSynced: false);
+    }
+  }
+
+  @override
+  Future<void> removeCategoryType(CategoryType type) async {
+    // Added offline and never sent: just forget it
+    if (type.id == null) {
+      final names = await local.getPendingTypeNames();
+      await local.savePendingTypeNames(names.where((n) => n != type.name).toList());
+      return;
+    }
+
+    try {
+      await remote.removeCategoryType(type.id!);
+      final cached = await local.getCategoryTypes();
+      await local.saveCategoryTypes(cached.where((t) => t.id != type.id).toList());
+    } on ApiException catch (e) {
+      if (_isNetwork(e)) {
+        throw const Failure('Connect to the internet to remove a category.', type: FailureType.network);
+      }
+      throw _failure(e);
+    }
+  }
+
+  static bool _contains(List<CategoryType> types, String name) =>
+      types.any((t) => t.name.toLowerCase() == name.toLowerCase());
 
   static TutorClass _asPending(TutorClass draft) => TutorClass(
         clientUuid: draft.clientUuid,

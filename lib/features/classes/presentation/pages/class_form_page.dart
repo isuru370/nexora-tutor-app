@@ -7,6 +7,7 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/uuid.dart';
 import '../../../../core/widgets/brand_header.dart';
+import '../../domain/entities/category_type.dart';
 import '../../domain/entities/tutor_class.dart';
 import '../../domain/usecases/class_usecases.dart';
 import '../widgets/month_picker.dart';
@@ -83,7 +84,8 @@ class _CategoryDraft {
 }
 
 class _ClassFormPageState extends State<ClassFormPage> {
-  static const _suggestions = ['Theory', 'Revision', 'Paper class'];
+  /// The teacher's own category names (from the server / phone)
+  List<CategoryType> _types = CategoryType.defaults;
 
   final _name = TextEditingController();
   final _grade = TextEditingController();
@@ -96,7 +98,68 @@ class _ClassFormPageState extends State<ClassFormPage> {
   @override
   void initState() {
     super.initState();
-    _categories.add(_newCategory('Theory'));
+    _categories.add(_newCategory(_types.first.name));
+    _loadTypes();
+  }
+
+  Future<void> _loadTypes() async {
+    try {
+      final types = await sl<GetCategoryTypes>()();
+      if (mounted && types.isNotEmpty) setState(() => _types = types);
+    } on Failure {
+      // Keep the list we have; the teacher can still type a name
+    }
+  }
+
+  /// "+ New": add a name to the teacher's list and use it in [c]
+  Future<void> _newType(_CategoryDraft c) async {
+    final name = await showDialog<String>(context: context, builder: (_) => const _NewTypeDialog());
+    if (name == null || name.trim().isEmpty || !mounted) return;
+
+    try {
+      final type = await sl<AddCategoryType>()(name);
+      if (!mounted) return;
+      setState(() {
+        if (!_types.any((t) => t.name.toLowerCase() == type.name.toLowerCase())) {
+          _types = [..._types, type];
+        }
+        c.name.text = type.name;
+      });
+    } on Failure catch (f) {
+      _snack(f.message);
+    }
+  }
+
+  /// Long press on a name: remove it from the list
+  Future<void> _removeType(CategoryType type) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Remove "${type.name}"?'),
+        content: const Text('It is removed from your list. Classes that already use it keep it.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+
+    try {
+      await sl<RemoveCategoryType>()(type);
+      if (mounted) setState(() => _types = _types.where((t) => t != type).toList());
+    } on Failure catch (f) {
+      _snack(f.message);
+    }
+  }
+
+  void _snack(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -121,7 +184,7 @@ class _ClassFormPageState extends State<ClassFormPage> {
 
   void _addCategory() {
     final used = _categories.map((c) => c.name.text).toSet();
-    final next = _suggestions.firstWhere((s) => !used.contains(s), orElse: () => '');
+    final next = _types.map((t) => t.name).firstWhere((s) => !used.contains(s), orElse: () => '');
     setState(() => _categories.add(_newCategory(next)));
   }
 
@@ -293,14 +356,31 @@ class _ClassFormPageState extends State<ClassFormPage> {
         // Name
         Wrap(
           spacing: 8,
+          runSpacing: 4,
           children: [
-            for (final s in _suggestions)
-              ChoiceChip(
-                label: Text(s),
-                selected: c.name.text == s,
-                onSelected: (_) => setState(() => c.name.text = s),
+            for (final t in _types)
+              GestureDetector(
+                onLongPress: () => _removeType(t),
+                child: ChoiceChip(
+                  label: Text(t.name),
+                  avatar: t.isSynced ? null : const Icon(Icons.cloud_upload_outlined, size: 16),
+                  selected: c.name.text == t.name,
+                  onSelected: (_) => setState(() => c.name.text = t.name),
+                ),
               ),
+            ActionChip(
+              avatar: const Icon(Icons.add, size: 18),
+              label: const Text('New'),
+              onPressed: () => _newType(c),
+            ),
           ],
+        ),
+        const Padding(
+          padding: EdgeInsets.only(top: 4),
+          child: Text(
+            'Tap "New" to add your own. Long press a name to remove it.',
+            style: TextStyle(fontSize: 12, color: AppColors.muted),
+          ),
         ),
         const SizedBox(height: 8),
         TextField(
@@ -530,6 +610,43 @@ class _ClassFormPageState extends State<ClassFormPage> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Asks for a new category name.
+class _NewTypeDialog extends StatefulWidget {
+  const _NewTypeDialog();
+
+  @override
+  State<_NewTypeDialog> createState() => _NewTypeDialogState();
+}
+
+class _NewTypeDialogState extends State<_NewTypeDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('New category'),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        textCapitalization: TextCapitalization.words,
+        maxLength: 100,
+        decoration: const InputDecoration(hintText: 'Group class', counterText: ''),
+        onSubmitted: (value) => Navigator.pop(context, value),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context, _controller.text), child: const Text('Add')),
+      ],
     );
   }
 }

@@ -1,3 +1,4 @@
+import '../entities/category_type.dart';
 import '../entities/tutor_class.dart';
 
 class ClassList {
@@ -18,6 +19,15 @@ abstract class ClassRepository {
   /// Saves on the server, or on the phone when offline (isSynced = false).
   Future<TutorClass> createClass(TutorClass draft);
 
-  /// Sends classes saved offline. Returns how many were sent.
+  /// Sends category names and classes saved offline. Returns how many classes were sent.
   Future<int> syncPending();
+
+  /// The teacher's category names (from the phone when offline).
+  Future<List<CategoryType>> getCategoryTypes();
+
+  /// Adds a name (kept on the phone and sent later when offline).
+  Future<CategoryType> addCategoryType(String name);
+
+  /// Removes a name (needs internet). Classes that used it keep their category.
+  Future<void> removeCategoryType(CategoryType type);
 }

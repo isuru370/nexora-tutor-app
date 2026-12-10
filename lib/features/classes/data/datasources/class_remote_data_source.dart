@@ -1,4 +1,5 @@
 import '../../../../core/network/api_client.dart';
+import '../../domain/entities/category_type.dart';
 import '../../domain/entities/tutor_class.dart';
 import '../models/tutor_class_model.dart';
 
@@ -22,4 +23,22 @@ class ClassRemoteDataSource {
     final json = await _api.post('/classes', TutorClassModel.toRequestJson(draft));
     return TutorClassModel.fromJson(json['data'] as Map<String, dynamic>);
   }
+
+  Future<List<CategoryType>> categoryTypes() async {
+    final json = await _api.get('/category-types');
+    return [
+      for (final item in (json['data'] as List? ?? const []))
+        if (item is Map<String, dynamic>) _type(item),
+    ];
+  }
+
+  Future<CategoryType> addCategoryType(String name) async {
+    final json = await _api.post('/category-types', {'name': name});
+    return _type(json['data'] as Map<String, dynamic>);
+  }
+
+  Future<void> removeCategoryType(int id) => _api.delete('/category-types/$id');
+
+  static CategoryType _type(Map<String, dynamic> json) =>
+      CategoryType(id: (json['id'] as num?)?.toInt(), name: (json['name'] ?? '').toString());
 }
