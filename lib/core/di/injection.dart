@@ -7,9 +7,16 @@ import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/usecases/auth_usecases.dart';
 import '../../features/auth/presentation/bloc/auth_cubit.dart';
 import '../../features/auth/presentation/bloc/login_cubit.dart';
+import '../../features/classes/data/datasources/class_local_data_source.dart';
+import '../../features/classes/data/datasources/class_remote_data_source.dart';
+import '../../features/classes/data/repositories/class_repository_impl.dart';
+import '../../features/classes/domain/repositories/class_repository.dart';
+import '../../features/classes/domain/usecases/class_usecases.dart';
+import '../../features/classes/presentation/bloc/classes_cubit.dart';
 import '../../features/intro/presentation/bloc/intro_cubit.dart';
 import '../network/api_client.dart';
 import '../storage/app_preferences.dart';
+import '../storage/local_cache.dart';
 import '../storage/token_storage.dart';
 
 final sl = GetIt.instance;
@@ -20,6 +27,7 @@ void initDependencies() {
   sl.registerLazySingleton(() => TokenStorage());
   sl.registerLazySingleton(() => ApiClient(tokenStorage: sl()));
   sl.registerLazySingleton(() => AppPreferences());
+  sl.registerLazySingleton(() => LocalCache());
 
   // Intro (welcome slides)
   sl.registerLazySingleton(() => IntroCubit(sl()));
@@ -52,6 +60,17 @@ void initDependencies() {
     ),
   );
   sl.registerFactory(() => LoginCubit(requestOtp: sl(), verifyOtp: sl()));
+
+  // Classes
+  sl.registerLazySingleton(() => ClassRemoteDataSource(sl()));
+  sl.registerLazySingleton(() => ClassLocalDataSource(sl()));
+  sl.registerLazySingleton<ClassRepository>(
+    () => ClassRepositoryImpl(remote: sl(), local: sl()),
+  );
+  sl.registerLazySingleton(() => GetClasses(sl()));
+  sl.registerLazySingleton(() => CreateClass(sl()));
+  sl.registerLazySingleton(() => SyncPendingClasses(sl()));
+  sl.registerFactory(() => ClassesCubit(getClasses: sl(), syncPending: sl()));
 
   // A logged-in call answered 401 -> back to login
   sl<ApiClient>().onUnauthorized = sl<AuthCubit>().sessionExpired;

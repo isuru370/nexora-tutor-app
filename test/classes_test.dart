@@ -1,0 +1,157 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/core/network/api_client.dart';
+import 'package:nexora_tutor/features/classes/data/datasources/class_local_data_source.dart';
+import 'package:nexora_tutor/features/classes/data/datasources/class_remote_data_source.dart';
+import 'package:nexora_tutor/features/classes/data/models/tutor_class_model.dart';
+import 'package:nexora_tutor/features/classes/data/repositories/class_repository_impl.dart';
+import 'package:nexora_tutor/features/classes/domain/entities/tutor_class.dart';
+import 'package:nexora_tutor/features/classes/domain/usecases/class_usecases.dart';
+
+TutorClass draft({
+  String name = 'Grade 11 Maths',
+  String start = '08:00',
+  String end = '10:00',
+  DateTime? from,
+  DateTime? to,
+  double amount = 2000,
+}) =>
+    TutorClass(
+      clientUuid: 'uuid-1',
+      name: name,
+      grade: '11',
+      subject: 'Maths',
+      categories: [
+        ClassCategory(
+          name: 'Theory',
+          feeType: FeeType.monthly,
+          dayOfWeek: 6,
+          startTime: start,
+          endTime: end,
+          startMonth: from ?? DateTime(2027, 1),
+          endMonth: to ?? DateTime(2027, 12),
+          feeOptions: [
+            FeeOption(name: 'Normal', amount: amount, isDefault: true),
+            const FeeOption(name: '50% discount', amount: 1000),
+          ],
+        ),
+      ],
+    );
+
+class FakeRemote implements ClassRemoteDataSource {
+  bool offline = false;
+  final created = <TutorClass>[];
+
+  @override
+  Future<List<TutorClass>> list() async {
+    if (offline) throw ApiException('No internet connection.');
+    return created;
+  }
+
+  @override
+  Future<TutorClass> create(TutorClass draft) async {
+    if (offline) throw ApiException('No internet connection.');
+    final saved = TutorClassModel.fromJson({...TutorClassModel.toJson(draft), 'id': created.length + 1, 'is_synced': true});
+    created.add(saved);
+    return saved;
+  }
+}
+
+class FakeLocal implements ClassLocalDataSource {
+  List<TutorClass> cache = [];
+  List<TutorClass> pending = [];
+
+  @override
+  Future<List<TutorClass>> getCached() async => cache;
+
+  @override
+  Future<void> saveCached(List<TutorClass> classes) async => cache = classes;
+
+  @override
+  Future<List<TutorClass>> getPending() async => List.of(pending);
+
+  @override
+  Future<void> addPending(TutorClass draft) async => pending = [...pending, draft];
+
+  @override
+  Future<void> removePending(String clientUuid) async =>
+      pending = pending.where((c) => c.clientUuid != clientUuid).toList();
+
+  @override
+  Future<void> addToCache(TutorClass saved) async => cache = [saved, ...cache];
+}
+
+void main() {
+  group('CreateClass.validate', () {
+    test('a good class passes', () {
+      expect(CreateClass.validate(draft()), isNull);
+    });
+
+    test('catches the same problems as the server', () {
+      expect(CreateClass.validate(draft(name: ' ')), isNotNull);
+      expect(CreateClass.validate(draft(start: '10:00', end: '08:00')), contains('end time'));
+      expect(CreateClass.validate(draft(from: DateTime(2027, 5), to: DateTime(2027, 4))), contains('end month'));
+      expect(CreateClass.validate(draft(from: DateTime(2027, 1), to: DateTime(2029, 1))), contains('24 months'));
+      expect(CreateClass.validate(draft(amount: -1)), contains('less than 0'));
+    });
+  });
+
+  test('the request JSON matches the server', () {
+    final json = TutorClassModel.toRequestJson(draft());
+    final category = (json['categories'] as List).first as Map<String, dynamic>;
+
+    expect(json['client_uuid'], 'uuid-1');
+    expect(category['fee_type'], 'monthly');
+    expect(category['day_of_week'], 6);
+    expect(category['start_month'], '2027-01');
+    expect(category['end_month'], '2027-12');
+    expect((category['fee_options'] as List).first, {'name': 'Normal', 'amount': 2000.0, 'is_default': true});
+  });
+
+  test('the offline copy survives a save and load', () {
+    final c = draft();
+    expect(TutorClassModel.fromJson(TutorClassModel.toJson(c)), c);
+  });
+
+  group('ClassRepositoryImpl', () {
+    test('saves on the phone when offline, sends it later', () async {
+      final remote = FakeRemote()..offline = true;
+      final local = FakeLocal();
+      final repo = ClassRepositoryImpl(remote: remote, local: local);
+
+      final saved = await repo.createClass(draft());
+      expect(saved.isSynced, isFalse);
+      expect(local.pending, hasLength(1));
+
+      final offlineList = await repo.getClasses();
+      expect(offlineList.isOffline, isTrue);
+      expect(offlineList.classes.single.isSynced, isFalse);
+
+      remote.offline = false;
+      expect(await repo.syncPending(), 1);
+      expect(local.pending, isEmpty);
+
+      final online = await repo.getClasses();
+      expect(online.isOffline, isFalse);
+      expect(online.classes.single.id, 1);
+      expect(online.classes.single.isSynced, isTrue);
+    });
+
+    test('a server validation error is shown, not saved offline', () async {
+      final local = FakeLocal();
+      final repo = ClassRepositoryImpl(remote: _Rejecting(), local: local);
+
+      await expectLater(
+        repo.createClass(draft()),
+        throwsA(isA<Failure>().having((f) => f.type, 'type', FailureType.validation)),
+      );
+      expect(local.pending, isEmpty);
+    });
+  });
+}
+
+class _Rejecting extends FakeRemote {
+  @override
+  Future<TutorClass> create(TutorClass draft) async =>
+      throw ApiException('The class name field is required.', statusCode: 422);
+}

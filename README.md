@@ -38,7 +38,8 @@ With `SMS_DRIVER=log` on the server, the login code is in the server's `storage/
 
 - Login needs internet (the SMS code).
 - After login the session is saved on the phone (secure storage), so the app opens and works without internet.
-- When the internet is back, the app refreshes from the server. Classes and attendance will be saved on the phone and synced the same way.
+- Classes: the list is kept on the phone. A class made offline is saved on the phone (with a `client_uuid`) and sent when the app is online again (pull down to refresh, or Retry). The server makes each uuid only once.
+- Logout wipes everything saved on the phone.
 
 ## Tests
 
@@ -64,6 +65,10 @@ lib/
       domain/        entities, repository interface, use cases (pure Dart)
       data/          models (JSON), remote + local data sources, repository impl
       presentation/  cubits + pages (phone -> SMS code -> onboarding)
+    classes/
+      domain/        TutorClass, ClassCategory, FeeOption, use cases (+ validation)
+      data/          API + offline copy and pending saves (secure storage)
+      presentation/  classes list, one-page "New class" form, class page
     intro/
       presentation/  3 welcome slides (shown once, before the first login)
     home/

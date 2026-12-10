@@ -39,10 +39,10 @@ class TokenStorage {
   Future<void> writeSession(Map<String, dynamic> session) =>
       _storage.write(key: _sessionKey, value: jsonEncode(session));
 
-  /// Log out: forget the token and the saved session.
+  /// Log out: forget the token, the saved session and every offline copy
+  /// (classes ...) so the next teacher on this phone starts clean.
   Future<void> delete() async {
     _cached = null;
-    await _storage.delete(key: _tokenKey);
-    await _storage.delete(key: _sessionKey);
+    await _storage.deleteAll();
   }
 }

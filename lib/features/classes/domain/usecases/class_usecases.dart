@@ -1,0 +1,62 @@
+import '../../../../core/error/failure.dart';
+import '../entities/tutor_class.dart';
+import '../repositories/class_repository.dart';
+
+class GetClasses {
+  const GetClasses(this._repository);
+
+  final ClassRepository _repository;
+
+  Future<ClassList> call() => _repository.getClasses();
+}
+
+class SyncPendingClasses {
+  const SyncPendingClasses(this._repository);
+
+  final ClassRepository _repository;
+
+  Future<int> call() => _repository.syncPending();
+}
+
+/// Checks the whole class on the phone (same rules as the server), then saves.
+class CreateClass {
+  const CreateClass(this._repository);
+
+  static const maxMonths = 24;
+
+  final ClassRepository _repository;
+
+  Future<TutorClass> call(TutorClass draft) async {
+    final problem = validate(draft);
+    if (problem != null) {
+      throw Failure(problem, type: FailureType.validation);
+    }
+    return _repository.createClass(draft);
+  }
+
+  /// null when everything is fine, else the first problem to show
+  static String? validate(TutorClass draft) {
+    if (draft.name.trim().isEmpty) return 'Enter the class name.';
+    if (draft.categories.isEmpty) return 'Add at least one category.';
+
+    for (final c in draft.categories) {
+      final label = c.name.trim().isEmpty ? 'A category' : c.name.trim();
+
+      if (c.name.trim().isEmpty) return 'Enter a name for every category.';
+      if (c.endTime.compareTo(c.startTime) <= 0) {
+        return '$label: the end time must be after the start time.';
+      }
+
+      final months = (c.endMonth.year - c.startMonth.year) * 12 + c.endMonth.month - c.startMonth.month;
+      if (months < 0) return '$label: the end month must be the same as or after the start month.';
+      if (months >= maxMonths) return '$label: a class can run for up to $maxMonths months.';
+
+      if (c.feeOptions.isEmpty) return '$label: add at least one fee option.';
+      for (final o in c.feeOptions) {
+        if (o.name.trim().isEmpty) return '$label: enter a name for every fee option.';
+        if (o.amount < 0) return '$label: a fee cannot be less than 0.';
+      }
+    }
+    return null;
+  }
+}
