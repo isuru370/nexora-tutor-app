@@ -79,6 +79,20 @@ class StudentRepositoryImpl implements StudentRepository {
     return sent;
   }
 
+  @override
+  Future<Student> replaceCard(Student student, String newCardNumber) async {
+    try {
+      final saved = await remote.replaceCard(student.id!, newCardNumber);
+      await local.addToCache(saved);
+      return saved;
+    } on ApiException catch (e) {
+      if (_isNetwork(e)) {
+        throw const Failure('Connect to the internet to replace a card.', type: FailureType.network);
+      }
+      throw _failure(e);
+    }
+  }
+
   static bool _isNetwork(ApiException e) =>
       e.statusCode == null || e.statusCode == 502 || e.statusCode == 503 || e.statusCode == 504;
 

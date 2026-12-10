@@ -20,4 +20,9 @@ class StudentRemoteDataSource {
     final json = await _api.post('/students', StudentModel.toRequestJson(draft));
     return StudentModel.fromJson(json['data'] as Map<String, dynamic>);
   }
+
+  Future<Student> replaceCard(int studentId, String cardNumber) async {
+    final json = await _api.post('/students/$studentId/replace-card', {'card_number': cardNumber});
+    return StudentModel.fromJson(json['data'] as Map<String, dynamic>);
+  }
 }

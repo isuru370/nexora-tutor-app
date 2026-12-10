@@ -53,3 +53,24 @@ class AddStudent {
     ));
   }
 }
+
+class ReplaceCard {
+  const ReplaceCard(this._repository);
+
+  final StudentRepository _repository;
+
+  Future<Student> call(Student student, String newCardNumber) async {
+    final card = CardNumber.normalize(newCardNumber);
+
+    if (card == null) throw const Failure('Scan the new card.', type: FailureType.validation);
+    if (card == student.cardNumber) {
+      throw const Failure('This is the card the student already has.', type: FailureType.validation);
+    }
+    if (student.id == null) {
+      throw const Failure('This student is still waiting for internet. Try again when it is sent.',
+          type: FailureType.validation);
+    }
+
+    return _repository.replaceCard(student, card);
+  }
+}

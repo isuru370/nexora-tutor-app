@@ -90,6 +90,7 @@ void initDependencies() {
   sl.registerLazySingleton(() => GetStudents(sl()));
   sl.registerLazySingleton(() => AddStudent(sl()));
   sl.registerLazySingleton(() => SyncPendingStudents(sl()));
+  sl.registerLazySingleton(() => ReplaceCard(sl()));
   sl.registerFactory(() => StudentsCubit(getStudents: sl(), syncPending: sl()));
 
   // A logged-in call answered 401 -> back to login

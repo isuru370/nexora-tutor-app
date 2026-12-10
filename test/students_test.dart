@@ -33,6 +33,16 @@ class FakeRemote implements StudentRemoteDataSource {
   }
 
   @override
+  Future<Student> replaceCard(int studentId, String cardNumber) async {
+    if (offline) throw ApiException('No internet connection.');
+    final i = saved.indexWhere((s) => s.id == studentId);
+    final old = saved[i];
+    final updated = StudentModel.fromJson({...StudentModel.toJson(old), 'card_number': cardNumber});
+    saved[i] = updated;
+    return updated;
+  }
+
+  @override
   Future<Student> create(Student draft) async {
     if (offline) throw ApiException('No internet connection.');
     sentBodies.add(StudentModel.toRequestJson(draft));
@@ -133,6 +143,25 @@ void main() {
     expect(cubit.state.pendingCount, 0);
     expect(cubit.state.students.single.photoUrl, isNotNull);
     await cubit.close();
+  });
+
+  test('replace card: needs internet, a new number and a sent student', () async {
+    final remote = FakeRemote();
+    final repo = StudentRepositoryImpl(remote: remote, local: FakeLocal());
+    final replace = ReplaceCard(repo);
+    final student = await AddStudent(repo)(draft());
+
+    await expectLater(replace(student, 'sa-1001'), throwsA(isA<Failure>()));
+    await expectLater(replace(draft(card: 'X'), 'SA-2'), throwsA(isA<Failure>())); // not sent yet
+
+    final updated = await replace(student, ' sa-2002 ');
+    expect(updated.cardNumber, 'SA-2002');
+
+    remote.offline = true;
+    await expectLater(
+      replace(updated, 'SA-3003'),
+      throwsA(isA<Failure>().having((f) => f.type, 'type', FailureType.network)),
+    );
   });
 
   test('search by name, card or parent mobile', () {

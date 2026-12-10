@@ -5,6 +5,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/phone.dart';
 import '../../domain/entities/student.dart';
 import '../bloc/students_cubit.dart';
+import '../pages/student_detail_page.dart';
 import 'student_avatar.dart';
 
 /// The students tab: search + list.
@@ -86,6 +87,14 @@ class _StudentTile extends StatelessWidget {
 
     return ListTile(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      onTap: () async {
+        final cubit = context.read<StudentsCubit>();
+        final changed = await Navigator.push<Student>(
+          context,
+          MaterialPageRoute(builder: (_) => StudentDetailPage(student: s)),
+        );
+        if (changed != null) cubit.updated(changed);
+      },
       leading: StudentAvatar(student: s),
       title: Text(s.initialName, style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.navy)),
       subtitle: Text(

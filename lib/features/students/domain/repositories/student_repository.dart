@@ -21,4 +21,8 @@ abstract class StudentRepository {
 
   /// Sends students saved offline. Returns how many were sent.
   Future<int> syncPending();
+
+  /// Lost card: give the student a new card (needs internet).
+  /// The old card never works again.
+  Future<Student> replaceCard(Student student, String newCardNumber);
 }

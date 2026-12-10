@@ -119,6 +119,16 @@ class StudentsCubit extends Cubit<StudentsState> {
 
   void search(String query) => emit(state.copyWith(query: query));
 
+  /// A student changed (e.g. a new card)
+  void updated(Student saved) {
+    emit(state.copyWith(
+      students: [
+        for (final s in state.students)
+          if (s.clientUuid == saved.clientUuid || (saved.id != null && s.id == saved.id)) saved else s,
+      ],
+    ));
+  }
+
   void added(Student saved) {
     emit(state.copyWith(
       students: [saved, ...state.students.where((s) => s.clientUuid != saved.clientUuid)],
