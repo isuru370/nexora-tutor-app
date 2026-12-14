@@ -27,6 +27,14 @@ class SaveAdmission {
   }
 }
 
+class GetUnpaidAdmissions {
+  const GetUnpaidAdmissions(this._repository);
+
+  final PaymentRepository _repository;
+
+  Future<List<UnpaidAdmissions>> call({String search = ''}) => _repository.unpaid(search: search);
+}
+
 class GetStudentAdmissions {
   const GetStudentAdmissions(this._repository);
 

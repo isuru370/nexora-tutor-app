@@ -128,6 +128,7 @@ void initDependencies() {
   sl.registerLazySingleton(() => GetAdmissions(sl()));
   sl.registerLazySingleton(() => SaveAdmission(sl()));
   sl.registerLazySingleton(() => GetStudentAdmissions(sl()));
+  sl.registerLazySingleton(() => GetUnpaidAdmissions(sl()));
   sl.registerLazySingleton(() => PayAdmissions(sl()));
   sl.registerLazySingleton(() => SyncPendingReceipts(sl()));
 

@@ -16,6 +16,16 @@ enum AdmissionType {
   static AdmissionType parse(String? v) => v == 'card_replace' ? cardReplace : newStudent;
 }
 
+/// A student who still owes admissions (Unpaid admissions page).
+class UnpaidAdmissions {
+  const UnpaidAdmissions({required this.studentJson, required this.admissions, required this.total});
+
+  /// The student as the server sent it (made into a Student by the page)
+  final Map<String, dynamic> studentJson;
+  final List<Admission> admissions;
+  final double total;
+}
+
 /// A tutor's admission item: "Admission fee 500", "Card fee 200".
 class Admission extends Equatable {
   const Admission({

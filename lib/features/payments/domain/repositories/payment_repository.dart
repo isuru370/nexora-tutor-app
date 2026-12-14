@@ -9,6 +9,9 @@ abstract class PaymentRepository {
   /// Add (id null) or change one. Needs internet.
   Future<Admission> saveAdmission(Admission admission);
 
+  /// Students who still owe admissions (needs internet)
+  Future<List<UnpaidAdmissions>> unpaid({String search = ''});
+
   /// Active admissions for this student, with paid ones marked
   Future<List<Admission>> admissionsFor(Student student);
 

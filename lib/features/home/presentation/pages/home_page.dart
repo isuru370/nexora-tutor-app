@@ -22,6 +22,7 @@ import '../../../dashboard/presentation/pages/dashboard_view.dart';
 import '../../../enrollments/domain/usecases/enrollment_usecases.dart';
 import '../../../payments/domain/usecases/payment_usecases.dart';
 import '../../../payments/presentation/pages/admissions_page.dart';
+import '../../../payments/presentation/pages/unpaid_admissions_page.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
 import '../../../schedule/presentation/pages/schedule_page.dart';
 import '../../../settings/presentation/pages/settings_page.dart';
@@ -99,6 +100,7 @@ class _HomeShellState extends State<_HomeShell> {
           context,
           MaterialPageRoute<void>(builder: (_) => ProfilePage(session: widget.session)),
         ),
+        onUnpaid: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const UnpaidAdmissionsPage())),
         onSchedule: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SchedulePage())),
         onReplaceCard: () async {
           final students = context.read<StudentsCubit>();

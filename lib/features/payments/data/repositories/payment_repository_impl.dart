@@ -51,6 +51,18 @@ class PaymentRepositoryImpl implements PaymentRepository {
   }
 
   @override
+  Future<List<UnpaidAdmissions>> unpaid({String search = ''}) async {
+    try {
+      return await remote.unpaid(search: search);
+    } on ApiException catch (e) {
+      if (_isNetwork(e)) {
+        throw const Failure('Connect to the internet to see unpaid admissions.', type: FailureType.network);
+      }
+      throw _failure(e);
+    }
+  }
+
+  @override
   Future<List<Admission>> admissionsFor(Student student) async {
     if (student.id != null) {
       try {

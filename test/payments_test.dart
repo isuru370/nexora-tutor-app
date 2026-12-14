@@ -32,6 +32,9 @@ class FakeRemote implements PaymentRemoteDataSource {
   }
 
   @override
+  Future<List<UnpaidAdmissions>> unpaid({String search = ''}) async => const [];
+
+  @override
   Future<List<Admission>> studentAdmissions(int studentId) async {
     _check();
     return admissions();

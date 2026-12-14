@@ -18,6 +18,21 @@ class PaymentRemoteDataSource {
     return AdmissionModel.fromJson(json['data'] as Map<String, dynamic>);
   }
 
+  /// Students who still owe admissions
+  Future<List<UnpaidAdmissions>> unpaid({String search = ''}) async {
+    final query = search.trim().isEmpty ? '' : '?search=${Uri.encodeQueryComponent(search.trim())}';
+    final json = await _api.get('/admissions/unpaid$query');
+    return [
+      for (final row in (json['data'] as List? ?? const []))
+        if (row is Map<String, dynamic>)
+          UnpaidAdmissions(
+            studentJson: row['student'] as Map<String, dynamic>,
+            admissions: _list({'data': row['admissions']}),
+            total: (row['total'] as num?)?.toDouble() ?? 0,
+          ),
+    ];
+  }
+
   Future<List<Admission>> studentAdmissions(int studentId) async =>
       _list(await _api.get('/students/$studentId/admissions'));
 
