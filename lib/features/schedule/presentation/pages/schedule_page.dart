@@ -318,15 +318,16 @@ class _DayTile extends StatelessWidget {
                         [day.categoryName, if ((day.hall ?? '').isNotEmpty) day.hall!].join(' · '),
                         style: const TextStyle(color: AppColors.muted),
                       ),
-                      if (cancelled || day.isExtra || (day.note ?? '').isNotEmpty) ...[
+                      if (cancelled || day.isCompleted || day.isExtra || (day.note ?? '').isNotEmpty) ...[
                         const SizedBox(height: 6),
                         Wrap(
                           spacing: 6,
                           runSpacing: 4,
                           children: [
-                            if (cancelled) const _Tag('Cancelled', AppColors.danger),
+                            if (cancelled) _Tag(day.autoCancelled ? 'No attendance' : 'Cancelled', AppColors.danger),
+                            if (day.isCompleted) const _Tag('Completed', AppColors.success),
                             if (day.isExtra) const _Tag('Extra day', AppColors.cyanDark),
-                            if ((day.note ?? '').isNotEmpty) _Tag(day.note!, AppColors.muted),
+                            if ((day.note ?? '').isNotEmpty && !day.autoCancelled) _Tag(day.note!, AppColors.muted),
                           ],
                         ),
                       ],

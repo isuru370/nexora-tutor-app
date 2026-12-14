@@ -25,6 +25,7 @@ class ScheduleRepositoryImpl implements ScheduleRepository {
         note: j['note'] as String?,
         status: (j['status'] ?? 'scheduled').toString(),
         isExtra: j['is_extra'] == true,
+        autoCancelled: j['auto_cancelled'] == true,
         editable: j['editable'] == true,
       );
 

@@ -18,6 +18,7 @@ class ClassDay extends Equatable {
     this.status = 'scheduled',
     this.isExtra = false,
     this.editable = true,
+    this.autoCancelled = false,
   });
 
   final int id;
@@ -35,7 +36,7 @@ class ClassDay extends Equatable {
   final String? hall;
   final String? note;
 
-  /// scheduled | cancelled
+  /// scheduled | cancelled | completed (closed by itself 2 hours after the class)
   final String status;
 
   /// Added by hand (not from the weekly schedule)
@@ -44,11 +45,15 @@ class ClassDay extends Equatable {
   /// Today or later: can be changed (the server decides)
   final bool editable;
 
+  /// Closed by itself: nobody was marked
+  final bool autoCancelled;
+
   bool get isCancelled => status == 'cancelled';
+  bool get isCompleted => status == 'completed';
 
   @override
   List<Object?> get props =>
-      [id, classId, className, categoryId, categoryName, date, startTime, endTime, hall, note, status, isExtra, editable];
+      [id, classId, className, categoryId, categoryName, date, startTime, endTime, hall, note, status, isExtra, editable, autoCancelled];
 }
 
 /// What the tutor sets when changing / adding a day
