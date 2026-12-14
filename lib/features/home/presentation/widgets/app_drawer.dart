@@ -35,8 +35,18 @@ class AppDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Drawer(
-      backgroundColor: AppColors.navy,
-      child: SafeArea(
+      backgroundColor: AppColors.navyDeep,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.horizontal(right: Radius.circular(28))),
+      clipBehavior: Clip.antiAlias,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [AppColors.navyDeep, AppColors.navy],
+          ),
+        ),
+        child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -184,6 +194,7 @@ class AppDrawer extends StatelessWidget {
           ],
         ),
       ),
+      ),
     );
   }
 
@@ -215,7 +226,7 @@ class _Item extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       child: Material(
-        color: selected ? AppColors.cyan : Colors.transparent,
+        color: selected ? AppColors.cyan.withValues(alpha: 0.18) : Colors.transparent,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
@@ -224,7 +235,7 @@ class _Item extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
             child: Row(
               children: [
-                Icon(icon, color: selected ? Colors.white : Colors.white70),
+                Icon(icon, color: selected ? AppColors.cyan : Colors.white70),
                 const SizedBox(width: 14),
                 Text(
                   label,

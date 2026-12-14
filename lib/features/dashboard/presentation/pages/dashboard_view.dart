@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/auth_image.dart';
 import '../../../auth/domain/entities/session.dart';
 import '../../../classes/domain/entities/tutor_class.dart';
 import '../../../classes/presentation/bloc/classes_cubit.dart';
@@ -37,90 +38,287 @@ class DashboardView extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final classes = context.watch<ClassesCubit>().state;
     final students = context.watch<StudentsCubit>().state;
-    final today = todaysClasses(classes.classes, DateTime.now());
+    final now = DateTime.now();
+    final today = todaysClasses(classes.classes, now);
     final waiting = classes.pendingCount + students.pendingCount;
 
     return RefreshIndicator(
+      color: AppColors.cyan,
       onRefresh: () async {
         await Future.wait([context.read<ClassesCubit>().load(), context.read<StudentsCubit>().load()]);
       },
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
-          Text('Hello, ${session.user.name ?? ''}', style: text.headlineSmall),
-          const SizedBox(height: 2),
-          Text(
-            session.tenant.name ?? 'Welcome to Nexora Tutor',
-            style: text.bodyLarge?.copyWith(color: AppColors.muted),
-          ),
-          const SizedBox(height: 16),
-
-          for (final banner in banners) ...[banner, const SizedBox(height: 10)],
-
-          // Numbers
-          Row(
-            children: [
-              _StatTile(
-                icon: Icons.class_outlined,
-                label: 'Classes',
-                value: classes.classes.length,
-                onTap: onOpenClasses,
-              ),
-              const SizedBox(width: 12),
-              _StatTile(
-                icon: Icons.groups_outlined,
-                label: 'Students',
-                value: students.students.length,
-                onTap: onOpenStudents,
-              ),
-            ],
+          _Hero(
+            session: session,
+            now: now,
+            classes: classes.classes.length,
+            students: students.students.length,
+            todayCount: today.length,
+            onOpenClasses: onOpenClasses,
+            onOpenStudents: onOpenStudents,
           ),
           if (waiting > 0) ...[
             const SizedBox(height: 10),
-            Row(
-              children: [
-                const Icon(Icons.cloud_upload_outlined, size: 18, color: AppColors.muted),
-                const SizedBox(width: 6),
-                Text('$waiting saved on this phone, waiting for internet', style: const TextStyle(color: AppColors.muted)),
-              ],
+            _Pill(
+              icon: Icons.cloud_upload_outlined,
+              text: '$waiting saved on this phone · sent when online',
             ),
           ],
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
 
-          // Quick buttons
+          for (final banner in banners) ...[banner, const SizedBox(height: 10)],
+
+          // Quick actions
           Row(
             children: [
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: onNewStudent,
-                  icon: const Icon(Icons.person_add_alt_1),
-                  label: const Text('New student'),
-                ),
-              ),
+              _Action(icon: Icons.person_add_alt_1_rounded, label: 'New student', onTap: onNewStudent, primary: true),
               const SizedBox(width: 12),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: onNewClass,
-                  icon: const Icon(Icons.add),
-                  label: const Text('New class'),
-                ),
-              ),
+              _Action(icon: Icons.add_rounded, label: 'New class', onTap: onNewClass),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
 
           // Today
-          Text("Today's classes", style: text.titleMedium),
+          Row(
+            children: [
+              Expanded(child: Text("Today's classes", style: text.titleMedium)),
+              Text(_weekday(now), style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600)),
+            ],
+          ),
           const SizedBox(height: 10),
           if (today.isEmpty)
-            const _Empty('No classes today.')
+            const _Empty(icon: Icons.free_breakfast_outlined, message: 'No classes today.')
           else
-            for (final item in today) _TodayTile(item: item),
-          const SizedBox(height: 20),
+            for (var i = 0; i < today.length; i++) _TodayTile(item: today[i], isLast: i == today.length - 1, now: now),
+          const SizedBox(height: 24),
 
           // ID cards
           const CardStockBanner(),
+        ],
+      ),
+    );
+  }
+}
+
+String _weekday(DateTime d) =>
+    const ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][d.weekday - 1];
+
+String _greeting(DateTime d) => d.hour < 12
+    ? 'Good morning'
+    : d.hour < 17
+        ? 'Good afternoon'
+        : 'Good evening';
+
+/// Navy gradient header: greeting, tutor, and the main numbers.
+class _Hero extends StatelessWidget {
+  const _Hero({
+    required this.session,
+    required this.now,
+    required this.classes,
+    required this.students,
+    required this.todayCount,
+    required this.onOpenClasses,
+    required this.onOpenStudents,
+  });
+
+  final Session session;
+  final DateTime now;
+  final int classes;
+  final int students;
+  final int todayCount;
+  final VoidCallback onOpenClasses;
+  final VoidCallback onOpenStudents;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = (session.user.name ?? '').trim();
+    final initial = name.isEmpty ? 'T' : name[0].toUpperCase();
+
+    return Container(
+      decoration: BoxDecoration(
+        gradient: AppColors.heroGradient,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: AppColors.softShadow,
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: Stack(
+          children: [
+            // Soft cyan glow in the corner
+            Positioned(
+              right: -60,
+              top: -70,
+              child: Container(
+                width: 200,
+                height: 200,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(colors: [AppColors.cyan.withValues(alpha: 0.35), Colors.transparent]),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(_greeting(now), style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13)),
+                            const SizedBox(height: 2),
+                            Text(
+                              name.isEmpty ? 'Welcome' : name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.5),
+                            ),
+                            if ((session.tenant.name ?? '').isNotEmpty)
+                              Text(
+                                session.tenant.name!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: AppColors.cyan, fontWeight: FontWeight.w600),
+                              ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        width: 52,
+                        height: 52,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: AppColors.cyan, width: 2),
+                          color: Colors.white.withValues(alpha: 0.1),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: AuthImage(
+                          url: session.user.photoUrl,
+                          placeholder: Center(
+                            child: Text(initial, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      _HeroStat(value: classes, label: 'Classes', onTap: onOpenClasses),
+                      _divider(),
+                      _HeroStat(value: students, label: 'Students', onTap: onOpenStudents),
+                      _divider(),
+                      _HeroStat(value: todayCount, label: 'Today'),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static Widget _divider() => Container(width: 1, height: 34, color: Colors.white.withValues(alpha: 0.15));
+}
+
+class _HeroStat extends StatelessWidget {
+  const _HeroStat({required this.value, required this.label, this.onTap});
+
+  final int value;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
+            children: [
+              Text('$value', style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+              Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12, fontWeight: FontWeight.w500)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Action extends StatelessWidget {
+  const _Action({required this.icon, required this.label, required this.onTap, this.primary = false});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool primary;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = primary ? Colors.white : AppColors.navy;
+
+    return Expanded(
+      child: Material(
+        color: primary ? AppColors.cyanDark : Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: primary ? null : Border.all(color: AppColors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: primary ? Colors.white.withValues(alpha: 0.18) : AppColors.cyanLight,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, color: primary ? Colors.white : AppColors.cyanDark, size: 22),
+                ),
+                const SizedBox(height: 14),
+                Text(label, style: TextStyle(color: fg, fontWeight: FontWeight.w700, fontSize: 15)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(color: AppColors.navyLight, borderRadius: BorderRadius.circular(12)),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: AppColors.muted),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text, style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w500))),
         ],
       ),
     );
@@ -159,94 +357,91 @@ String _time(String hhmm) {
   return '$h12:$m ${h < 12 ? 'AM' : 'PM'}';
 }
 
-class _StatTile extends StatelessWidget {
-  const _StatTile({required this.icon, required this.label, required this.value, required this.onTap});
-
-  final IconData icon;
-  final String label;
-  final int value;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(color: AppColors.cyanLight, borderRadius: BorderRadius.circular(10)),
-                  child: Icon(icon, color: AppColors.cyanDark, size: 20),
-                ),
-                const SizedBox(width: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('$value', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.navy)),
-                    Text(label, style: const TextStyle(color: AppColors.muted, fontSize: 12)),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
+/// Timeline row: time on the left, class card on the right.
 class _TodayTile extends StatelessWidget {
-  const _TodayTile({required this.item});
+  const _TodayTile({required this.item, required this.isLast, required this.now});
 
   final TodayItem item;
+  final bool isLast;
+  final DateTime now;
+
+  bool get _isNow {
+    final hm = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+    return item.schedule.startTime.compareTo(hm) <= 0 && item.schedule.endTime.compareTo(hm) > 0;
+  }
 
   @override
   Widget build(BuildContext context) {
     final s = item.schedule;
+    final live = _isNow;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
-      ),
+    return IntrinsicHeight(
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: 72,
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            decoration: BoxDecoration(color: AppColors.navy, borderRadius: BorderRadius.circular(10)),
-            child: Column(
-              children: [
-                Text(_time(s.startTime), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12)),
-                Text(_time(s.endTime), style: const TextStyle(color: Colors.white60, fontSize: 11)),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
+          SizedBox(
+            width: 64,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(item.tutorClass.name, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy)),
-                Text(
-                  [item.category.name, if (s.hall != null && s.hall!.isNotEmpty) s.hall!].join(' · '),
-                  style: const TextStyle(color: AppColors.muted),
-                ),
+                const SizedBox(height: 14),
+                Text(_time(s.startTime), style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.navy, fontSize: 13)),
+                Text(_time(s.endTime), style: const TextStyle(color: AppColors.muted, fontSize: 11)),
               ],
+            ),
+          ),
+          Column(
+            children: [
+              const SizedBox(height: 16),
+              Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: live ? AppColors.cyan : Colors.white,
+                  border: Border.all(color: live ? AppColors.cyan : AppColors.border, width: 2.5),
+                ),
+              ),
+              if (!isLast) Expanded(child: Container(width: 2, color: AppColors.border)),
+            ],
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: live ? AppColors.navy : Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                border: live ? null : Border.all(color: AppColors.border),
+                boxShadow: live ? AppColors.softShadow : null,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          item.tutorClass.name,
+                          style: TextStyle(fontWeight: FontWeight.w700, color: live ? Colors.white : AppColors.navy),
+                        ),
+                      ),
+                      if (live)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(color: AppColors.cyan, borderRadius: BorderRadius.circular(8)),
+                          child: const Text('NOW', style: TextStyle(color: AppColors.navyDeep, fontSize: 10, fontWeight: FontWeight.w800)),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    [item.category.name, if (s.hall != null && s.hall!.isNotEmpty) s.hall!].join(' · '),
+                    style: TextStyle(color: live ? Colors.white70 : AppColors.muted),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -256,16 +451,27 @@ class _TodayTile extends StatelessWidget {
 }
 
 class _Empty extends StatelessWidget {
-  const _Empty(this.message);
+  const _Empty({required this.icon, required this.message});
 
+  final IconData icon;
   final String message;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: AppColors.navyLight, borderRadius: BorderRadius.circular(14)),
-      child: Text(message, style: const TextStyle(color: AppColors.muted)),
+      padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: AppColors.cyan, size: 28),
+          const SizedBox(height: 8),
+          Text(message, style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w500)),
+        ],
+      ),
     );
   }
 }

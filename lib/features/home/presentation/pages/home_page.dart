@@ -87,7 +87,7 @@ class _HomeShellState extends State<_HomeShell> {
         title: Text(switch (_tab) {
           1 => 'Classes',
           2 => 'Students',
-          _ => widget.session.tenant.name ?? 'Nexora Tutor',
+          _ => 'Dashboard',
         }),
       ),
       drawer: AppDrawer(
