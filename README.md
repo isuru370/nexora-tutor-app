@@ -34,6 +34,12 @@ flutter build apk --dart-define=API_BASE_URL=https://tutor.nexorait.lk
 
 With `SMS_DRIVER=log` on the server, the login code is in the server's `storage/logs/laravel.log`.
 
+## Sign-up
+
+Phone + SMS code → **name** → **profile** → **waiting for Nexora** → the app.
+The server sends `stage` (`register`, `profile`, `pending`, `rejected`, `suspended`, `ready`) and the app shows that screen.
+Email is checked with a 6-digit code; the app works before that, with a "Verify your email" strip.
+
 ## Offline
 
 - Login needs internet (the SMS code).
@@ -75,6 +81,9 @@ lib/
       domain/        Student, AddStudent (same checks as the server)
       data/          API + offline copy; offline adds keep their photo until sent
       presentation/  Students tab (search), quick "New student" form, QR card scanner
+    profile/
+      presentation/  register (name), profile (photo, logo, subjects, grades,
+                     SMS sender name with prices), email code, waiting for Nexora
     intro/
       presentation/  3 welcome slides (shown once, before the first login)
     home/

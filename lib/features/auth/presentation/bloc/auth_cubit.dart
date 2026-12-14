@@ -12,8 +12,14 @@ enum AuthStatus {
   /// Show the login screen
   loggedOut,
 
-  /// Logged in, but no name / business name yet
-  onboarding,
+  /// First login: ask the name
+  register,
+
+  /// Fill in the profile (first time)
+  profile,
+
+  /// Waiting for Nexora (or not approved / suspended)
+  waiting,
 
   /// Show the app
   loggedIn,
@@ -113,7 +119,7 @@ class AuthCubit extends Cubit<AuthState> {
   /// After the code was verified
   void loggedIn(Session session) => _use(session);
 
-  /// After onboarding / profile edit
+  /// After register / profile edit / email verified ...
   void profileSaved(Session session) => _use(session);
 
   Future<void> logout() async {
@@ -129,10 +135,13 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   void _use(Session session, {bool offline = false}) {
-    emit(AuthState(
-      session.needsOnboarding ? AuthStatus.onboarding : AuthStatus.loggedIn,
-      session: session,
-      isOffline: offline,
-    ));
+    final status = switch (session.stage) {
+      TutorStage.register => AuthStatus.register,
+      TutorStage.profile => AuthStatus.profile,
+      TutorStage.pending || TutorStage.rejected || TutorStage.suspended => AuthStatus.waiting,
+      TutorStage.ready => AuthStatus.loggedIn,
+    };
+
+    emit(AuthState(status, session: session, isOffline: offline));
   }
 }

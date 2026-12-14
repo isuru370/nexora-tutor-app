@@ -1,4 +1,5 @@
 import '../entities/otp_sent.dart';
+import '../entities/profile_form.dart';
 import '../entities/session.dart';
 
 /// Every method throws a [Failure] (core/error/failure.dart) on error.
@@ -17,11 +18,22 @@ abstract class AuthRepository {
   /// Session saved on the phone at the last login / refresh (offline).
   Future<Session?> getSavedSession();
 
-  Future<Session> updateProfile({
-    required String name,
-    required String businessName,
-    String? subject,
-  });
+  /// First login: the name
+  Future<Session> register(String name);
+
+  /// The profile form (the first save sends it to Nexora for approval)
+  Future<Session> updateProfile(ProfileForm form);
+
+  /// base64 JPEG / PNG, or null to remove
+  Future<Session> setPhoto(String? base64);
+  Future<Session> setLogo(String? base64);
+
+  /// 6-digit email code
+  Future<String> sendEmailCode();
+  Future<Session> verifyEmail(String code);
+
+  /// SMS sender name (Nexora approves after payment)
+  Future<Session> requestSmsSender(String name);
 
   /// Logs out on the server (if reachable) and always on the phone.
   Future<void> logout();

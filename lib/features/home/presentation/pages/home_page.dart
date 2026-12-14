@@ -15,6 +15,8 @@ import '../../../students/domain/entities/student.dart';
 import '../../../students/presentation/bloc/students_cubit.dart';
 import '../../../students/presentation/pages/student_form_page.dart';
 import '../../../students/presentation/widgets/students_view.dart';
+import '../../../profile/presentation/pages/email_verify_page.dart';
+import '../../../profile/presentation/pages/profile_page.dart';
 import '../widgets/app_drawer.dart';
 
 /// Home after login: Classes and Students (switched from the side drawer).
@@ -72,6 +74,10 @@ class _HomeShellState extends State<_HomeShell> {
         session: widget.session,
         selected: _tab,
         onSelect: (tab) => setState(() => _tab = tab),
+        onProfile: () => Navigator.push(
+          context,
+          MaterialPageRoute<void>(builder: (_) => ProfilePage(session: widget.session)),
+        ),
         onLogout: () => _confirmLogout(context),
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -87,6 +93,11 @@ class _HomeShellState extends State<_HomeShell> {
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 4, 20, 8),
               child: OfflineBanner(),
+            ),
+          if (widget.session.user.needsEmailCheck && !widget.isOffline)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+              child: _EmailBanner(email: widget.session.user.email!),
             ),
           Expanded(
             child: IndexedStack(
@@ -223,6 +234,39 @@ class _ClassesTab extends StatelessWidget {
             sliver: ClassesList(),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "Verify your email" strip.
+class _EmailBanner extends StatelessWidget {
+  const _EmailBanner({required this.email});
+
+  final String email;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.orange.withValues(alpha: 0.1),
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute<void>(builder: (_) => EmailVerifyPage(email: email)),
+        ),
+        child: const Padding(
+          padding: EdgeInsets.fromLTRB(16, 12, 12, 12),
+          child: Row(
+            children: [
+              Icon(Icons.mark_email_unread_outlined, color: Colors.orange, size: 20),
+              SizedBox(width: 10),
+              Expanded(child: Text('Verify your email', style: TextStyle(color: AppColors.navy, fontWeight: FontWeight.w600))),
+              Icon(Icons.chevron_right, color: AppColors.navy),
+            ],
+          ),
+        ),
       ),
     );
   }

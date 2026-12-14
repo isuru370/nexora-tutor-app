@@ -51,7 +51,13 @@ void initDependencies() {
   sl.registerLazySingleton(() => GetCurrentSession(sl()));
   sl.registerLazySingleton(() => GetSavedSession(sl()));
   sl.registerLazySingleton(() => IsLoggedIn(sl()));
+  sl.registerLazySingleton(() => Register(sl()));
   sl.registerLazySingleton(() => UpdateProfile(sl()));
+  sl.registerLazySingleton(() => SetPhoto(sl()));
+  sl.registerLazySingleton(() => SetLogo(sl()));
+  sl.registerLazySingleton(() => SendEmailCode(sl()));
+  sl.registerLazySingleton(() => VerifyEmail(sl()));
+  sl.registerLazySingleton(() => RequestSmsSender(sl()));
   sl.registerLazySingleton(() => Logout(sl()));
   sl.registerLazySingleton(() => ClearLocalSession(sl()));
 

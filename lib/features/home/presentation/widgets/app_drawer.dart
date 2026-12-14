@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/phone.dart';
+import '../../../../core/widgets/auth_image.dart';
 import '../../../auth/domain/entities/session.dart';
 
 /// Side menu: who is logged in, the main screens, log out.
@@ -12,6 +13,7 @@ class AppDrawer extends StatelessWidget {
     required this.session,
     required this.selected,
     required this.onSelect,
+    required this.onProfile,
     required this.onLogout,
   });
 
@@ -20,6 +22,7 @@ class AppDrawer extends StatelessWidget {
   /// 0 = Classes, 1 = Students
   final int selected;
   final ValueChanged<int> onSelect;
+  final VoidCallback onProfile;
   final VoidCallback onLogout;
 
   @override
@@ -39,9 +42,16 @@ class AppDrawer extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(8),
+                    width: 56,
+                    height: 56,
+                    padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
-                    child: Image.asset('assets/logo/logo.png', height: 40),
+                    // The tutor's own logo, else Nexora's
+                    child: AuthImage(
+                      url: session.tenant.logoUrl,
+                      fit: BoxFit.contain,
+                      placeholder: Image.asset('assets/logo/logo.png'),
+                    ),
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -67,6 +77,22 @@ class AppDrawer extends StatelessWidget {
               label: 'Students',
               selected: selected == 1,
               onTap: () => _go(context, 1),
+            ),
+
+            const SizedBox(height: 8),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(28, 8, 20, 4),
+              child: Text('ACCOUNT', style: TextStyle(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1)),
+            ),
+            _Item(
+              icon: Icons.manage_accounts_outlined,
+              label: 'My profile',
+              selected: false,
+              badge: session.user.needsEmailCheck,
+              onTap: () {
+                Navigator.pop(context);
+                onProfile();
+              },
             ),
 
             const Spacer(),
@@ -95,10 +121,21 @@ class AppDrawer extends StatelessWidget {
 
             const Divider(color: Colors.white12, height: 1),
             ListTile(
-              leading: CircleAvatar(
-                backgroundColor: AppColors.cyan,
-                foregroundColor: Colors.white,
-                child: Text((session.user.name ?? 'T').trim().isEmpty ? 'T' : session.user.name!.trim()[0].toUpperCase()),
+              leading: ClipOval(
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  color: AppColors.cyan,
+                  child: AuthImage(
+                    url: session.user.photoUrl,
+                    placeholder: Center(
+                      child: Text(
+                        (session.user.name ?? 'T').trim().isEmpty ? 'T' : session.user.name!.trim()[0].toUpperCase(),
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+                ),
               ),
               title: Text(
                 session.user.name ?? '',
@@ -128,12 +165,21 @@ class AppDrawer extends StatelessWidget {
 }
 
 class _Item extends StatelessWidget {
-  const _Item({required this.icon, required this.label, required this.selected, required this.onTap});
+  const _Item({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.badge = false,
+  });
 
   final IconData icon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
+
+  /// Small orange dot (e.g. email not verified)
+  final bool badge;
 
   @override
   Widget build(BuildContext context) {
@@ -159,6 +205,14 @@ class _Item extends StatelessWidget {
                     fontSize: 15,
                   ),
                 ),
+                if (badge) ...[
+                  const Spacer(),
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: const BoxDecoration(color: Colors.orange, shape: BoxShape.circle),
+                  ),
+                ],
               ],
             ),
           ),

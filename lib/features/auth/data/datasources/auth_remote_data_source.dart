@@ -45,8 +45,24 @@ class AuthRemoteDataSource {
 
   Future<SessionModel> me() async => SessionModel.fromJson(await _api.get('/me'));
 
+  Future<SessionModel> register(String name) async =>
+      SessionModel.fromJson(await _api.post('/me/register', {'name': name}));
+
   Future<SessionModel> updateProfile(Map<String, dynamic> body) async =>
       SessionModel.fromJson(await _api.put('/me', body));
+
+  Future<SessionModel> setImage(String kind, String? base64) async => SessionModel.fromJson(
+        base64 == null ? await _api.delete('/me/$kind') : await _api.post('/me/$kind', {kind: base64}),
+      );
+
+  Future<String> sendEmailCode() async =>
+      ((await _api.post('/me/email/send-code'))['message'] ?? 'Code sent.').toString();
+
+  Future<SessionModel> verifyEmail(String code) async =>
+      SessionModel.fromJson(await _api.post('/me/email/verify', {'code': code}));
+
+  Future<SessionModel> requestSmsSender(String name) async =>
+      SessionModel.fromJson(await _api.post('/me/sms-sender', {'sender_name': name}));
 
   Future<void> logout() => _api.post('/auth/logout');
 }

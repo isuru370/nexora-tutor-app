@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nexora_tutor/core/error/failure.dart';
 import 'package:nexora_tutor/features/auth/domain/entities/otp_sent.dart';
+import 'package:nexora_tutor/features/auth/domain/entities/profile_form.dart';
 import 'package:nexora_tutor/features/auth/domain/entities/session.dart';
 import 'package:nexora_tutor/features/auth/domain/repositories/auth_repository.dart';
 import 'package:nexora_tutor/features/auth/domain/usecases/auth_usecases.dart';
@@ -8,7 +9,7 @@ import 'package:nexora_tutor/features/auth/presentation/bloc/auth_cubit.dart';
 import 'package:nexora_tutor/features/auth/presentation/bloc/login_cubit.dart';
 
 const _session = Session(
-  needsOnboarding: false,
+  stage: TutorStage.ready,
   user: SessionUser(id: 1, name: 'Saman', mobile: '94771234567', role: 'owner'),
   tenant: SessionTenant(id: 7, name: 'Saman Sir Maths', plan: 'trial', smsBalance: 0),
 );
@@ -47,9 +48,32 @@ class FakeAuthRepository implements AuthRepository {
     return _session;
   }
 
+  Session afterProfile = _session;
+  ProfileForm? savedForm;
+
   @override
-  Future<Session> updateProfile({required String name, required String businessName, String? subject}) async =>
-      _session;
+  Future<Session> register(String name) async => _session;
+
+  @override
+  Future<Session> updateProfile(ProfileForm form) async {
+    savedForm = form;
+    return afterProfile;
+  }
+
+  @override
+  Future<Session> setPhoto(String? base64) async => _session;
+
+  @override
+  Future<Session> setLogo(String? base64) async => _session;
+
+  @override
+  Future<String> sendEmailCode() async => 'sent';
+
+  @override
+  Future<Session> verifyEmail(String code) async => _session;
+
+  @override
+  Future<Session> requestSmsSender(String name) async => _session;
 
   @override
   Future<void> logout() async => token = false;
@@ -127,6 +151,54 @@ void main() {
 
       expect(cubit.state.status, AuthStatus.loggedOut);
       expect(repo.token, isFalse);
+    });
+  });
+
+  group('sign-up stages', () {
+    Session at(TutorStage stage) => Session(stage: stage, user: _session.user, tenant: _session.tenant);
+
+    test('each stage opens its screen', () {
+      final cubit = _authCubit(FakeAuthRepository());
+
+      cubit.loggedIn(at(TutorStage.register));
+      expect(cubit.state.status, AuthStatus.register);
+      cubit.profileSaved(at(TutorStage.profile));
+      expect(cubit.state.status, AuthStatus.profile);
+      cubit.profileSaved(at(TutorStage.pending));
+      expect(cubit.state.status, AuthStatus.waiting);
+      cubit.profileSaved(at(TutorStage.suspended));
+      expect(cubit.state.status, AuthStatus.waiting);
+      cubit.profileSaved(at(TutorStage.ready));
+      expect(cubit.state.status, AuthStatus.loggedIn);
+    });
+
+    test('the profile form is checked on the phone', () async {
+      final repo = FakeAuthRepository();
+      final update = UpdateProfile(repo);
+      const good = ProfileForm(
+        name: 'Saman Perera',
+        businessName: 'Saman Sir Maths',
+        email: 'saman@example.com',
+        whatsapp: '071 222 3334',
+        subjects: ['Maths'],
+      );
+
+      await update(good);
+      expect(repo.savedForm!.whatsapp, '94712223334');
+
+      Future<void> bad(ProfileForm form) => expectLater(update(form), throwsA(isA<Failure>()));
+      await bad(const ProfileForm(name: 'S', businessName: '', email: 'saman@example.com', subjects: ['Maths']));
+      await bad(const ProfileForm(name: 'S', businessName: 'B', email: 'not-an-email', subjects: ['Maths']));
+      await bad(const ProfileForm(name: 'S', businessName: 'B', email: 'a@b.lk', subjects: []));
+      await bad(const ProfileForm(name: 'S', businessName: 'B', email: 'a@b.lk', whatsapp: '123', subjects: ['Maths']));
+    });
+
+    test('sender name and email code are checked on the phone', () async {
+      final repo = FakeAuthRepository();
+      await expectLater(RequestSmsSender(repo)('Saman Maths!'), throwsA(isA<Failure>()));
+      await expectLater(RequestSmsSender(repo)('12345'), throwsA(isA<Failure>()));
+      await RequestSmsSender(repo)('SamanMaths');
+      await expectLater(VerifyEmail(repo)('123'), throwsA(isA<Failure>()));
     });
   });
 

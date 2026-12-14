@@ -5,10 +5,12 @@ import 'core/theme/app_theme.dart';
 import 'core/widgets/brand_header.dart';
 import 'features/auth/presentation/bloc/auth_cubit.dart';
 import 'features/auth/presentation/pages/login_page.dart';
-import 'features/auth/presentation/pages/onboarding_page.dart';
 import 'features/home/presentation/pages/home_page.dart';
 import 'features/intro/presentation/bloc/intro_cubit.dart';
 import 'features/intro/presentation/pages/intro_page.dart';
+import 'features/profile/presentation/pages/profile_page.dart';
+import 'features/profile/presentation/pages/register_page.dart';
+import 'features/profile/presentation/pages/waiting_page.dart';
 
 class NexoraTutorApp extends StatelessWidget {
   const NexoraTutorApp({super.key, required this.authCubit, required this.introCubit});
@@ -49,7 +51,9 @@ class _AuthGate extends StatelessWidget {
           AuthStatus.loggedOut when introSeen == null => const _SplashPage(),
           AuthStatus.loggedOut when introSeen == false => const IntroPage(),
           AuthStatus.loggedOut => LoginPage(message: state.message),
-          AuthStatus.onboarding => OnboardingPage(session: state.session!),
+          AuthStatus.register => RegisterPage(session: state.session!),
+          AuthStatus.profile => ProfilePage(session: state.session!),
+          AuthStatus.waiting => WaitingPage(session: state.session!),
           AuthStatus.loggedIn => HomePage(session: state.session!, isOffline: state.isOffline),
           AuthStatus.offline => _OfflinePage(message: state.message),
         };

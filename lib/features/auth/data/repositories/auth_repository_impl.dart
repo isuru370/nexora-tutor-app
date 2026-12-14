@@ -1,10 +1,12 @@
 import '../../../../core/error/failure.dart';
 import '../../../../core/network/api_client.dart';
 import '../../domain/entities/otp_sent.dart';
+import '../../domain/entities/profile_form.dart';
 import '../../domain/entities/session.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_local_data_source.dart';
 import '../datasources/auth_remote_data_source.dart';
+import '../models/session_model.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   const AuthRepositoryImpl({required this.remote, required this.local});
@@ -40,17 +42,29 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Session?> getSavedSession() => local.getSession();
 
   @override
-  Future<Session> updateProfile({
-    required String name,
-    required String businessName,
-    String? subject,
-  }) =>
-      _guard(() async {
-        final session = await remote.updateProfile({
-          'name': name,
-          'business_name': businessName,
-          if (subject != null && subject.isNotEmpty) 'subject': subject,
-        });
+  Future<Session> register(String name) => _saved(() => remote.register(name));
+
+  @override
+  Future<Session> updateProfile(ProfileForm form) => _saved(() => remote.updateProfile(form.toJson()));
+
+  @override
+  Future<Session> setPhoto(String? base64) => _saved(() => remote.setImage('photo', base64));
+
+  @override
+  Future<Session> setLogo(String? base64) => _saved(() => remote.setImage('logo', base64));
+
+  @override
+  Future<String> sendEmailCode() => _guard(remote.sendEmailCode);
+
+  @override
+  Future<Session> verifyEmail(String code) => _saved(() => remote.verifyEmail(code));
+
+  @override
+  Future<Session> requestSmsSender(String name) => _saved(() => remote.requestSmsSender(name));
+
+  /// Calls the server and keeps the new session on the phone
+  Future<Session> _saved(Future<SessionModel> Function() call) => _guard(() async {
+        final session = await call();
         await local.saveSession(session);
         return session;
       });

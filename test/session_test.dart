@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nexora_tutor/core/utils/phone.dart';
 import 'package:nexora_tutor/features/auth/data/models/session_model.dart';
+import 'package:nexora_tutor/features/auth/domain/entities/session.dart';
 
 void main() {
   group('Phone', () {
@@ -18,11 +19,22 @@ void main() {
     });
   });
 
+  test('older answers without a stage still work', () {
+    final old = SessionModel.fromJson({'needs_onboarding': true, 'user': {'id': 1}, 'tenant': {'id': 2}});
+    expect(old.stage, TutorStage.profile);
+  });
+
   group('SessionModel', () {
     final json = {
-      'needs_onboarding': false,
+      'stage': 'pending',
+      'stage_message': 'Waiting for Nexora',
       'user': {'id': 1, 'name': 'Saman', 'mobile': '94771234567', 'role': 'owner'},
+      'sms_pricing': {'sender_id_fee': 5000, 'sms_rate_english': 0.7, 'sms_rate_sinhala': null},
       'tenant': {
+        'subjects': ['Maths', 'Science'],
+        'grades': ['10', '11'],
+        'status': 'pending',
+        'sms_sender': {'name': 'SamanMaths', 'status': 'requested'},
         'id': 7,
         'name': 'Saman Sir Maths',
         'subject': 'Maths',
@@ -35,7 +47,12 @@ void main() {
     test('reads the server JSON', () {
       final session = SessionModel.fromJson(json);
 
+      expect(session.stage, TutorStage.pending);
       expect(session.needsOnboarding, isFalse);
+      expect(session.tenant.subjects, ['Maths', 'Science']);
+      expect(session.tenant.smsSenderStatus, 'requested');
+      expect(session.smsPricing.senderIdFee, 5000);
+      expect(session.smsPricing.sinhalaRate, isNull);
       expect(session.user.name, 'Saman');
       expect(session.user.isOwner, isTrue);
       expect(session.tenant.id, 7);
