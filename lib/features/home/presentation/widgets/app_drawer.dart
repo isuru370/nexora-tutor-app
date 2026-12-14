@@ -1,4 +1,3 @@
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -29,8 +28,6 @@ class AppDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final trialEnds = session.tenant.trialEndsAt;
-
     return Drawer(
       backgroundColor: AppColors.navy,
       child: SafeArea(
@@ -109,28 +106,6 @@ class AppDrawer extends StatelessWidget {
               ),
 
             const Spacer(),
-
-            if (session.tenant.isTrial && trialEnds != null)
-              Container(
-                margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.workspace_premium_outlined, color: AppColors.cyan, size: 20),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Free trial until ${DateFormat('d MMM yyyy').format(trialEnds)}',
-                        style: const TextStyle(color: Colors.white70, fontSize: 13),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
 
             const Divider(color: Colors.white12, height: 1),
             ListTile(

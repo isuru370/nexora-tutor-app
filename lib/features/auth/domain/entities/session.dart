@@ -105,7 +105,6 @@ class SessionTenant extends Equatable {
     this.town,
     this.status = 'approved',
     this.statusNote,
-    this.trialEndsAt,
     this.logoUrl,
     this.smsSenderName,
     this.smsSenderStatus = 'none',
@@ -128,7 +127,6 @@ class SessionTenant extends Equatable {
   final String? statusNote;
 
   final String plan;
-  final DateTime? trialEndsAt;
   final int smsBalance;
 
   /// Needs the login token
@@ -145,12 +143,11 @@ class SessionTenant extends Equatable {
   /// Last receipt sent
   final SenderReceipt? smsReceipt;
 
-  bool get isTrial => plan == 'trial';
 
   @override
   List<Object?> get props => [
         id, name, subject, subjects, grades, address, town, status, statusNote,
-        plan, trialEndsAt, smsBalance, logoUrl, smsSenderName, smsSenderStatus, smsSenderNote, smsReceipt,
+        plan, smsBalance, logoUrl, smsSenderName, smsSenderStatus, smsSenderNote, smsReceipt,
       ];
 }
 

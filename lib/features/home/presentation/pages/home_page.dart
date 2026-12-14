@@ -1,5 +1,4 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/di/injection.dart';
@@ -193,7 +192,7 @@ class _HomeShellState extends State<_HomeShell> {
   }
 }
 
-/// Hello, trial and the classes list.
+/// Hello and the classes list.
 class _ClassesTab extends StatelessWidget {
   const _ClassesTab({required this.session});
 
@@ -202,7 +201,6 @@ class _ClassesTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final trialEnds = session.tenant.trialEndsAt;
 
     return RefreshIndicator(
       onRefresh: () => context.read<ClassesCubit>().load(),
@@ -219,28 +217,6 @@ class _ClassesTab extends StatelessWidget {
                   session.tenant.subject ?? 'Welcome to Nexora Tutor',
                   style: text.bodyLarge?.copyWith(color: AppColors.muted),
                 ),
-                if (session.tenant.isTrial && trialEnds != null) ...[
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.cyanLight,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.workspace_premium_outlined, color: AppColors.cyanDark),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            'Free trial until ${DateFormat('d MMM yyyy').format(trialEnds)}',
-                            style: const TextStyle(color: AppColors.navy, fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
                 const SizedBox(height: 24),
                 Text('Your classes', style: text.titleMedium),
                 const SizedBox(height: 12),

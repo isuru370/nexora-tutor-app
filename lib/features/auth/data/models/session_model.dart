@@ -45,8 +45,7 @@ class SessionModel extends Session {
         town: tenant['town'] as String?,
         status: (tenant['status'] ?? 'approved').toString(),
         statusNote: tenant['status_note'] as String?,
-        plan: (tenant['plan'] ?? 'trial').toString(),
-        trialEndsAt: DateTime.tryParse((tenant['trial_ends_at'] ?? '').toString()),
+        plan: (tenant['plan'] ?? 'standard').toString(),
         smsBalance: _int(tenant['sms_balance']),
         logoUrl: tenant['logo_url'] as String?,
         smsSenderName: sender['name'] as String?,
@@ -118,7 +117,6 @@ class SessionModel extends Session {
           'status': tenant.status,
           'status_note': tenant.statusNote,
           'plan': tenant.plan,
-          'trial_ends_at': tenant.trialEndsAt?.toIso8601String().substring(0, 10),
           'sms_balance': tenant.smsBalance,
           'logo_url': tenant.logoUrl,
           'sms_sender': {

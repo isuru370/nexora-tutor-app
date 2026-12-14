@@ -38,8 +38,7 @@ void main() {
         'id': 7,
         'name': 'Saman Sir Maths',
         'subject': 'Maths',
-        'plan': 'trial',
-        'trial_ends_at': '2027-01-09',
+        'plan': 'standard',
         'sms_balance': 0,
       },
     };
@@ -56,7 +55,6 @@ void main() {
       expect(session.user.name, 'Saman');
       expect(session.user.isOwner, isTrue);
       expect(session.tenant.id, 7);
-      expect(session.tenant.trialEndsAt, DateTime(2027, 1, 9));
     });
 
     test('survives a save and load (offline copy)', () {

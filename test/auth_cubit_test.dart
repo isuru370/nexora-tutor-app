@@ -11,7 +11,7 @@ import 'package:nexora_tutor/features/auth/presentation/bloc/login_cubit.dart';
 const _session = Session(
   stage: TutorStage.ready,
   user: SessionUser(id: 1, name: 'Saman', mobile: '94771234567', role: 'owner'),
-  tenant: SessionTenant(id: 7, name: 'Saman Sir Maths', plan: 'trial', smsBalance: 0),
+  tenant: SessionTenant(id: 7, name: 'Saman Sir Maths', plan: 'standard', smsBalance: 0),
 );
 
 const _offline = Failure('No internet connection.', type: FailureType.network);
