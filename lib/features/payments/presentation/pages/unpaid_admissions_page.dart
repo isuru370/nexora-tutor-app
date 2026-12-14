@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/di/injection.dart';
@@ -12,8 +11,6 @@ import '../../domain/entities/admission.dart';
 import '../../domain/usecases/payment_usecases.dart';
 import '../widgets/admission_popup.dart';
 import 'receipt_page.dart';
-
-final _rs = NumberFormat('#,##0.00');
 
 /// Students who have not paid their admissions. Search or scan a card,
 /// tap a student, tick what is paid now, get the receipt.
@@ -83,8 +80,6 @@ class _UnpaidAdmissionsPageState extends State<UnpaidAdmissionsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final total = _rows.fold<double>(0, (t, r) => t + r.total);
-
     return Scaffold(
       appBar: AppBar(title: const Text('Unpaid admissions')),
       body: Column(
@@ -111,14 +106,14 @@ class _UnpaidAdmissionsPageState extends State<UnpaidAdmissionsPage> {
                 decoration: BoxDecoration(gradient: AppColors.heroGradient, borderRadius: BorderRadius.circular(18)),
                 child: Row(
                   children: [
+                    const Icon(Icons.pending_actions_outlined, color: AppColors.cyan),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        '${_rows.length} student${_rows.length == 1 ? '' : 's'} not paid',
+                        '${_rows.length} student${_rows.length == 1 ? '' : 's'} not paid the admission',
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
                       ),
                     ),
-                    Text('Rs. ${_rs.format(total)}',
-                        style: const TextStyle(color: AppColors.cyan, fontSize: 18, fontWeight: FontWeight.w800)),
                   ],
                 ),
               ),
@@ -196,33 +191,27 @@ class _Row extends StatelessWidget {
                       Text(name, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy)),
                       Text(details, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
                       const SizedBox(height: 6),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
-                        children: [
-                          for (final a in row.admissions)
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: AppColors.warning.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(a.name,
-                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.warning)),
-                            ),
-                        ],
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: AppColors.warning.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Text('Admission not paid',
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.warning)),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(width: 8),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text('Rs. ${_rs.format(row.total)}', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.navy)),
-                    const SizedBox(height: 4),
-                    const Text('Pay →', style: TextStyle(color: AppColors.cyanDark, fontWeight: FontWeight.w700)),
-                  ],
+                FilledButton(
+                  onPressed: onTap,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    backgroundColor: AppColors.cyanDark,
+                  ),
+                  child: const Text('Pay'),
                 ),
               ],
             ),

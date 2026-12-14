@@ -73,7 +73,9 @@ class _AfterSavePopupState extends State<_AfterSavePopup> {
   Future<void> _load() async {
     try {
       final list = await sl<GetStudentAdmissions>()(widget.student);
-      if (mounted) setState(() => _admissions = list.where((a) => a.isActive && !a.paid).toList());
+      // Admissions are choices (normal fee / offer): one paid is enough
+      final paidOne = list.any((a) => a.paid);
+      if (mounted) setState(() => _admissions = paidOne ? const [] : list.where((a) => a.isActive).toList());
     } on Failure catch (f) {
       if (mounted) {
         setState(() {

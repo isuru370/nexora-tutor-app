@@ -84,101 +84,108 @@ class AppDrawer extends StatelessWidget {
             ),
             const Divider(color: Colors.white12, height: 1),
             const SizedBox(height: 8),
+            // The menu scrolls on small phones (no overflow)
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.zero,
+                children: [
 
-            _Item(
-              icon: Icons.dashboard_outlined,
-              label: 'Dashboard',
-              selected: selected == 0,
-              onTap: () => _go(context, 0),
-            ),
-            _Item(
-              icon: Icons.calendar_month_outlined,
-              label: 'Schedule',
-              selected: false,
-              onTap: () {
-                Navigator.pop(context);
-                onSchedule();
-              },
-            ),
-            _Item(
-              icon: Icons.class_outlined,
-              label: 'Classes',
-              selected: selected == 1,
-              onTap: () => _go(context, 1),
-            ),
-            _Item(
-              icon: Icons.groups_outlined,
-              label: 'Students',
-              selected: selected == 2,
-              onTap: () => _go(context, 2),
-            ),
-            _Item(
-              icon: Icons.pending_actions_outlined,
-              label: 'Unpaid admissions',
-              selected: false,
-              onTap: () {
-                Navigator.pop(context);
-                onUnpaid();
-              },
-            ),
-            _Item(
-              icon: Icons.credit_card,
-              label: 'Replace card',
-              selected: false,
-              onTap: () {
-                Navigator.pop(context);
-                onReplaceCard();
-              },
-            ),
+                _Item(
+                  icon: Icons.dashboard_outlined,
+                  label: 'Dashboard',
+                  selected: selected == 0,
+                  onTap: () => _go(context, 0),
+                ),
+                _Item(
+                  icon: Icons.calendar_month_outlined,
+                  label: 'Schedule',
+                  selected: false,
+                  onTap: () {
+                    Navigator.pop(context);
+                    onSchedule();
+                  },
+                ),
+                _Item(
+                  icon: Icons.class_outlined,
+                  label: 'Classes',
+                  selected: selected == 1,
+                  onTap: () => _go(context, 1),
+                ),
+                _Item(
+                  icon: Icons.groups_outlined,
+                  label: 'Students',
+                  selected: selected == 2,
+                  onTap: () => _go(context, 2),
+                ),
+                _Item(
+                  icon: Icons.pending_actions_outlined,
+                  label: 'Unpaid admissions',
+                  selected: false,
+                  onTap: () {
+                    Navigator.pop(context);
+                    onUnpaid();
+                  },
+                ),
+                _Item(
+                  icon: Icons.credit_card,
+                  label: 'Replace card',
+                  selected: false,
+                  onTap: () {
+                    Navigator.pop(context);
+                    onReplaceCard();
+                  },
+                ),
 
-            const SizedBox(height: 8),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(28, 8, 20, 4),
-              child: Text('ACCOUNT', style: TextStyle(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1)),
-            ),
-            _Item(
-              icon: Icons.manage_accounts_outlined,
-              label: 'My profile',
-              selected: false,
-              badge: session.user.needsEmailCheck,
-              onTap: () {
-                Navigator.pop(context);
-                onProfile();
-              },
-            ),
-            if (session.user.isOwner)
-              _Item(
-                icon: Icons.receipt_long_outlined,
-                label: 'Admissions',
-                selected: false,
-                onTap: () {
-                  Navigator.pop(context);
-                  onAdmissions();
-                },
-              ),
-            if (session.user.isOwner)
-              _Item(
-                icon: Icons.settings_outlined,
-                label: 'Settings',
-                selected: false,
-                onTap: () {
-                  Navigator.pop(context);
-                  onSettings();
-                },
-              ),
-            if (session.user.isOwner)
-              _Item(
-                icon: Icons.sms_outlined,
-                label: 'SMS Sender ID',
-                selected: false,
-                badge: session.tenant.smsSenderStatus == 'payment',
-                onTap: () {
-                  Navigator.pop(context);
-                  onSmsSender();
-                },
-              ),
+                const SizedBox(height: 8),
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(28, 8, 20, 4),
+                  child: Text('ACCOUNT', style: TextStyle(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1)),
+                ),
+                _Item(
+                  icon: Icons.manage_accounts_outlined,
+                  label: 'My profile',
+                  selected: false,
+                  badge: session.user.needsEmailCheck,
+                  onTap: () {
+                    Navigator.pop(context);
+                    onProfile();
+                  },
+                ),
+                if (session.user.isOwner)
+                  _Item(
+                    icon: Icons.receipt_long_outlined,
+                    label: 'Admissions',
+                    selected: false,
+                    onTap: () {
+                      Navigator.pop(context);
+                      onAdmissions();
+                    },
+                  ),
+                if (session.user.isOwner)
+                  _Item(
+                    icon: Icons.settings_outlined,
+                    label: 'Settings',
+                    selected: false,
+                    onTap: () {
+                      Navigator.pop(context);
+                      onSettings();
+                    },
+                  ),
+                if (session.user.isOwner)
+                  _Item(
+                    icon: Icons.sms_outlined,
+                    label: 'SMS Sender ID',
+                    selected: false,
+                    badge: session.tenant.smsSenderStatus == 'payment',
+                    onTap: () {
+                      Navigator.pop(context);
+                      onSmsSender();
+                    },
+                  ),
 
-            const Spacer(),
+                ],
+              ),
+            ),
 
             const Divider(color: Colors.white12, height: 1),
             ListTile(
