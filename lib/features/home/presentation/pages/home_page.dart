@@ -23,6 +23,7 @@ import '../../../enrollments/domain/usecases/enrollment_usecases.dart';
 import '../../../payments/domain/usecases/payment_usecases.dart';
 import '../../../payments/presentation/pages/admissions_page.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
+import '../../../schedule/presentation/pages/schedule_page.dart';
 import '../../../settings/presentation/pages/settings_page.dart';
 import '../../../sms_sender/presentation/pages/sms_sender_page.dart';
 import '../widgets/app_drawer.dart';
@@ -98,6 +99,7 @@ class _HomeShellState extends State<_HomeShell> {
           context,
           MaterialPageRoute<void>(builder: (_) => ProfilePage(session: widget.session)),
         ),
+        onSchedule: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SchedulePage())),
         onReplaceCard: () async {
           final students = context.read<StudentsCubit>();
           final updated = await Navigator.push<Student>(
@@ -157,6 +159,7 @@ class _HomeShellState extends State<_HomeShell> {
                   onNewStudent: () => _newStudent(context),
                   onOpenClasses: () => setState(() => _tab = 1),
                   onOpenStudents: () => setState(() => _tab = 2),
+                  onOpenSchedule: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SchedulePage())),
                   banners: [
                     // SMS sender ID until it is approved
                     if (widget.session.user.isOwner && widget.session.tenant.smsSenderStatus != 'approved' && !widget.isOffline)

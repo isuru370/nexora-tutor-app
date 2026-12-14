@@ -25,6 +25,8 @@ import '../../features/payments/data/datasources/payment_remote_data_source.dart
 import '../../features/payments/data/repositories/payment_repository_impl.dart';
 import '../../features/payments/domain/repositories/payment_repository.dart';
 import '../../features/payments/domain/usecases/payment_usecases.dart';
+import '../../features/schedule/data/schedule_repository_impl.dart';
+import '../../features/schedule/domain/schedule.dart';
 import '../../features/students/data/datasources/student_local_data_source.dart';
 import '../../features/students/data/datasources/student_remote_data_source.dart';
 import '../../features/students/data/repositories/student_repository_impl.dart';
@@ -133,6 +135,14 @@ void initDependencies() {
   sl.registerLazySingleton<CardReplaceRepository>(() => CardReplaceRepositoryImpl(sl()));
   sl.registerLazySingleton(() => FindStudentByCard(sl()));
   sl.registerLazySingleton(() => ReplaceCardWithReason(sl()));
+
+  // Schedule (class days)
+  sl.registerLazySingleton<ScheduleRepository>(() => ScheduleRepositoryImpl(sl()));
+  sl.registerLazySingleton(() => GetClassDays(sl()));
+  sl.registerLazySingleton(() => ChangeClassDay(sl()));
+  sl.registerLazySingleton(() => CancelClassDay(sl()));
+  sl.registerLazySingleton(() => RestoreClassDay(sl()));
+  sl.registerLazySingleton(() => AddClassDay(sl()));
 
   // Students in classes
   sl.registerLazySingleton(() => EnrollmentRemoteDataSource(sl()));

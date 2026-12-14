@@ -16,6 +16,7 @@ class AppDrawer extends StatelessWidget {
     required this.onAdmissions,
     required this.onSettings,
     required this.onReplaceCard,
+    required this.onSchedule,
     required this.onSmsSender,
     required this.onLogout,
   });
@@ -29,6 +30,7 @@ class AppDrawer extends StatelessWidget {
   final VoidCallback onAdmissions;
   final VoidCallback onSettings;
   final VoidCallback onReplaceCard;
+  final VoidCallback onSchedule;
   final VoidCallback onSmsSender;
   final VoidCallback onLogout;
 
@@ -86,6 +88,15 @@ class AppDrawer extends StatelessWidget {
               label: 'Dashboard',
               selected: selected == 0,
               onTap: () => _go(context, 0),
+            ),
+            _Item(
+              icon: Icons.calendar_month_outlined,
+              label: 'Schedule',
+              selected: false,
+              onTap: () {
+                Navigator.pop(context);
+                onSchedule();
+              },
             ),
             _Item(
               icon: Icons.class_outlined,

@@ -21,6 +21,7 @@ class DashboardView extends StatelessWidget {
     required this.onNewStudent,
     required this.onOpenClasses,
     required this.onOpenStudents,
+    this.onOpenSchedule,
     this.banners = const [],
   });
 
@@ -29,6 +30,9 @@ class DashboardView extends StatelessWidget {
   final VoidCallback onNewStudent;
   final VoidCallback onOpenClasses;
   final VoidCallback onOpenStudents;
+
+  /// "See all" next to today's classes
+  final VoidCallback? onOpenSchedule;
 
   /// Sender ID / email strips from the home screen
   final List<Widget> banners;
@@ -85,7 +89,10 @@ class DashboardView extends StatelessWidget {
           Row(
             children: [
               Expanded(child: Text("Today's classes", style: text.titleMedium)),
-              Text(_weekday(now), style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600)),
+              if (onOpenSchedule != null)
+                TextButton(onPressed: onOpenSchedule, child: const Text('Schedule →'))
+              else
+                Text(_weekday(now), style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600)),
             ],
           ),
           const SizedBox(height: 10),
