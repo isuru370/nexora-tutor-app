@@ -57,6 +57,7 @@ class _RegisterPageState extends State<RegisterPage> {
         actions: [
           TextButton(
             onPressed: _saving ? null : () => context.read<AuthCubit>().logout(),
+            style: TextButton.styleFrom(foregroundColor: Colors.white),
             child: const Text('Log out'),
           ),
         ],

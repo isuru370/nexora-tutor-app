@@ -33,7 +33,11 @@ class _WaitingPageState extends State<WaitingPage> {
     return Scaffold(
       appBar: AppBar(
         actions: [
-          TextButton(onPressed: () => context.read<AuthCubit>().logout(), child: const Text('Log out')),
+          TextButton(
+            onPressed: () => context.read<AuthCubit>().logout(),
+            style: TextButton.styleFrom(foregroundColor: Colors.white),
+            child: const Text('Log out'),
+          ),
         ],
       ),
       body: SafeArea(
