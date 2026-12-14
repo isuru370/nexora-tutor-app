@@ -4,6 +4,9 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/phone.dart';
+import '../../../enrollments/presentation/pages/add_to_class_page.dart';
+import '../../../payments/presentation/pages/receipt_page.dart';
+import '../../../payments/presentation/widgets/admission_popup.dart';
 import '../../domain/entities/student.dart';
 import '../../domain/usecases/student_usecases.dart';
 import '../widgets/student_avatar.dart';
@@ -109,6 +112,30 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
               ),
             ],
             const SizedBox(height: 28),
+            FilledButton.icon(
+              onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AddToClassPage(student: s))),
+              icon: const Icon(Icons.class_outlined),
+              label: const Text('Add to class'),
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () async {
+                final receipt = await showAdmissionPopup(context, s);
+                if (receipt != null && context.mounted) {
+                  await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ReceiptPage(receipt: receipt)));
+                }
+              },
+              icon: const Icon(Icons.receipt_long_outlined),
+              label: const Text('Pay admission'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+                foregroundColor: AppColors.navy,
+                side: const BorderSide(color: AppColors.border, width: 1.5),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+            ),
+            const SizedBox(height: 10),
             OutlinedButton.icon(
               onPressed: _busy || !s.isSynced ? null : _replaceCard,
               icon: _busy

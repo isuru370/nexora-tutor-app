@@ -157,6 +157,10 @@ class _AfterSavePopupState extends State<_AfterSavePopup> {
   }
 
   Widget _tickList(List<Admission> admissions) {
+    if (admissions.isEmpty) {
+      return Text(_error ?? 'Every admission is paid.', style: const TextStyle(color: AppColors.muted));
+    }
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,

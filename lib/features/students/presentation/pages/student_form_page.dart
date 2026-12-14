@@ -9,11 +9,11 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/uuid.dart';
 import '../../../../core/widgets/brand_header.dart';
+import '../../../enrollments/presentation/pages/add_to_class_page.dart';
 import '../../../payments/presentation/widgets/admission_popup.dart';
 import '../../domain/entities/student.dart';
 import '../../domain/usecases/student_usecases.dart';
 import 'card_scanner_page.dart';
-import 'student_detail_page.dart';
 
 /// Quick add on the phone: card, name, photo (optional), grade, gender,
 /// parent mobile. Every other detail is added on the web.
@@ -155,9 +155,9 @@ class _StudentFormPageState extends State<StudentFormPage> {
       if (!mounted) return;
 
       if (action == AfterSaveAction.addToClass) {
-        // Add to class page comes in the next step: the student's page for now
-        await Navigator.pushReplacement(context, MaterialPageRoute<void>(builder: (_) => StudentDetailPage(student: saved)));
-        return;
+        await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AddToClassPage(student: saved)));
+        // Back here: an empty form for the next student
+        if (!mounted) return;
       }
       _clear();
     } on Failure catch (f) {

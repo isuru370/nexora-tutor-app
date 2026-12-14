@@ -13,6 +13,10 @@ import '../../features/classes/data/repositories/class_repository_impl.dart';
 import '../../features/classes/domain/repositories/class_repository.dart';
 import '../../features/classes/domain/usecases/class_usecases.dart';
 import '../../features/classes/presentation/bloc/classes_cubit.dart';
+import '../../features/enrollments/data/datasources/enrollment_data_sources.dart';
+import '../../features/enrollments/data/repositories/enrollment_repository_impl.dart';
+import '../../features/enrollments/domain/repositories/enrollment_repository.dart';
+import '../../features/enrollments/domain/usecases/enrollment_usecases.dart';
 import '../../features/intro/presentation/bloc/intro_cubit.dart';
 import '../../features/payments/data/datasources/payment_local_data_source.dart';
 import '../../features/payments/data/datasources/payment_remote_data_source.dart';
@@ -121,6 +125,14 @@ void initDependencies() {
   sl.registerLazySingleton(() => GetStudentAdmissions(sl()));
   sl.registerLazySingleton(() => PayAdmissions(sl()));
   sl.registerLazySingleton(() => SyncPendingReceipts(sl()));
+
+  // Students in classes
+  sl.registerLazySingleton(() => EnrollmentRemoteDataSource(sl()));
+  sl.registerLazySingleton(() => EnrollmentLocalDataSource(sl()));
+  sl.registerLazySingleton<EnrollmentRepository>(() => EnrollmentRepositoryImpl(remote: sl(), local: sl()));
+  sl.registerLazySingleton(() => EnrollStudent(sl()));
+  sl.registerLazySingleton(() => GetStudentEnrollments(sl()));
+  sl.registerLazySingleton(() => SyncPendingEnrollments(sl()));
 
   // A logged-in call answered 401 -> back to login
   sl<ApiClient>().onUnauthorized = sl<AuthCubit>().sessionExpired;

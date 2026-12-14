@@ -17,6 +17,7 @@ import '../../../students/presentation/pages/student_form_page.dart';
 import '../../../students/presentation/widgets/students_view.dart';
 import '../../../profile/presentation/pages/email_verify_page.dart';
 import '../../../dashboard/presentation/pages/dashboard_view.dart';
+import '../../../enrollments/domain/usecases/enrollment_usecases.dart';
 import '../../../payments/domain/usecases/payment_usecases.dart';
 import '../../../payments/presentation/pages/admissions_page.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
@@ -51,8 +52,9 @@ class HomePage extends StatelessWidget {
             // Receipts after students (an offline student must be on the server first)
             try {
               await sl<SyncPendingReceipts>()();
+              await sl<SyncPendingEnrollments>()();
             } on Failure catch (_) {
-              // shown again next time; nothing is lost
+              // tried again next time; nothing is lost
             }
           },
           child: _HomeShell(session: session, isOffline: isOffline),
