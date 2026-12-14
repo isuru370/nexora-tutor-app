@@ -8,10 +8,12 @@ import '../../../../core/error/failure.dart';
 import '../../../auth/domain/entities/session.dart';
 import '../../../auth/domain/usecases/auth_usecases.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
+import '../../../cards/presentation/pages/replace_card_page.dart';
 import '../../../classes/domain/entities/tutor_class.dart';
 import '../../../classes/presentation/bloc/classes_cubit.dart';
 import '../../../classes/presentation/pages/class_form_page.dart';
 import '../../../classes/presentation/widgets/classes_list.dart';
+import '../../../students/domain/entities/student.dart';
 import '../../../students/presentation/bloc/students_cubit.dart';
 import '../../../students/presentation/pages/student_form_page.dart';
 import '../../../students/presentation/widgets/students_view.dart';
@@ -96,6 +98,18 @@ class _HomeShellState extends State<_HomeShell> {
           context,
           MaterialPageRoute<void>(builder: (_) => ProfilePage(session: widget.session)),
         ),
+        onReplaceCard: () async {
+          final students = context.read<StudentsCubit>();
+          final updated = await Navigator.push<Student>(
+            context,
+            MaterialPageRoute(builder: (_) => const ReplaceCardPage()),
+          );
+          if (updated != null) {
+            students.updated(updated);
+            // The new card left the stock
+            if (context.mounted) context.read<AuthCubit>().refresh();
+          }
+        },
         onSettings: () => Navigator.push(
           context,
           MaterialPageRoute<void>(builder: (_) => const SettingsPage()),

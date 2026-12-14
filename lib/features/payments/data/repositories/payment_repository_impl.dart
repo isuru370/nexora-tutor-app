@@ -71,7 +71,7 @@ class PaymentRepositoryImpl implements PaymentRepository {
 
     return [
       for (final a in await local.getAdmissions())
-        if (a.isActive && !paidHere.contains(a.id)) a,
+        if (a.isActive && a.type == AdmissionType.newStudent && !paidHere.contains(a.id)) a,
     ];
   }
 

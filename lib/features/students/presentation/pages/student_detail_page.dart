@@ -1,16 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/di/injection.dart';
-import '../../../../core/error/failure.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/phone.dart';
+import '../../../cards/presentation/pages/replace_card_page.dart';
 import '../../../enrollments/presentation/pages/add_to_class_page.dart';
 import '../../../payments/presentation/pages/receipt_page.dart';
 import '../../../payments/presentation/widgets/admission_popup.dart';
 import '../../domain/entities/student.dart';
-import '../../domain/usecases/student_usecases.dart';
 import '../widgets/student_avatar.dart';
-import 'card_scanner_page.dart';
 
 /// A student, with "Replace card" for a lost card.
 /// Returns the changed Student (or null when nothing changed).
@@ -28,45 +25,17 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
   bool _changed = false;
   bool _busy = false;
 
+  /// The Replace card page: reason + fee (or free)
   Future<void> _replaceCard() async {
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Replace card?'),
-        content: Text(
-          'Scan the new card. The old card ${_student.cardNumber} will stop working for good.',
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Scan new card')),
-        ],
-      ),
-    );
-    if (yes != true || !mounted) return;
-
-    final number = await Navigator.push<String>(
+    final updated = await Navigator.push<Student>(
       context,
-      MaterialPageRoute(builder: (_) => const CardScannerPage()),
+      MaterialPageRoute(builder: (_) => ReplaceCardPage(oldCard: _student.cardNumber)),
     );
-    if (number == null || !mounted) return;
-
-    setState(() => _busy = true);
-    try {
-      final updated = await sl<ReplaceCard>()(_student, number);
-      if (!mounted) return;
-      setState(() {
-        _student = updated;
-        _changed = true;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('New card ${updated.cardNumber} given. The old card no longer works.')),
-      );
-    } on Failure catch (f) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(f.message)));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    if (updated == null || !mounted) return;
+    setState(() {
+      _student = updated;
+      _changed = true;
+    });
   }
 
   @override

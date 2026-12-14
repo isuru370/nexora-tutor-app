@@ -9,6 +9,7 @@ class AdmissionModel {
         id: _int(json['id']),
         name: (json['name'] ?? '').toString(),
         amount: _double(json['amount']) ?? 0,
+        type: AdmissionType.parse(json['type'] as String?),
         isActive: json['is_active'] != false,
         paid: json['paid'] == true,
         receiptNo: json['receipt_no'] as String?,
@@ -18,12 +19,14 @@ class AdmissionModel {
         'id': a.id,
         'name': a.name,
         'amount': a.amount,
+        'type': a.type.value,
         'is_active': a.isActive,
         'paid': a.paid,
         'receipt_no': a.receiptNo,
       };
 
-  static Map<String, dynamic> toRequestJson(Admission a) => {'name': a.name, 'amount': a.amount, 'is_active': a.isActive};
+  static Map<String, dynamic> toRequestJson(Admission a) =>
+      {'name': a.name, 'amount': a.amount, 'type': a.type.value, 'is_active': a.isActive};
 }
 
 class ReceiptModel {

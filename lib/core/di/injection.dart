@@ -7,6 +7,8 @@ import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/usecases/auth_usecases.dart';
 import '../../features/auth/presentation/bloc/auth_cubit.dart';
 import '../../features/auth/presentation/bloc/login_cubit.dart';
+import '../../features/cards/data/card_replace_repository_impl.dart';
+import '../../features/cards/domain/card_replace.dart';
 import '../../features/classes/data/datasources/class_local_data_source.dart';
 import '../../features/classes/data/datasources/class_remote_data_source.dart';
 import '../../features/classes/data/repositories/class_repository_impl.dart';
@@ -126,6 +128,11 @@ void initDependencies() {
   sl.registerLazySingleton(() => GetStudentAdmissions(sl()));
   sl.registerLazySingleton(() => PayAdmissions(sl()));
   sl.registerLazySingleton(() => SyncPendingReceipts(sl()));
+
+  // Replace card (reason + fee)
+  sl.registerLazySingleton<CardReplaceRepository>(() => CardReplaceRepositoryImpl(sl()));
+  sl.registerLazySingleton(() => FindStudentByCard(sl()));
+  sl.registerLazySingleton(() => ReplaceCardWithReason(sl()));
 
   // Students in classes
   sl.registerLazySingleton(() => EnrollmentRemoteDataSource(sl()));

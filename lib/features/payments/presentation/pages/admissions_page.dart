@@ -94,7 +94,7 @@ class _AdmissionsPageState extends State<AdmissionsPage> {
                 child: ListTile(
                   onTap: () => _edit(a),
                   title: Text(a.name, style: TextStyle(color: a.isActive ? AppColors.navy : AppColors.muted)),
-                  subtitle: Text('Rs. ${_rs.format(a.amount)}'),
+                  subtitle: Text('Rs. ${_rs.format(a.amount)} · ${a.type.label}'),
                   trailing: Switch(value: a.isActive, onChanged: (on) => _save(a.copyWith(isActive: on))),
                 ),
               ),
@@ -116,6 +116,7 @@ class _AdmissionDialog extends StatefulWidget {
 
 class _AdmissionDialogState extends State<_AdmissionDialog> {
   late final _name = TextEditingController(text: widget.existing?.name);
+  late AdmissionType _type = widget.existing?.type ?? AdmissionType.newStudent;
   late final _amount = TextEditingController(
     text: widget.existing == null ? '' : widget.existing!.amount.toStringAsFixed(widget.existing!.amount % 1 == 0 ? 0 : 2),
   );
@@ -141,6 +142,16 @@ class _AdmissionDialogState extends State<_AdmissionDialog> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: const InputDecoration(labelText: 'Amount (Rs.)'),
           ),
+          const SizedBox(height: 16),
+          const Align(alignment: Alignment.centerLeft, child: Text('Used for')),
+          const SizedBox(height: 6),
+          SegmentedButton<AdmissionType>(
+            segments: [
+              for (final t in AdmissionType.values) ButtonSegment(value: t, label: Text(t.label)),
+            ],
+            selected: {_type},
+            onSelectionChanged: (v) => setState(() => _type = v.first),
+          ),
         ],
       ),
       actions: [
@@ -155,6 +166,7 @@ class _AdmissionDialogState extends State<_AdmissionDialog> {
                 id: widget.existing?.id,
                 name: _name.text.trim(),
                 amount: amount,
+                type: _type,
                 isActive: widget.existing?.isActive ?? true,
               ),
             );
