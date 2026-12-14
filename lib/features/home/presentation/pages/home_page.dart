@@ -5,6 +5,8 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/sync/auto_sync.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/error/failure.dart';
+import '../../../attendance/domain/attendance.dart';
+import '../../../attendance/presentation/pages/attendance_page.dart';
 import '../../../auth/domain/entities/session.dart';
 import '../../../auth/domain/usecases/auth_usecases.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
@@ -58,6 +60,8 @@ class HomePage extends StatelessWidget {
             try {
               await sl<SyncPendingReceipts>()();
               await sl<SyncPendingEnrollments>()();
+              // Attendance marked without internet (after students + classes)
+              await sl<SyncPendingAttendance>()();
             } on Failure catch (_) {
               // tried again next time; nothing is lost
             }
@@ -102,6 +106,7 @@ class _HomeShellState extends State<_HomeShell> {
         ),
         onUnpaid: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const UnpaidAdmissionsPage())),
         onSchedule: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SchedulePage())),
+        onAttendance: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const AttendancePage())),
         onReplaceCard: () async {
           final students = context.read<StudentsCubit>();
           final updated = await Navigator.push<Student>(
@@ -162,6 +167,7 @@ class _HomeShellState extends State<_HomeShell> {
                   onOpenClasses: () => setState(() => _tab = 1),
                   onOpenStudents: () => setState(() => _tab = 2),
                   onOpenSchedule: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SchedulePage())),
+                  onAttendance: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const AttendancePage())),
                   banners: [
                     // SMS sender ID until it is approved
                     if (widget.session.user.isOwner && widget.session.tenant.smsSenderStatus != 'approved' && !widget.isOffline)

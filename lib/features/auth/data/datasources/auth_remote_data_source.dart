@@ -67,11 +67,9 @@ class AuthRemoteDataSource {
   Future<SessionModel> uploadSmsReceipt(String base64) async =>
       SessionModel.fromJson(await _api.post('/me/sms-sender/receipt', {'receipt': base64}));
 
-  Future<SessionModel> saveSettings({bool? printReceipts, bool? smsReceipts}) async =>
-      SessionModel.fromJson(await _api.put('/me/settings', {
-        if (printReceipts != null) 'print_receipts': printReceipts,
-        if (smsReceipts != null) 'sms_receipts': smsReceipts,
-      }));
+  /// Server keys, e.g. {'sms_attendance': true, 'attendance_before_minutes': 30}
+  Future<SessionModel> saveSettings(Map<String, Object> changes) async =>
+      SessionModel.fromJson(await _api.put('/me/settings', changes));
 
   Future<SessionModel> readNotice(int id) async =>
       SessionModel.fromJson(await _api.post('/me/notices/$id/read'));

@@ -39,8 +39,8 @@ abstract class AuthRepository {
   /// Bank receipt photo, base64
   Future<Session> uploadSmsReceipt(String base64);
 
-  /// Print receipts / receipt SMS on or off (needs internet)
-  Future<Session> saveSettings({bool? printReceipts, bool? smsReceipts});
+  /// Settings page, server keys (needs internet)
+  Future<Session> saveSettings(Map<String, Object> changes);
 
   /// Close a message from Nexora
   Future<Session> readNotice(int id);

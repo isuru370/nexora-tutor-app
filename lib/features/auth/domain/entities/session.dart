@@ -111,8 +111,7 @@ class SessionTenant extends Equatable {
     this.smsSenderNote,
     this.smsReceipt,
     this.cardStock = const CardStock(),
-    this.printReceipts = false,
-    this.smsReceipts = false,
+    this.settings = const TutorSettings(),
   });
 
   final int id;
@@ -149,11 +148,14 @@ class SessionTenant extends Equatable {
   /// Free ID cards left
   final CardStock cardStock;
 
+  /// The tutor's Settings page (saved on the server)
+  final TutorSettings settings;
+
   /// Settings: print each receipt on the Bluetooth printer
-  final bool printReceipts;
+  bool get printReceipts => settings.printReceipts;
 
   /// Settings: receipt SMS to the parent (needs an approved sender ID)
-  final bool smsReceipts;
+  bool get smsReceipts => settings.smsReceipts;
 
   bool get hasSenderId => smsSenderStatus == 'approved' && (smsSenderName ?? '').isNotEmpty;
 
@@ -161,7 +163,7 @@ class SessionTenant extends Equatable {
   @override
   List<Object?> get props => [
         id, name, subject, subjects, grades, address, town, status, statusNote,
-        plan, smsBalance, logoUrl, smsSenderName, smsSenderStatus, smsSenderNote, smsReceipt, cardStock, printReceipts, smsReceipts,
+        plan, smsBalance, logoUrl, smsSenderName, smsSenderStatus, smsSenderNote, smsReceipt, cardStock, settings,
       ];
 }
 
@@ -178,6 +180,63 @@ class TutorNotice extends Equatable {
 
   @override
   List<Object?> get props => [id, level, message, createdAt];
+}
+
+/// The tutor's settings (server keys in [toJson]).
+class TutorSettings extends Equatable {
+  const TutorSettings({
+    this.printReceipts = false,
+    this.smsReceipts = false,
+    this.smsAttendance = false,
+    this.smsSchedule = false,
+    this.smsClassFee = false,
+    this.attendanceBeforeMinutes = 60,
+    this.attendanceAfterMinutes = 0,
+    this.attendanceNoTimeLimit = false,
+  });
+
+  final bool printReceipts;
+
+  /// SMS to parents (only with an approved sender ID)
+  final bool smsReceipts;
+  final bool smsAttendance;
+  final bool smsSchedule;
+  final bool smsClassFee;
+
+  /// Attendance opens this long before the class and stays open this long after
+  final int attendanceBeforeMinutes;
+  final int attendanceAfterMinutes;
+
+  /// Any class of today, any time
+  final bool attendanceNoTimeLimit;
+
+  factory TutorSettings.fromJson(Map<String, dynamic> j) => TutorSettings(
+        printReceipts: j['print_receipts'] == true,
+        smsReceipts: j['sms_receipts'] == true,
+        smsAttendance: j['sms_attendance'] == true,
+        smsSchedule: j['sms_schedule'] == true,
+        smsClassFee: j['sms_class_fee'] == true,
+        attendanceBeforeMinutes: (j['attendance_before_minutes'] as num?)?.toInt() ?? 60,
+        attendanceAfterMinutes: (j['attendance_after_minutes'] as num?)?.toInt() ?? 0,
+        attendanceNoTimeLimit: j['attendance_no_time_limit'] == true,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'print_receipts': printReceipts,
+        'sms_receipts': smsReceipts,
+        'sms_attendance': smsAttendance,
+        'sms_schedule': smsSchedule,
+        'sms_class_fee': smsClassFee,
+        'attendance_before_minutes': attendanceBeforeMinutes,
+        'attendance_after_minutes': attendanceAfterMinutes,
+        'attendance_no_time_limit': attendanceNoTimeLimit,
+      };
+
+  @override
+  List<Object?> get props => [
+        printReceipts, smsReceipts, smsAttendance, smsSchedule, smsClassFee,
+        attendanceBeforeMinutes, attendanceAfterMinutes, attendanceNoTimeLimit,
+      ];
 }
 
 /// Free printed ID cards the tutor can still give to new students.

@@ -21,6 +21,7 @@ dependencies:
   connectivity_plus: ^6.1.4
   image_picker: ^1.2.1
   mobile_scanner: ^7.1.4
+  flutter_tts: ^4.2.0
 
 dev_dependencies:
   flutter_test:

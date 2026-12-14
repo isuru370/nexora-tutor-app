@@ -82,7 +82,7 @@ class FakeAuthRepository implements AuthRepository {
   Future<Session> uploadSmsReceipt(String base64) async => _session;
 
   @override
-  Future<Session> saveSettings({bool? printReceipts, bool? smsReceipts}) async => _session;
+  Future<Session> saveSettings(Map<String, Object> changes) async => _session;
 
   @override
   Future<void> logout() async => token = false;
@@ -269,7 +269,10 @@ void main() {
   test('receipt SMS needs an approved sender ID', () async {
     final repo = FakeAuthRepository();
     // _session has no sender ID
-    expect(() => SaveSettings(repo)(_session, smsReceipts: true), throwsA(isA<Failure>()));
-    await SaveSettings(repo)(_session, printReceipts: true);
+    expect(() => SaveSettings(repo)(_session, {'sms_receipts': true}), throwsA(isA<Failure>()));
+    expect(() => SaveSettings(repo)(_session, {'sms_attendance': true}), throwsA(isA<Failure>()));
+    expect(() => SaveSettings(repo)(_session, {'attendance_before_minutes': 900}), throwsA(isA<Failure>()));
+    await SaveSettings(repo)(_session, {'print_receipts': true});
+    await SaveSettings(repo)(_session, {'attendance_no_time_limit': true});
   });
 }

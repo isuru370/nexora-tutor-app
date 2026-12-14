@@ -1,8 +1,11 @@
 import 'package:get_it/get_it.dart';
 
 import '../../features/auth/data/datasources/auth_local_data_source.dart';
+import '../../features/attendance/data/attendance_repository_impl.dart';
+import '../../features/attendance/domain/attendance.dart';
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
+import '../../features/auth/domain/entities/session.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/usecases/auth_usecases.dart';
 import '../../features/auth/presentation/bloc/auth_cubit.dart';
@@ -144,6 +147,21 @@ void initDependencies() {
   sl.registerLazySingleton(() => CancelClassDay(sl()));
   sl.registerLazySingleton(() => RestoreClassDay(sl()));
   sl.registerLazySingleton(() => AddClassDay(sl()));
+
+  // QR attendance (works offline with the phone's copies)
+  sl.registerLazySingleton<AttendanceRepository>(
+    () => AttendanceRepositoryImpl(
+      api: sl(),
+      cache: sl(),
+      students: sl(),
+      classes: sl(),
+      enrollments: sl(),
+      settings: () => sl<AuthCubit>().state.session?.tenant.settings ?? const TutorSettings(),
+    ),
+  );
+  sl.registerLazySingleton(() => ScanCard(sl()));
+  sl.registerLazySingleton(() => MarkAttendance(sl()));
+  sl.registerLazySingleton(() => SyncPendingAttendance(sl()));
 
   // Students in classes
   sl.registerLazySingleton(() => EnrollmentRemoteDataSource(sl()));

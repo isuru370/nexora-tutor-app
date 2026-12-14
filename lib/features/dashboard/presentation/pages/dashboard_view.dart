@@ -22,6 +22,7 @@ class DashboardView extends StatelessWidget {
     required this.onOpenClasses,
     required this.onOpenStudents,
     this.onOpenSchedule,
+    this.onAttendance,
     this.banners = const [],
   });
 
@@ -33,6 +34,9 @@ class DashboardView extends StatelessWidget {
 
   /// "See all" next to today's classes
   final VoidCallback? onOpenSchedule;
+
+  /// Scan QR cards
+  final VoidCallback? onAttendance;
 
   /// Sender ID / email strips from the home screen
   final List<Widget> banners;
@@ -76,9 +80,15 @@ class DashboardView extends StatelessWidget {
           for (final banner in banners) ...[banner, const SizedBox(height: 10)],
 
           // Quick actions
+          if (onAttendance != null) ...[
+            Row(children: [
+              _Action(icon: Icons.qr_code_scanner_rounded, label: 'Scan attendance', onTap: onAttendance!, primary: true),
+            ]),
+            const SizedBox(height: 12),
+          ],
           Row(
             children: [
-              _Action(icon: Icons.person_add_alt_1_rounded, label: 'New student', onTap: onNewStudent, primary: true),
+              _Action(icon: Icons.person_add_alt_1_rounded, label: 'New student', onTap: onNewStudent, primary: onAttendance == null),
               const SizedBox(width: 12),
               _Action(icon: Icons.add_rounded, label: 'New class', onTap: onNewClass),
             ],
