@@ -136,5 +136,22 @@ void main() {
       expect(session.tenant.cardStock.contact, '0768971213');
       expect(SessionModel.fromJson(session.toJson()), session);
     });
+  
+    test('keeps the receipt settings', () {
+      final session = SessionModel.fromJson({
+        'stage': 'ready',
+        'user': {'id': 1, 'mobile': '94771234567'},
+        'tenant': {
+          'id': 1,
+          'settings': {'print_receipts': true, 'sms_receipts': false},
+          'sms_sender': {'name': 'SamanMaths', 'status': 'approved'},
+        },
+      });
+
+      expect(session.tenant.printReceipts, isTrue);
+      expect(session.tenant.smsReceipts, isFalse);
+      expect(session.tenant.hasSenderId, isTrue);
+      expect(SessionModel.fromJson(session.toJson()), session);
+    });
   });
 }

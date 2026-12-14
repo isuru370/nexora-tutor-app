@@ -14,6 +14,7 @@ class AppDrawer extends StatelessWidget {
     required this.onSelect,
     required this.onProfile,
     required this.onAdmissions,
+    required this.onSettings,
     required this.onSmsSender,
     required this.onLogout,
   });
@@ -25,6 +26,7 @@ class AppDrawer extends StatelessWidget {
   final ValueChanged<int> onSelect;
   final VoidCallback onProfile;
   final VoidCallback onAdmissions;
+  final VoidCallback onSettings;
   final VoidCallback onSmsSender;
   final VoidCallback onLogout;
 
@@ -109,6 +111,16 @@ class AppDrawer extends StatelessWidget {
                 onTap: () {
                   Navigator.pop(context);
                   onAdmissions();
+                },
+              ),
+            if (session.user.isOwner)
+              _Item(
+                icon: Icons.settings_outlined,
+                label: 'Settings',
+                selected: false,
+                onTap: () {
+                  Navigator.pop(context);
+                  onSettings();
                 },
               ),
             if (session.user.isOwner)

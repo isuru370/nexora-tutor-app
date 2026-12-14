@@ -111,6 +111,8 @@ class SessionTenant extends Equatable {
     this.smsSenderNote,
     this.smsReceipt,
     this.cardStock = const CardStock(),
+    this.printReceipts = false,
+    this.smsReceipts = false,
   });
 
   final int id;
@@ -147,11 +149,19 @@ class SessionTenant extends Equatable {
   /// Free ID cards left
   final CardStock cardStock;
 
+  /// Settings: print each receipt on the Bluetooth printer
+  final bool printReceipts;
+
+  /// Settings: receipt SMS to the parent (needs an approved sender ID)
+  final bool smsReceipts;
+
+  bool get hasSenderId => smsSenderStatus == 'approved' && (smsSenderName ?? '').isNotEmpty;
+
 
   @override
   List<Object?> get props => [
         id, name, subject, subjects, grades, address, town, status, statusNote,
-        plan, smsBalance, logoUrl, smsSenderName, smsSenderStatus, smsSenderNote, smsReceipt, cardStock,
+        plan, smsBalance, logoUrl, smsSenderName, smsSenderStatus, smsSenderNote, smsReceipt, cardStock, printReceipts, smsReceipts,
       ];
 }
 

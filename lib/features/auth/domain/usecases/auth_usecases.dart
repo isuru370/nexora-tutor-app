@@ -200,6 +200,20 @@ class UploadSmsReceipt {
   Future<Session> call(String base64) => _repository.uploadSmsReceipt(base64);
 }
 
+/// Receipt SMS go only in the tutor's own approved sender ID
+class SaveSettings {
+  const SaveSettings(this._repository);
+
+  final AuthRepository _repository;
+
+  Future<Session> call(Session current, {bool? printReceipts, bool? smsReceipts}) {
+    if (smsReceipts == true && !current.tenant.hasSenderId) {
+      throw const Failure('You need an approved SMS Sender ID first.', type: FailureType.validation);
+    }
+    return _repository.saveSettings(printReceipts: printReceipts, smsReceipts: smsReceipts);
+  }
+}
+
 class ReadNotice {
   const ReadNotice(this._repository);
 

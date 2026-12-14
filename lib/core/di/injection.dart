@@ -69,6 +69,7 @@ void initDependencies() {
   sl.registerLazySingleton(() => RequestSmsSender(sl()));
   sl.registerLazySingleton(() => UploadSmsReceipt(sl()));
   sl.registerLazySingleton(() => ReadNotice(sl()));
+  sl.registerLazySingleton(() => SaveSettings(sl()));
   sl.registerLazySingleton(() => Logout(sl()));
   sl.registerLazySingleton(() => ClearLocalSession(sl()));
 

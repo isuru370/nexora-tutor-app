@@ -21,6 +21,7 @@ import '../../../enrollments/domain/usecases/enrollment_usecases.dart';
 import '../../../payments/domain/usecases/payment_usecases.dart';
 import '../../../payments/presentation/pages/admissions_page.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
+import '../../../settings/presentation/pages/settings_page.dart';
 import '../../../sms_sender/presentation/pages/sms_sender_page.dart';
 import '../widgets/app_drawer.dart';
 
@@ -94,6 +95,10 @@ class _HomeShellState extends State<_HomeShell> {
         onProfile: () => Navigator.push(
           context,
           MaterialPageRoute<void>(builder: (_) => ProfilePage(session: widget.session)),
+        ),
+        onSettings: () => Navigator.push(
+          context,
+          MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
         ),
         onAdmissions: () => Navigator.push(
           context,

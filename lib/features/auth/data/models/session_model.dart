@@ -59,6 +59,8 @@ class SessionModel extends Session {
                 note: sender['receipt']['note'] as String?,
               )
             : null,
+        printReceipts: _map(tenant['settings'])['print_receipts'] == true,
+        smsReceipts: _map(tenant['settings'])['sms_receipts'] == true,
         cardStock: CardStock(
           issued: _int(_map(tenant['card_stock'])['issued']),
           given: _int(_map(tenant['card_stock'])['given']),
@@ -128,6 +130,7 @@ class SessionModel extends Session {
           'plan': tenant.plan,
           'sms_balance': tenant.smsBalance,
           'logo_url': tenant.logoUrl,
+          'settings': {'print_receipts': tenant.printReceipts, 'sms_receipts': tenant.smsReceipts},
           'card_stock': {
             'issued': tenant.cardStock.issued,
             'given': tenant.cardStock.given,
