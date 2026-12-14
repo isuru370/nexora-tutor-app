@@ -79,6 +79,9 @@ class FakeAuthRepository implements AuthRepository {
   Future<Session> readNotice(int id) async => _session;
 
   @override
+  Future<Session> uploadSmsReceipt(String base64) async => _session;
+
+  @override
   Future<void> logout() async => token = false;
 
   @override
@@ -198,9 +201,11 @@ void main() {
 
     test('sender name and email code are checked on the phone', () async {
       final repo = FakeAuthRepository();
-      await expectLater(RequestSmsSender(repo)('Saman Maths!'), throwsA(isA<Failure>()));
-      await expectLater(RequestSmsSender(repo)('12345'), throwsA(isA<Failure>()));
-      await RequestSmsSender(repo)('SamanMaths');
+      await expectLater(RequestSmsSender(repo)('Saman Maths!', accepted: true), throwsA(isA<Failure>()));
+      await expectLater(RequestSmsSender(repo)('12345', accepted: true), throwsA(isA<Failure>()));
+      // Must accept the prices first
+      await expectLater(RequestSmsSender(repo)('SamanMaths', accepted: false), throwsA(isA<Failure>()));
+      await RequestSmsSender(repo)('SamanMaths', accepted: true);
       await expectLater(VerifyEmail(repo)('123'), throwsA(isA<Failure>()));
     });
   });

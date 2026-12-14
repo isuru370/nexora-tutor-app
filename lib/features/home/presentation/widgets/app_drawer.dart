@@ -14,6 +14,7 @@ class AppDrawer extends StatelessWidget {
     required this.selected,
     required this.onSelect,
     required this.onProfile,
+    required this.onSmsSender,
     required this.onLogout,
   });
 
@@ -23,6 +24,7 @@ class AppDrawer extends StatelessWidget {
   final int selected;
   final ValueChanged<int> onSelect;
   final VoidCallback onProfile;
+  final VoidCallback onSmsSender;
   final VoidCallback onLogout;
 
   @override
@@ -94,6 +96,17 @@ class AppDrawer extends StatelessWidget {
                 onProfile();
               },
             ),
+            if (session.user.isOwner)
+              _Item(
+                icon: Icons.sms_outlined,
+                label: 'SMS Sender ID',
+                selected: false,
+                badge: session.tenant.smsSenderStatus == 'payment',
+                onTap: () {
+                  Navigator.pop(context);
+                  onSmsSender();
+                },
+              ),
 
             const Spacer(),
 

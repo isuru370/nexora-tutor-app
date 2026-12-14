@@ -166,13 +166,24 @@ class RequestSmsSender {
 
   static final _valid = RegExp(r'^[A-Za-z0-9][A-Za-z0-9 ]{1,10}$');
 
-  Future<Session> call(String name) async {
+  Future<Session> call(String name, {required bool accepted}) async {
     final clean = name.trim();
     if (!_valid.hasMatch(clean) || !RegExp('[A-Za-z]').hasMatch(clean)) {
       throw const Failure('Use 2 to 11 English letters or numbers (e.g. SamanMaths).', type: FailureType.validation);
     }
+    if (!accepted) {
+      throw const Failure('Please read the prices and tick to accept.', type: FailureType.validation);
+    }
     return _repository.requestSmsSender(clean);
   }
+}
+
+class UploadSmsReceipt {
+  const UploadSmsReceipt(this._repository);
+
+  final AuthRepository _repository;
+
+  Future<Session> call(String base64) => _repository.uploadSmsReceipt(base64);
 }
 
 class ReadNotice {

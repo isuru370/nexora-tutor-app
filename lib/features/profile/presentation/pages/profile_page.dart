@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/di/injection.dart';
@@ -15,6 +14,7 @@ import '../../../auth/domain/entities/session.dart';
 import '../../../auth/domain/usecases/auth_usecases.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
 import '../widgets/tag_input.dart';
+import '../../../sms_sender/presentation/pages/sms_sender_page.dart';
 import 'email_verify_page.dart';
 
 /// The tutor profile. First time (stage "profile") it is the whole screen
@@ -38,22 +38,18 @@ class _ProfilePageState extends State<ProfilePage> {
   late final _whatsapp = TextEditingController(text: _local(widget.session.user.whatsapp));
   late final _address = TextEditingController(text: widget.session.tenant.address);
   late final _town = TextEditingController(text: widget.session.tenant.town);
-  late final _sender = TextEditingController(
-    text: widget.session.tenant.smsSenderStatus == 'rejected' ? '' : widget.session.tenant.smsSenderName,
-  );
   late List<String> _subjects = [...widget.session.tenant.subjects];
   late List<String> _grades = [...widget.session.tenant.grades];
 
   bool _saving = false;
   bool _uploading = false;
-  bool _requesting = false;
   String? _error;
 
   bool get _firstTime => widget.session.stage == TutorStage.profile;
 
   @override
   void dispose() {
-    for (final c in [_name, _business, _email, _whatsapp, _address, _town, _sender]) {
+    for (final c in [_name, _business, _email, _whatsapp, _address, _town]) {
       c.dispose();
     }
     super.dispose();
@@ -116,21 +112,6 @@ class _ProfilePageState extends State<ProfilePage> {
       if (mounted) setState(() => _error = f.message);
     } finally {
       if (mounted) setState(() => _saving = false);
-    }
-  }
-
-  Future<void> _requestSender() async {
-    FocusScope.of(context).unfocus();
-    setState(() => _requesting = true);
-    try {
-      final session = await sl<RequestSmsSender>()(_sender.text);
-      if (!mounted) return;
-      context.read<AuthCubit>().profileSaved(session);
-      _snack('Sent to Nexora. We will contact you about the payment.');
-    } on Failure catch (f) {
-      _snack(f.message);
-    } finally {
-      if (mounted) setState(() => _requesting = false);
     }
   }
 
@@ -297,12 +278,24 @@ class _ProfilePageState extends State<ProfilePage> {
 
           if (user.isOwner && !_firstTime) ...[
             const SizedBox(height: 32),
-            _SenderCard(
-              session: session,
-              controller: _sender,
-              busy: _requesting,
-              onRequest: _requestSender,
-            ),
+            // SMS sender ID: own page (approved tutors)
+            if (session.stage == TutorStage.ready)
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  side: const BorderSide(color: AppColors.border),
+                ),
+                tileColor: Colors.white,
+                leading: const Icon(Icons.sms_outlined, color: AppColors.navy),
+                title: const Text('SMS Sender ID', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy)),
+                subtitle: Text(senderStatusLabel(session.tenant)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(builder: (_) => const SmsSenderPage()),
+                ),
+              ),
           ],
         ],
       ),
@@ -371,123 +364,6 @@ class _ImageTile extends StatelessWidget {
         const SizedBox(height: 6),
         Text(label, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
       ],
-    );
-  }
-}
-
-/// SMS sender name: prices, status and the request.
-class _SenderCard extends StatelessWidget {
-  const _SenderCard({
-    required this.session,
-    required this.controller,
-    required this.busy,
-    required this.onRequest,
-  });
-
-  final Session session;
-  final TextEditingController controller;
-  final bool busy;
-  final VoidCallback onRequest;
-
-  @override
-  Widget build(BuildContext context) {
-    final tenant = session.tenant;
-    final pricing = session.smsPricing;
-    final money = NumberFormat('#,##0.00');
-    String price(double? v) => v == null ? 'Ask Nexora' : 'Rs. ${money.format(v)}';
-
-    final (String, Color)? status = switch (tenant.smsSenderStatus) {
-      'requested' => ('Waiting for Nexora', Colors.orange),
-      'approved' => ('Active', AppColors.success),
-      'rejected' => ('Not approved', AppColors.danger),
-      _ => null,
-    };
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Text('SMS sender name', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: AppColors.navy)),
-              ),
-              if (status != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: status.$2.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    '${tenant.smsSenderName} · ${status.$1}',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: status.$2),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Parents see this name instead of a number when your SMS arrive (e.g. SamanMaths).',
-            style: TextStyle(color: AppColors.muted),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: AppColors.navyLight, borderRadius: BorderRadius.circular(12)),
-            child: Column(
-              children: [
-                _PriceRow('Sender name (one time)', price(pricing.senderIdFee)),
-                _PriceRow('English SMS (160 letters)', price(pricing.englishRate)),
-                _PriceRow('Sinhala / Tamil SMS (70 letters)', price(pricing.sinhalaRate)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'A longer message is sent as 2 or more SMS and costs that many times.',
-            style: TextStyle(fontSize: 12, color: AppColors.muted),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: controller,
-            maxLength: 11,
-            decoration: const InputDecoration(hintText: 'SamanMaths', counterText: '', isDense: true),
-          ),
-          const SizedBox(height: 10),
-          LoadingButton(
-            label: tenant.smsSenderStatus == 'none' ? 'Ask for this name' : 'Ask again',
-            loading: busy,
-            onPressed: onRequest,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PriceRow extends StatelessWidget {
-  const _PriceRow(this.label, this.value);
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: const TextStyle(color: AppColors.navy))),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy)),
-        ],
-      ),
     );
   }
 }

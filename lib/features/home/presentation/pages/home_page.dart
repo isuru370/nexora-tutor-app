@@ -19,6 +19,7 @@ import '../../../students/presentation/pages/student_form_page.dart';
 import '../../../students/presentation/widgets/students_view.dart';
 import '../../../profile/presentation/pages/email_verify_page.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
+import '../../../sms_sender/presentation/pages/sms_sender_page.dart';
 import '../widgets/app_drawer.dart';
 
 /// Home after login: Classes and Students (switched from the side drawer).
@@ -80,6 +81,10 @@ class _HomeShellState extends State<_HomeShell> {
           context,
           MaterialPageRoute<void>(builder: (_) => ProfilePage(session: widget.session)),
         ),
+        onSmsSender: () => Navigator.push(
+          context,
+          MaterialPageRoute<void>(builder: (_) => const SmsSenderPage()),
+        ),
         onLogout: () => _confirmLogout(context),
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -101,6 +106,12 @@ class _HomeShellState extends State<_HomeShell> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
               child: _NoticeBanner(notice: notice, canClose: !widget.isOffline),
+            ),
+          // Dashboard: SMS sender ID until it is approved
+          if (widget.session.user.isOwner && widget.session.tenant.smsSenderStatus != 'approved' && !widget.isOffline)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+              child: _SenderBanner(tenant: widget.session.tenant),
             ),
           if (widget.session.user.needsEmailCheck && !widget.isOffline)
             Padding(
@@ -312,6 +323,46 @@ class _NoticeBannerState extends State<_NoticeBanner> {
                   : const Text('OK'),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// "Send SMS in your class name" / "send the receipt" ... -> SMS sender page
+class _SenderBanner extends StatelessWidget {
+  const _SenderBanner({required this.tenant});
+
+  final SessionTenant tenant;
+
+  @override
+  Widget build(BuildContext context) {
+    final needsAction = tenant.smsSenderStatus == 'payment' || tenant.smsSenderStatus == 'rejected';
+
+    return Material(
+      color: (needsAction ? Colors.orange : AppColors.cyan).withValues(alpha: 0.1),
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute<void>(builder: (_) => const SmsSenderPage()),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+          child: Row(
+            children: [
+              Icon(Icons.sms_outlined, color: needsAction ? Colors.orange : AppColors.cyanDark, size: 20),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  senderStatusLabel(tenant),
+                  style: const TextStyle(color: AppColors.navy, fontWeight: FontWeight.w600),
+                ),
+              ),
+              const Icon(Icons.chevron_right, color: AppColors.navy),
+            ],
+          ),
+        ),
       ),
     );
   }

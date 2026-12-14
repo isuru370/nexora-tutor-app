@@ -79,5 +79,46 @@ void main() {
       expect(session.notices.single.isWarning, isTrue);
       expect(SessionModel.fromJson(session.toJson()).notices, session.notices);
     });
+  
+    test('keeps the sender ID receipt and the bank details', () {
+      final session = SessionModel.fromJson({
+        'stage': 'ready',
+        'user': {'id': 1, 'mobile': '94771234567'},
+        'tenant': {
+          'id': 1,
+          'sms_sender': {
+            'name': 'SamanMaths',
+            'status': 'payment',
+            'note': 'The amount cannot be read.',
+            'receipt': {'status': 'rejected', 'amount': 4800, 'uploaded_at': '2026-12-14T10:00:00+05:30'},
+          },
+        },
+        'sms_pricing': {
+          'sender_id_fee': 4800,
+          'sms_rate_english': 0.7,
+          'sms_rate_sinhala': null,
+          'bank': {'bank_name': 'Commercial Bank', 'account_number': '8001234567'},
+        },
+      });
+
+      expect(session.tenant.smsSenderNote, 'The amount cannot be read.');
+      expect(session.tenant.smsReceipt?.status, 'rejected');
+      expect(session.tenant.smsReceipt?.amount, 4800);
+      expect(session.smsPricing.bank.isSet, isTrue);
+      expect(session.smsPricing.sinhalaOrEnglish, 0.7);
+      expect(SessionModel.fromJson(session.toJson()), session);
+    });
+
+    test('counts SMS parts and cost', () {
+      const pricing = SmsPricing(englishRate: 0.70, sinhalaRate: 0.70);
+
+      expect(pricing.costOf('a' * 160).parts, 1);
+      expect(pricing.costOf('a' * 161).parts, 2);
+      expect(pricing.costOf('ස' * 70).parts, 1);
+      expect(pricing.costOf('ස' * 71).parts, 2);
+      expect(pricing.costOf('ස' * 71).unicode, isTrue);
+      expect(pricing.costOf('a' * 161).cost, closeTo(1.40, 0.001));
+      expect(pricing.costOf('').parts, 0);
+    });
   });
 }

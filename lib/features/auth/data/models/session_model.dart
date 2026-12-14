@@ -51,11 +51,26 @@ class SessionModel extends Session {
         logoUrl: tenant['logo_url'] as String?,
         smsSenderName: sender['name'] as String?,
         smsSenderStatus: (sender['status'] ?? 'none').toString(),
+        smsSenderNote: sender['note'] as String?,
+        smsReceipt: sender['receipt'] is Map<String, dynamic>
+            ? SenderReceipt(
+                status: (sender['receipt']['status'] ?? 'pending').toString(),
+                amount: _double(sender['receipt']['amount']),
+                uploadedAt: DateTime.tryParse((sender['receipt']['uploaded_at'] ?? '').toString()),
+                note: sender['receipt']['note'] as String?,
+              )
+            : null,
       ),
       smsPricing: SmsPricing(
         senderIdFee: _double(pricing['sender_id_fee']),
         englishRate: _double(pricing['sms_rate_english']),
         sinhalaRate: _double(pricing['sms_rate_sinhala']),
+        bank: BankDetails(
+          bankName: _map(pricing['bank'])['bank_name'] as String?,
+          branch: _map(pricing['bank'])['branch'] as String?,
+          accountName: _map(pricing['bank'])['account_name'] as String?,
+          accountNumber: _map(pricing['bank'])['account_number'] as String?,
+        ),
       ),
       notices: [
         for (final n in (json['notices'] is List ? json['notices'] as List : const []))
@@ -106,12 +121,30 @@ class SessionModel extends Session {
           'trial_ends_at': tenant.trialEndsAt?.toIso8601String().substring(0, 10),
           'sms_balance': tenant.smsBalance,
           'logo_url': tenant.logoUrl,
-          'sms_sender': {'name': tenant.smsSenderName, 'status': tenant.smsSenderStatus},
+          'sms_sender': {
+            'name': tenant.smsSenderName,
+            'status': tenant.smsSenderStatus,
+            'note': tenant.smsSenderNote,
+            'receipt': tenant.smsReceipt == null
+                ? null
+                : {
+                    'status': tenant.smsReceipt!.status,
+                    'amount': tenant.smsReceipt!.amount,
+                    'uploaded_at': tenant.smsReceipt!.uploadedAt?.toIso8601String(),
+                    'note': tenant.smsReceipt!.note,
+                  },
+          },
         },
         'sms_pricing': {
           'sender_id_fee': smsPricing.senderIdFee,
           'sms_rate_english': smsPricing.englishRate,
           'sms_rate_sinhala': smsPricing.sinhalaRate,
+          'bank': {
+            'bank_name': smsPricing.bank.bankName,
+            'branch': smsPricing.bank.branch,
+            'account_name': smsPricing.bank.accountName,
+            'account_number': smsPricing.bank.accountNumber,
+          },
         },
         'notices': [
           for (final n in notices)

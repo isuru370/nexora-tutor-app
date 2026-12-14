@@ -33,7 +33,11 @@ abstract class AuthRepository {
   Future<Session> verifyEmail(String code);
 
   /// SMS sender name (Nexora approves after payment)
+  /// The tutor accepted the prices (asked on the phone first)
   Future<Session> requestSmsSender(String name);
+
+  /// Bank receipt photo, base64
+  Future<Session> uploadSmsReceipt(String base64);
 
   /// Close a message from Nexora
   Future<Session> readNotice(int id);

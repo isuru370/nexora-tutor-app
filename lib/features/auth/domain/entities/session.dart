@@ -109,6 +109,8 @@ class SessionTenant extends Equatable {
     this.logoUrl,
     this.smsSenderName,
     this.smsSenderStatus = 'none',
+    this.smsSenderNote,
+    this.smsReceipt,
   });
 
   final int id;
@@ -132,16 +134,23 @@ class SessionTenant extends Equatable {
   /// Needs the login token
   final String? logoUrl;
 
-  /// SMS sender name and its request: none | requested | approved | rejected
+  /// SMS sender ID: none | payment (accepted, send the receipt)
+  /// | requested (receipt with Nexora) | approved | rejected
   final String? smsSenderName;
   final String smsSenderStatus;
+
+  /// Why Nexora did not accept the receipt / name
+  final String? smsSenderNote;
+
+  /// Last receipt sent
+  final SenderReceipt? smsReceipt;
 
   bool get isTrial => plan == 'trial';
 
   @override
   List<Object?> get props => [
         id, name, subject, subjects, grades, address, town, status, statusNote,
-        plan, trialEndsAt, smsBalance, logoUrl, smsSenderName, smsSenderStatus,
+        plan, trialEndsAt, smsBalance, logoUrl, smsSenderName, smsSenderStatus, smsSenderNote, smsReceipt,
       ];
 }
 
@@ -160,14 +169,59 @@ class TutorNotice extends Equatable {
   List<Object?> get props => [id, level, message, createdAt];
 }
 
-/// Prices set by Nexora, shown before asking for a sender name.
+/// The bank receipt for the sender ID fee.
+class SenderReceipt extends Equatable {
+  const SenderReceipt({required this.status, this.amount, this.uploadedAt, this.note});
+
+  /// pending | approved | rejected
+  final String status;
+  final double? amount;
+  final DateTime? uploadedAt;
+  final String? note;
+
+  @override
+  List<Object?> get props => [status, amount, uploadedAt, note];
+}
+
+/// Prices set by Nexora, shown before asking for a sender ID.
 class SmsPricing extends Equatable {
-  const SmsPricing({this.senderIdFee, this.englishRate, this.sinhalaRate});
+  const SmsPricing({this.senderIdFee, this.englishRate, this.sinhalaRate, this.bank = const BankDetails()});
 
   final double? senderIdFee;
   final double? englishRate;
   final double? sinhalaRate;
 
+  /// Where the tutor pays the sender ID fee
+  final BankDetails bank;
+
+  /// Sinhala / Tamil: the English price when Nexora did not set one
+  double? get sinhalaOrEnglish => sinhalaRate ?? englishRate;
+
+  /// Letters, SMS parts and cost of one message to one parent
+  ({int letters, int parts, bool unicode, double cost}) costOf(String text) {
+    final letters = text.runes.length;
+    final unicode = text.runes.any((r) => r > 127);
+    final one = unicode ? 70 : 160;
+    final many = unicode ? 67 : 153;
+    final parts = letters == 0 ? 0 : (letters <= one ? 1 : (letters / many).ceil());
+    final rate = (unicode ? sinhalaOrEnglish : englishRate) ?? 0;
+    return (letters: letters, parts: parts, unicode: unicode, cost: parts * rate);
+  }
+
   @override
-  List<Object?> get props => [senderIdFee, englishRate, sinhalaRate];
+  List<Object?> get props => [senderIdFee, englishRate, sinhalaRate, bank];
+}
+
+class BankDetails extends Equatable {
+  const BankDetails({this.bankName, this.branch, this.accountName, this.accountNumber});
+
+  final String? bankName;
+  final String? branch;
+  final String? accountName;
+  final String? accountNumber;
+
+  bool get isSet => (accountNumber ?? '').isNotEmpty;
+
+  @override
+  List<Object?> get props => [bankName, branch, accountName, accountNumber];
 }
