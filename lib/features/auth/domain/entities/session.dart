@@ -172,10 +172,27 @@ class TutorNotice extends Equatable {
 
 /// Free printed ID cards the tutor can still give to new students.
 class CardStock extends Equatable {
-  const CardStock({this.free = 0, this.given = 0, this.low = false, this.lowLimit = 15, this.contact = '0768971213'});
+  const CardStock({
+    this.issued = 0,
+    this.given = 0,
+    this.free = 0,
+    this.replaced = 0,
+    this.low = false,
+    this.lowLimit = 15,
+    this.contact = '0768971213',
+  });
 
-  final int free;
+  /// Downloaded by Nexora for this tutor
+  final int issued;
+
+  /// With a student now
   final int given;
+
+  /// In stock = issued - given - replaced
+  final int free;
+
+  /// Lost cards that were replaced
+  final int replaced;
 
   /// Below [lowLimit]: tell the tutor to call Nexora on [contact]
   final bool low;
@@ -183,7 +200,7 @@ class CardStock extends Equatable {
   final String contact;
 
   @override
-  List<Object?> get props => [free, given, low, lowLimit, contact];
+  List<Object?> get props => [issued, given, free, replaced, low, lowLimit, contact];
 }
 
 /// The bank receipt for the sender ID fee.

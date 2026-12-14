@@ -85,9 +85,16 @@ class FakeLocal implements StudentLocalDataSource {
 
 void main() {
   test('card numbers are read like the server does', () {
-    expect(CardNumber.normalize(' sa-11045 '), 'SA-11045');
-    expect(CardNumber.normalize('{"std_ID":"SA11045"}'), 'SA11045');
+    expect(CardNumber.normalize(' st 001 '), 'ST001');
+    expect(CardNumber.normalize('{"name":"nexora_tutor","qr_code":"st001"}'), 'ST001');
+    // Any other QR code is not a Nexora Tutor card
+    expect(CardNumber.normalize('{"std_ID":"SA11045"}'), isNull);
+    expect(CardNumber.normalize('{"name":"other","qr_code":"ST001"}'), isNull);
+    expect(CardNumber.normalize('{broken'), isNull);
     expect(CardNumber.normalize('   '), isNull);
+    // The scanner takes only our JSON
+    expect(CardNumber.fromQr('{"name":"nexora_tutor","qr_code":"ST001"}'), 'ST001');
+    expect(CardNumber.fromQr('https://example.com'), isNull);
   });
 
   group('AddStudent', () {

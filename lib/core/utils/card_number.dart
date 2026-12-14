@@ -1,11 +1,23 @@
 import 'dart:convert';
 
-/// The number on a printed student QR card (same rules as the server).
+/// The number on a student ID card (same rules as the server).
 ///
-///   " sa-11045 "           -> SA-11045
-///   {"std_ID":"SA11045"}   -> SA11045   (old Nexora cards)
+/// The QR code on every Nexora Tutor card holds:
+///   {"name":"nexora_tutor","qr_code":"ST001"}
+///
+///   " st001 "                                   -> ST001   (typed)
+///   {"name":"nexora_tutor","qr_code":"ST001"}   -> ST001   (scanned)
+///   any other JSON                              -> null    (not our card)
 class CardNumber {
   CardNumber._();
+
+  static const qrName = 'nexora_tutor';
+
+  /// A scanned QR code: only our JSON is a card
+  static String? fromQr(String? raw) {
+    final text = (raw ?? '').trim();
+    return text.startsWith('{') ? normalize(text) : null;
+  }
 
   static String? normalize(String? value) {
     var text = (value ?? '').trim();
@@ -14,11 +26,10 @@ class CardNumber {
     if (text.startsWith('{')) {
       try {
         final json = jsonDecode(text);
-        if (json is Map && json.isNotEmpty) {
-          text = (json['std_ID'] ?? json['card'] ?? json['id'] ?? json.values.first).toString();
-        }
+        if (json is! Map || json['name'] != qrName || json['qr_code'] == null) return null;
+        text = json['qr_code'].toString();
       } catch (_) {
-        // not JSON: use as it is
+        return null;
       }
     }
 

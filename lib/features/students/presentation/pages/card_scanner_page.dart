@@ -15,6 +15,7 @@ class CardScannerPage extends StatefulWidget {
 class _CardScannerPageState extends State<CardScannerPage> {
   final _controller = MobileScannerController(formats: const [BarcodeFormat.qrCode]);
   bool _done = false;
+  DateTime? _warnedAt;
 
   @override
   void dispose() {
@@ -26,11 +27,21 @@ class _CardScannerPageState extends State<CardScannerPage> {
     if (_done) return;
 
     for (final barcode in capture.barcodes) {
-      final number = CardNumber.normalize(barcode.rawValue);
+      final raw = barcode.rawValue ?? '';
+      final number = CardNumber.fromQr(raw);
       if (number != null) {
         _done = true;
         Navigator.pop(context, number);
         return;
+      }
+
+      // Some other QR code: say so (not more than once in 3 seconds)
+      final now = DateTime.now();
+      if (raw.trim().isNotEmpty && (_warnedAt == null || now.difference(_warnedAt!).inSeconds >= 3)) {
+        _warnedAt = now;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(const SnackBar(content: Text('මෙය Nexora Tutor කාඩ්පතක් නොවේ. (Not a Nexora Tutor card)')));
       }
     }
   }

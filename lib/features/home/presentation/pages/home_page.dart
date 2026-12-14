@@ -15,9 +15,9 @@ import '../../../classes/presentation/widgets/classes_list.dart';
 import '../../../students/domain/entities/student.dart';
 import '../../../students/presentation/bloc/students_cubit.dart';
 import '../../../students/presentation/pages/student_form_page.dart';
-import '../../../students/presentation/widgets/card_stock_banner.dart';
 import '../../../students/presentation/widgets/students_view.dart';
 import '../../../profile/presentation/pages/email_verify_page.dart';
+import '../../../dashboard/presentation/pages/dashboard_view.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
 import '../../../sms_sender/presentation/pages/sms_sender_page.dart';
 import '../widgets/app_drawer.dart';
@@ -72,7 +72,11 @@ class _HomeShellState extends State<_HomeShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_tab == 0 ? (widget.session.tenant.name ?? 'Nexora Tutor') : 'Students'),
+        title: Text(switch (_tab) {
+          1 => 'Classes',
+          2 => 'Students',
+          _ => widget.session.tenant.name ?? 'Nexora Tutor',
+        }),
       ),
       drawer: AppDrawer(
         session: widget.session,
@@ -88,13 +92,16 @@ class _HomeShellState extends State<_HomeShell> {
         ),
         onLogout: () => _confirmLogout(context),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _tab == 0 ? _newClass(context) : _newStudent(context),
-        backgroundColor: AppColors.navy,
-        foregroundColor: Colors.white,
-        icon: Icon(_tab == 0 ? Icons.add : Icons.person_add_alt_1),
-        label: Text(_tab == 0 ? 'New class' : 'New student'),
-      ),
+      // Dashboard has its own buttons
+      floatingActionButton: _tab == 0
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => _tab == 1 ? _newClass(context) : _newStudent(context),
+              backgroundColor: AppColors.navy,
+              foregroundColor: Colors.white,
+              icon: Icon(_tab == 1 ? Icons.add : Icons.person_add_alt_1),
+              label: Text(_tab == 1 ? 'New class' : 'New student'),
+            ),
       body: Column(
         children: [
           if (widget.isOffline)
@@ -108,21 +115,24 @@ class _HomeShellState extends State<_HomeShell> {
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
               child: _NoticeBanner(notice: notice, canClose: !widget.isOffline),
             ),
-          // Dashboard: SMS sender ID until it is approved
-          if (widget.session.user.isOwner && widget.session.tenant.smsSenderStatus != 'approved' && !widget.isOffline)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
-              child: _SenderBanner(tenant: widget.session.tenant),
-            ),
-          if (widget.session.user.needsEmailCheck && !widget.isOffline)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
-              child: _EmailBanner(email: widget.session.user.email!),
-            ),
           Expanded(
             child: IndexedStack(
               index: _tab,
               children: [
+                DashboardView(
+                  session: widget.session,
+                  onNewClass: () => _newClass(context),
+                  onNewStudent: () => _newStudent(context),
+                  onOpenClasses: () => setState(() => _tab = 1),
+                  onOpenStudents: () => setState(() => _tab = 2),
+                  banners: [
+                    // SMS sender ID until it is approved
+                    if (widget.session.user.isOwner && widget.session.tenant.smsSenderStatus != 'approved' && !widget.isOffline)
+                      _SenderBanner(tenant: widget.session.tenant),
+                    if (widget.session.user.needsEmailCheck && !widget.isOffline)
+                      _EmailBanner(email: widget.session.user.email!),
+                  ],
+                ),
                 _ClassesTab(session: widget.session),
                 const StudentsView(),
               ],
@@ -196,7 +206,7 @@ class _HomeShellState extends State<_HomeShell> {
   }
 }
 
-/// Hello and the classes list.
+/// The classes list.
 class _ClassesTab extends StatelessWidget {
   const _ClassesTab({required this.session});
 
@@ -215,17 +225,6 @@ class _ClassesTab extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
             sliver: SliverList.list(
               children: [
-                if (session.user.isOwner && session.tenant.cardStock.low) ...[
-                  const CardStockBanner(),
-                  const SizedBox(height: 16),
-                ],
-                Text('Hello, ${session.user.name ?? ''}', style: text.headlineSmall),
-                const SizedBox(height: 4),
-                Text(
-                  session.tenant.subject ?? 'Welcome to Nexora Tutor',
-                  style: text.bodyLarge?.copyWith(color: AppColors.muted),
-                ),
-                const SizedBox(height: 24),
                 Text('Your classes', style: text.titleMedium),
                 const SizedBox(height: 12),
               ],

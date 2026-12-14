@@ -125,11 +125,13 @@ void main() {
         'user': {'id': 1, 'mobile': '94771234567'},
         'tenant': {
           'id': 1,
-          'card_stock': {'free': 12, 'given': 40, 'low': true, 'low_limit': 15, 'contact': '0768971213'},
+          'card_stock': {'issued': 25, 'given': 12, 'free': 12, 'replaced': 1, 'low': true, 'low_limit': 15, 'contact': '0768971213'},
         },
       });
 
+      expect(session.tenant.cardStock.issued, 25);
       expect(session.tenant.cardStock.free, 12);
+      expect(session.tenant.cardStock.replaced, 1);
       expect(session.tenant.cardStock.low, isTrue);
       expect(session.tenant.cardStock.contact, '0768971213');
       expect(SessionModel.fromJson(session.toJson()), session);

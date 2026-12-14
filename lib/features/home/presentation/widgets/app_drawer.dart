@@ -19,7 +19,7 @@ class AppDrawer extends StatelessWidget {
 
   final Session session;
 
-  /// 0 = Classes, 1 = Students
+  /// 0 = Dashboard, 1 = Classes, 2 = Students
   final int selected;
   final ValueChanged<int> onSelect;
   final VoidCallback onProfile;
@@ -66,16 +66,22 @@ class AppDrawer extends StatelessWidget {
             const SizedBox(height: 8),
 
             _Item(
-              icon: Icons.class_outlined,
-              label: 'Classes',
+              icon: Icons.dashboard_outlined,
+              label: 'Dashboard',
               selected: selected == 0,
               onTap: () => _go(context, 0),
             ),
             _Item(
-              icon: Icons.groups_outlined,
-              label: 'Students',
+              icon: Icons.class_outlined,
+              label: 'Classes',
               selected: selected == 1,
               onTap: () => _go(context, 1),
+            ),
+            _Item(
+              icon: Icons.groups_outlined,
+              label: 'Students',
+              selected: selected == 2,
+              onTap: () => _go(context, 2),
             ),
 
             const SizedBox(height: 8),

@@ -60,8 +60,10 @@ class SessionModel extends Session {
               )
             : null,
         cardStock: CardStock(
-          free: _int(_map(tenant['card_stock'])['free']),
+          issued: _int(_map(tenant['card_stock'])['issued']),
           given: _int(_map(tenant['card_stock'])['given']),
+          free: _int(_map(tenant['card_stock'])['free']),
+          replaced: _int(_map(tenant['card_stock'])['replaced']),
           low: _map(tenant['card_stock'])['low'] == true,
           lowLimit: _int(_map(tenant['card_stock'])['low_limit'] ?? 15),
           contact: (_map(tenant['card_stock'])['contact'] ?? '0768971213').toString(),
@@ -127,8 +129,10 @@ class SessionModel extends Session {
           'sms_balance': tenant.smsBalance,
           'logo_url': tenant.logoUrl,
           'card_stock': {
-            'free': tenant.cardStock.free,
+            'issued': tenant.cardStock.issued,
             'given': tenant.cardStock.given,
+            'free': tenant.cardStock.free,
+            'replaced': tenant.cardStock.replaced,
             'low': tenant.cardStock.low,
             'low_limit': tenant.cardStock.lowLimit,
             'contact': tenant.cardStock.contact,
