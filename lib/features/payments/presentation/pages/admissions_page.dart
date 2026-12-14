@@ -132,27 +132,30 @@ class _AdmissionDialogState extends State<_AdmissionDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       title: Text(widget.existing == null ? 'New admission' : 'Edit admission'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(controller: _name, decoration: const InputDecoration(labelText: 'Name (e.g. Admission fee)')),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _amount,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: 'Amount (Rs.)'),
-          ),
-          const SizedBox(height: 16),
-          const Align(alignment: Alignment.centerLeft, child: Text('Used for')),
-          const SizedBox(height: 6),
-          SegmentedButton<AdmissionType>(
-            segments: [
-              for (final t in AdmissionType.values) ButtonSegment(value: t, label: Text(t.label)),
-            ],
-            selected: {_type},
-            onSelectionChanged: (v) => setState(() => _type = v.first),
-          ),
-        ],
+      // Scrolls when the keyboard is open (no overflow)
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(controller: _name, decoration: const InputDecoration(labelText: 'Name (e.g. Admission fee)')),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _amount,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(labelText: 'Amount (Rs.)'),
+            ),
+            const SizedBox(height: 16),
+            const Align(alignment: Alignment.centerLeft, child: Text('Used for')),
+            const SizedBox(height: 6),
+            SegmentedButton<AdmissionType>(
+              segments: [
+                for (final t in AdmissionType.values) ButtonSegment(value: t, label: Text(t.label)),
+              ],
+              selected: {_type},
+              onSelectionChanged: (v) => setState(() => _type = v.first),
+            ),
+          ],
+        ),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
