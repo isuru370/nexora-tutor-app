@@ -8,6 +8,7 @@ class SessionModel extends Session {
     required super.tenant,
     super.stageMessage,
     super.smsPricing,
+    super.notices,
   });
 
   factory SessionModel.fromJson(Map<String, dynamic> json) {
@@ -56,6 +57,16 @@ class SessionModel extends Session {
         englishRate: _double(pricing['sms_rate_english']),
         sinhalaRate: _double(pricing['sms_rate_sinhala']),
       ),
+      notices: [
+        for (final n in (json['notices'] is List ? json['notices'] as List : const []))
+          if (n is Map<String, dynamic>)
+            TutorNotice(
+              id: _int(n['id']),
+              level: (n['level'] ?? 'warning').toString(),
+              message: (n['message'] ?? '').toString(),
+              createdAt: DateTime.tryParse((n['created_at'] ?? '').toString()),
+            ),
+      ],
     );
   }
 
@@ -65,6 +76,7 @@ class SessionModel extends Session {
         user: session.user,
         tenant: session.tenant,
         smsPricing: session.smsPricing,
+        notices: session.notices,
       );
 
   Map<String, dynamic> toJson() => {
@@ -101,6 +113,10 @@ class SessionModel extends Session {
           'sms_rate_english': smsPricing.englishRate,
           'sms_rate_sinhala': smsPricing.sinhalaRate,
         },
+        'notices': [
+          for (final n in notices)
+            {'id': n.id, 'level': n.level, 'message': n.message, 'created_at': n.createdAt?.toIso8601String()},
+        ],
       };
 
   static Map<String, dynamic> _map(Object? value) =>

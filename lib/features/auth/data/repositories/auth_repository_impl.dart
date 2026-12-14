@@ -62,6 +62,9 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<Session> requestSmsSender(String name) => _saved(() => remote.requestSmsSender(name));
 
+  @override
+  Future<Session> readNotice(int id) => _saved(() => remote.readNotice(id));
+
   /// Calls the server and keeps the new session on the phone
   Future<Session> _saved(Future<SessionModel> Function() call) => _guard(() async {
         final session = await call();

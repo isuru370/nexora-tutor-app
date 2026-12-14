@@ -64,5 +64,8 @@ class AuthRemoteDataSource {
   Future<SessionModel> requestSmsSender(String name) async =>
       SessionModel.fromJson(await _api.post('/me/sms-sender', {'sender_name': name}));
 
+  Future<SessionModel> readNotice(int id) async =>
+      SessionModel.fromJson(await _api.post('/me/notices/$id/read'));
+
   Future<void> logout() => _api.post('/auth/logout');
 }

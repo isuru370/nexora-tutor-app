@@ -175,6 +175,14 @@ class RequestSmsSender {
   }
 }
 
+class ReadNotice {
+  const ReadNotice(this._repository);
+
+  final AuthRepository _repository;
+
+  Future<Session> call(int id) => _repository.readNotice(id);
+}
+
 class Logout {
   const Logout(this._repository);
 

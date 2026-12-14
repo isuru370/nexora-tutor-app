@@ -64,5 +64,20 @@ void main() {
 
       expect(SessionModel.fromJson(session.toJson()), session);
     });
+  
+    test('keeps the messages from Nexora', () {
+      final session = SessionModel.fromJson({
+        'stage': 'ready',
+        'user': {'id': 1, 'mobile': '94771234567'},
+        'tenant': {'id': 1},
+        'notices': [
+          {'id': 7, 'level': 'warning', 'message': 'Please pay the fee.', 'created_at': '2026-12-14T10:00:00+05:30'},
+        ],
+      });
+
+      expect(session.notices.single.message, 'Please pay the fee.');
+      expect(session.notices.single.isWarning, isTrue);
+      expect(SessionModel.fromJson(session.toJson()).notices, session.notices);
+    });
   });
 }

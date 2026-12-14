@@ -76,6 +76,9 @@ class FakeAuthRepository implements AuthRepository {
   Future<Session> requestSmsSender(String name) async => _session;
 
   @override
+  Future<Session> readNotice(int id) async => _session;
+
+  @override
   Future<void> logout() async => token = false;
 
   @override

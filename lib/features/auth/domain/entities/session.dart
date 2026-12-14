@@ -32,6 +32,7 @@ class Session extends Equatable {
     required this.tenant,
     this.stageMessage,
     this.smsPricing = const SmsPricing(),
+    this.notices = const [],
   });
 
   final TutorStage stage;
@@ -40,11 +41,14 @@ class Session extends Equatable {
   final SessionTenant tenant;
   final SmsPricing smsPricing;
 
+  /// Warnings / messages from Nexora not closed yet
+  final List<TutorNotice> notices;
+
   /// Name or profile still missing
   bool get needsOnboarding => stage == TutorStage.register || stage == TutorStage.profile;
 
   @override
-  List<Object?> get props => [stage, stageMessage, user, tenant, smsPricing];
+  List<Object?> get props => [stage, stageMessage, user, tenant, smsPricing, notices];
 }
 
 class SessionUser extends Equatable {
@@ -139,6 +143,21 @@ class SessionTenant extends Equatable {
         id, name, subject, subjects, grades, address, town, status, statusNote,
         plan, trialEndsAt, smsBalance, logoUrl, smsSenderName, smsSenderStatus,
       ];
+}
+
+/// A warning or message from the Nexora admin.
+class TutorNotice extends Equatable {
+  const TutorNotice({required this.id, required this.message, this.level = 'warning', this.createdAt});
+
+  final int id;
+  final String level;
+  final String message;
+  final DateTime? createdAt;
+
+  bool get isWarning => level == 'warning';
+
+  @override
+  List<Object?> get props => [id, level, message, createdAt];
 }
 
 /// Prices set by Nexora, shown before asking for a sender name.

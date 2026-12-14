@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/sync/auto_sync.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/error/failure.dart';
 import '../../../auth/domain/entities/session.dart';
+import '../../../auth/domain/usecases/auth_usecases.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
 import '../../../classes/domain/entities/tutor_class.dart';
 import '../../../classes/presentation/bloc/classes_cubit.dart';
@@ -93,6 +95,12 @@ class _HomeShellState extends State<_HomeShell> {
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 4, 20, 8),
               child: OfflineBanner(),
+            ),
+          // Warnings / messages from Nexora (until OK is pressed)
+          for (final notice in widget.session.notices)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+              child: _NoticeBanner(notice: notice, canClose: !widget.isOffline),
             ),
           if (widget.session.user.needsEmailCheck && !widget.isOffline)
             Padding(
@@ -240,6 +248,75 @@ class _ClassesTab extends StatelessWidget {
 }
 
 /// "Verify your email" strip.
+/// A warning or message from Nexora, with an OK button that closes it.
+class _NoticeBanner extends StatefulWidget {
+  const _NoticeBanner({required this.notice, required this.canClose});
+
+  final TutorNotice notice;
+  final bool canClose;
+
+  @override
+  State<_NoticeBanner> createState() => _NoticeBannerState();
+}
+
+class _NoticeBannerState extends State<_NoticeBanner> {
+  bool _closing = false;
+
+  Future<void> _close() async {
+    setState(() => _closing = true);
+    try {
+      final session = await sl<ReadNotice>()(widget.notice.id);
+      if (mounted) context.read<AuthCubit>().profileSaved(session);
+    } on Failure catch (f) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(f.message)));
+    } finally {
+      if (mounted) setState(() => _closing = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final warning = widget.notice.isWarning;
+    final color = warning ? Colors.orange.shade800 : AppColors.cyan;
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(warning ? Icons.warning_amber_rounded : Icons.campaign_outlined, color: color, size: 22),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  warning ? 'Warning from Nexora' : 'Message from Nexora',
+                  style: const TextStyle(color: AppColors.navy, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 2),
+                Text(widget.notice.message, style: const TextStyle(color: AppColors.navy)),
+              ],
+            ),
+          ),
+          if (widget.canClose)
+            TextButton(
+              onPressed: _closing ? null : _close,
+              child: _closing
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Text('OK'),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _EmailBanner extends StatelessWidget {
   const _EmailBanner({required this.email});
 

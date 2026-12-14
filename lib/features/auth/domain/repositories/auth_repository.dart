@@ -35,6 +35,9 @@ abstract class AuthRepository {
   /// SMS sender name (Nexora approves after payment)
   Future<Session> requestSmsSender(String name);
 
+  /// Close a message from Nexora
+  Future<Session> readNotice(int id);
+
   /// Logs out on the server (if reachable) and always on the phone.
   Future<void> logout();
 
