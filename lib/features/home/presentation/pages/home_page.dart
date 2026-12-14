@@ -18,6 +18,10 @@ import '../../../students/presentation/pages/student_form_page.dart';
 import '../../../students/presentation/widgets/students_view.dart';
 import '../../../profile/presentation/pages/email_verify_page.dart';
 import '../../../dashboard/presentation/pages/dashboard_view.dart';
+import '../../../payments/domain/usecases/payment_usecases.dart';
+import '../../../payments/presentation/pages/admissions_page.dart';
+import '../../../payments/presentation/pages/receipt_page.dart';
+import '../../../payments/presentation/widgets/admission_popup.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
 import '../../../sms_sender/presentation/pages/sms_sender_page.dart';
 import '../widgets/app_drawer.dart';
@@ -47,6 +51,12 @@ class HomePage extends StatelessWidget {
             if (!context.mounted) return;
             await context.read<ClassesCubit>().syncIfNeeded();
             if (context.mounted) await context.read<StudentsCubit>().syncIfNeeded();
+            // Receipts after students (an offline student must be on the server first)
+            try {
+              await sl<SyncPendingReceipts>()();
+            } on Failure catch (_) {
+              // shown again next time; nothing is lost
+            }
           },
           child: _HomeShell(session: session, isOffline: isOffline),
         ),
@@ -85,6 +95,10 @@ class _HomeShellState extends State<_HomeShell> {
         onProfile: () => Navigator.push(
           context,
           MaterialPageRoute<void>(builder: (_) => ProfilePage(session: widget.session)),
+        ),
+        onAdmissions: () => Navigator.push(
+          context,
+          MaterialPageRoute<void>(builder: (_) => const AdmissionsPage()),
         ),
         onSmsSender: () => Navigator.push(
           context,
@@ -181,6 +195,13 @@ class _HomeShellState extends State<_HomeShell> {
           ? '${saved.initialName} saved.'
           : '${saved.initialName} saved on this phone. It will be sent when you are online.'),
     ));
+
+    // Admissions popup -> receipt
+    if (!context.mounted) return;
+    final receipt = await showAdmissionPopup(context, saved);
+    if (receipt != null && context.mounted) {
+      await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => ReceiptPage(receipt: receipt)));
+    }
   }
 
   Future<void> _confirmLogout(BuildContext context) async {

@@ -14,6 +14,11 @@ import '../../features/classes/domain/repositories/class_repository.dart';
 import '../../features/classes/domain/usecases/class_usecases.dart';
 import '../../features/classes/presentation/bloc/classes_cubit.dart';
 import '../../features/intro/presentation/bloc/intro_cubit.dart';
+import '../../features/payments/data/datasources/payment_local_data_source.dart';
+import '../../features/payments/data/datasources/payment_remote_data_source.dart';
+import '../../features/payments/data/repositories/payment_repository_impl.dart';
+import '../../features/payments/domain/repositories/payment_repository.dart';
+import '../../features/payments/domain/usecases/payment_usecases.dart';
 import '../../features/students/data/datasources/student_local_data_source.dart';
 import '../../features/students/data/datasources/student_remote_data_source.dart';
 import '../../features/students/data/repositories/student_repository_impl.dart';
@@ -100,6 +105,22 @@ void initDependencies() {
   sl.registerLazySingleton(() => SyncPendingStudents(sl()));
   sl.registerLazySingleton(() => ReplaceCard(sl()));
   sl.registerFactory(() => StudentsCubit(getStudents: sl(), syncPending: sl()));
+
+  // Admissions and receipts
+  sl.registerLazySingleton(() => PaymentRemoteDataSource(sl()));
+  sl.registerLazySingleton(() => PaymentLocalDataSource(sl(), sl()));
+  sl.registerLazySingleton<PaymentRepository>(
+    () => PaymentRepositoryImpl(
+      remote: sl(),
+      local: sl(),
+      tutorName: () => sl<AuthCubit>().state.session?.tenant.name,
+    ),
+  );
+  sl.registerLazySingleton(() => GetAdmissions(sl()));
+  sl.registerLazySingleton(() => SaveAdmission(sl()));
+  sl.registerLazySingleton(() => GetStudentAdmissions(sl()));
+  sl.registerLazySingleton(() => PayAdmissions(sl()));
+  sl.registerLazySingleton(() => SyncPendingReceipts(sl()));
 
   // A logged-in call answered 401 -> back to login
   sl<ApiClient>().onUnauthorized = sl<AuthCubit>().sessionExpired;
