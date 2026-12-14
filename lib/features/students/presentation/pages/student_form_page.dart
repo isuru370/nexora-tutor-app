@@ -9,15 +9,22 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/uuid.dart';
 import '../../../../core/widgets/brand_header.dart';
+import '../../../payments/presentation/widgets/admission_popup.dart';
 import '../../domain/entities/student.dart';
 import '../../domain/usecases/student_usecases.dart';
 import 'card_scanner_page.dart';
+import 'student_detail_page.dart';
 
 /// Quick add on the phone: card, name, photo (optional), grade, gender,
 /// parent mobile. Every other detail is added on the web.
-/// Returns the saved Student (isSynced = false when saved offline).
+///
+/// After Save the page stays open: the admissions popup comes, then
+/// Add to class, or Cancel = an empty form for the next student.
 class StudentFormPage extends StatefulWidget {
-  const StudentFormPage({super.key, this.grades = const [], this.existing = const []});
+  const StudentFormPage({super.key, this.grades = const [], this.existing = const [], this.onSaved});
+
+  /// Each saved student (isSynced = false when saved offline)
+  final ValueChanged<Student>? onSaved;
 
   /// Grades already used, shown as quick picks
   final List<String> grades;
@@ -36,6 +43,21 @@ class _StudentFormPageState extends State<StudentFormPage> {
   final _mobile = TextEditingController();
 
   Gender _gender = Gender.male;
+
+  /// Saved on this page (so a card is not used twice in a row offline)
+  final _added = <Student>[];
+
+  /// Empty form for the next student
+  void _clear() {
+    _card.clear();
+    _name.clear();
+    _mobile.clear();
+    setState(() {
+      _photo = null;
+      _gender = Gender.male;
+      _error = null;
+    });
+  }
   String? _photo; // base64 JPEG
   bool _saving = false;
   String? _error;
@@ -122,10 +144,22 @@ class _StudentFormPageState extends State<StudentFormPage> {
           guardianMobile: _mobile.text,
           localPhoto: _photo,
         ),
-        existing: widget.existing,
+        existing: [...widget.existing, ..._added],
       );
       if (!mounted) return;
-      Navigator.pop(context, saved);
+      widget.onSaved?.call(saved);
+      _added.add(saved);
+      setState(() => _saving = false);
+
+      final action = await showAfterStudentSaved(context, saved);
+      if (!mounted) return;
+
+      if (action == AfterSaveAction.addToClass) {
+        // Add to class page comes in the next step: the student's page for now
+        await Navigator.pushReplacement(context, MaterialPageRoute<void>(builder: (_) => StudentDetailPage(student: saved)));
+        return;
+      }
+      _clear();
     } on Failure catch (f) {
       if (!mounted) return;
       setState(() {

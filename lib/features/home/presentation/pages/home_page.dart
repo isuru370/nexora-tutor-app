@@ -12,7 +12,6 @@ import '../../../classes/domain/entities/tutor_class.dart';
 import '../../../classes/presentation/bloc/classes_cubit.dart';
 import '../../../classes/presentation/pages/class_form_page.dart';
 import '../../../classes/presentation/widgets/classes_list.dart';
-import '../../../students/domain/entities/student.dart';
 import '../../../students/presentation/bloc/students_cubit.dart';
 import '../../../students/presentation/pages/student_form_page.dart';
 import '../../../students/presentation/widgets/students_view.dart';
@@ -20,8 +19,6 @@ import '../../../profile/presentation/pages/email_verify_page.dart';
 import '../../../dashboard/presentation/pages/dashboard_view.dart';
 import '../../../payments/domain/usecases/payment_usecases.dart';
 import '../../../payments/presentation/pages/admissions_page.dart';
-import '../../../payments/presentation/pages/receipt_page.dart';
-import '../../../payments/presentation/widgets/admission_popup.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
 import '../../../sms_sender/presentation/pages/sms_sender_page.dart';
 import '../widgets/app_drawer.dart';
@@ -175,33 +172,25 @@ class _HomeShellState extends State<_HomeShell> {
     ));
   }
 
+  /// The form stays open after each save (admissions popup, then the next student)
   Future<void> _newStudent(BuildContext context) async {
     final cubit = context.read<StudentsCubit>();
-    final messenger = ScaffoldMessenger.of(context);
+    final auth = context.read<AuthCubit>();
 
-    final saved = await Navigator.push<Student>(
+    await Navigator.push<void>(
       context,
       MaterialPageRoute(
-        builder: (_) => StudentFormPage(grades: cubit.state.grades, existing: cubit.state.students),
+        builder: (_) => StudentFormPage(
+          grades: cubit.state.grades,
+          existing: cubit.state.students,
+          onSaved: (saved) {
+            cubit.added(saved);
+            // One card less in stock
+            if (saved.isSynced) auth.refresh();
+          },
+        ),
       ),
     );
-    if (saved == null) return;
-
-    cubit.added(saved);
-    // One card less in stock
-    if (saved.isSynced && context.mounted) context.read<AuthCubit>().refresh();
-    messenger.showSnackBar(SnackBar(
-      content: Text(saved.isSynced
-          ? '${saved.initialName} saved.'
-          : '${saved.initialName} saved on this phone. It will be sent when you are online.'),
-    ));
-
-    // Admissions popup -> receipt
-    if (!context.mounted) return;
-    final receipt = await showAdmissionPopup(context, saved);
-    if (receipt != null && context.mounted) {
-      await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => ReceiptPage(receipt: receipt)));
-    }
   }
 
   Future<void> _confirmLogout(BuildContext context) async {

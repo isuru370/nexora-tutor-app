@@ -8,44 +8,85 @@ import '../../../students/domain/entities/student.dart';
 import '../../domain/entities/admission.dart';
 import '../../domain/entities/receipt.dart';
 import '../../domain/usecases/payment_usecases.dart';
+import '../pages/receipt_page.dart';
 
 final _rs = NumberFormat('#,##0.00');
 
-/// After a student is added (or "Pay admission" later): tick what is paid now.
-/// Returns the receipt, or null when nothing was ticked / no admissions.
-Future<Receipt?> showAdmissionPopup(BuildContext context, Student student) async {
-  final List<Admission> list;
-  try {
-    list = (await sl<GetStudentAdmissions>()(student)).where((a) => a.isActive && !a.paid).toList();
-  } on Failure catch (f) {
-    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(f.message)));
-    return null;
-  }
-  if (list.isEmpty || !context.mounted) return null;
+/// What the tutor chose at the end of the popup.
+enum AfterSaveAction {
+  /// Go on: add the student to a class
+  addToClass,
 
-  return showDialog<Receipt>(
+  /// Clear the form and add another student
+  newStudent,
+}
+
+/// On the "New student" page, right after Save (the page stays open):
+///   1. tick the admissions paid now, Submit
+///   2. the receipt in the same popup: Print / Add to class / Cancel
+/// Cancel = clear the form for the next student.
+Future<AfterSaveAction> showAfterStudentSaved(BuildContext context, Student student) async {
+  final action = await showDialog<AfterSaveAction>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => _AdmissionPopup(student: student, admissions: list),
+    builder: (_) => _AfterSavePopup(student: student),
   );
+  return action ?? AfterSaveAction.newStudent;
 }
 
-class _AdmissionPopup extends StatefulWidget {
-  const _AdmissionPopup({required this.student, required this.admissions});
+/// "Pay admission" later (student page): only the paying part
+Future<Receipt?> showAdmissionPopup(BuildContext context, Student student) async {
+  Receipt? paid;
+  await showDialog<AfterSaveAction>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => _AfterSavePopup(student: student, payOnly: true, onPaid: (r) => paid = r),
+  );
+  return paid;
+}
+
+class _AfterSavePopup extends StatefulWidget {
+  const _AfterSavePopup({required this.student, this.payOnly = false, this.onPaid});
 
   final Student student;
-  final List<Admission> admissions;
+  final bool payOnly;
+  final ValueChanged<Receipt>? onPaid;
 
   @override
-  State<_AdmissionPopup> createState() => _AdmissionPopupState();
+  State<_AfterSavePopup> createState() => _AfterSavePopupState();
 }
 
-class _AdmissionPopupState extends State<_AdmissionPopup> {
+class _AfterSavePopupState extends State<_AfterSavePopup> {
+  List<Admission>? _admissions; // null = loading
   final _ticked = <int>{};
   bool _busy = false;
+  bool _submitted = false;
+  Receipt? _receipt;
   String? _error;
 
-  double get _total => widget.admissions.where((a) => _ticked.contains(a.id)).fold(0, (t, a) => t + a.amount);
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final list = await sl<GetStudentAdmissions>()(widget.student);
+      if (mounted) setState(() => _admissions = list.where((a) => a.isActive && !a.paid).toList());
+    } on Failure catch (f) {
+      if (mounted) {
+        setState(() {
+          _admissions = const [];
+          _error = f.message;
+        });
+      }
+    }
+  }
+
+  double get _total => (_admissions ?? const <Admission>[])
+      .where((a) => _ticked.contains(a.id))
+      .fold(0, (t, a) => t + a.amount);
 
   Future<void> _submit() async {
     setState(() {
@@ -55,9 +96,18 @@ class _AdmissionPopupState extends State<_AdmissionPopup> {
     try {
       final receipt = await sl<PayAdmissions>()(
         widget.student,
-        widget.admissions.where((a) => _ticked.contains(a.id)).toList(),
+        _admissions!.where((a) => _ticked.contains(a.id)).toList(),
       );
-      if (mounted) Navigator.pop(context, receipt);
+      if (receipt != null) widget.onPaid?.call(receipt);
+      if (!mounted) return;
+      if (widget.payOnly) {
+        Navigator.pop(context);
+        return;
+      }
+      setState(() {
+        _submitted = true;
+        _receipt = receipt;
+      });
     } on Failure catch (f) {
       if (mounted) setState(() => _error = f.message);
     } finally {
@@ -65,50 +115,110 @@ class _AdmissionPopupState extends State<_AdmissionPopup> {
     }
   }
 
+  void _print() {
+    // The PT-210 Bluetooth printer is set up in the print step
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Printer is not set up yet. (Bluetooth printing comes next.)')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final admissions = _admissions;
+    final showResult = _submitted || (admissions != null && admissions.isEmpty && !widget.payOnly);
+
     return AlertDialog(
-      title: Text('Admissions for ${widget.student.initialName}'),
+      title: Text(showResult ? '${widget.student.initialName} saved' : 'Admissions for ${widget.student.initialName}'),
       content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: admissions == null
+            ? const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()))
+            : showResult
+                ? _result()
+                : _tickList(admissions),
+      ),
+      actions: admissions == null
+          ? null
+          : showResult
+              ? [
+                  TextButton(onPressed: () => Navigator.pop(context, AfterSaveAction.newStudent), child: const Text('Cancel')),
+                  if (_receipt != null) OutlinedButton.icon(onPressed: _print, icon: const Icon(Icons.print_outlined), label: const Text('Print')),
+                  FilledButton(onPressed: () => Navigator.pop(context, AfterSaveAction.addToClass), child: const Text('Add to class')),
+                ]
+              : [
+                  if (widget.payOnly) TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: const Text('Later')),
+                  FilledButton(
+                    onPressed: _busy ? null : _submit,
+                    child: _busy
+                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        : const Text('Submit'),
+                  ),
+                ],
+    );
+  }
+
+  Widget _tickList(List<Admission> admissions) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Tick what is paid now. Nothing paid: just press Submit.', style: TextStyle(color: AppColors.muted)),
+        const SizedBox(height: 8),
+        for (final a in admissions)
+          CheckboxListTile(
+            value: _ticked.contains(a.id),
+            onChanged: _busy
+                ? null
+                : (on) => setState(() {
+                      if (on == true) {
+                        _ticked.add(a.id!);
+                      } else {
+                        _ticked.remove(a.id);
+                      }
+                    }),
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(a.name),
+            secondary: Text('Rs. ${_rs.format(a.amount)}', style: const TextStyle(fontWeight: FontWeight.w700)),
+          ),
+        const Divider(),
+        Row(
           children: [
-            const Text(
-              'Tick what is paid now. Nothing paid: just press Submit.',
-              style: TextStyle(color: AppColors.muted),
-            ),
-            const SizedBox(height: 8),
-            for (final a in widget.admissions)
-              CheckboxListTile(
-                value: _ticked.contains(a.id),
-                onChanged: _busy ? null : (on) => setState(() => on == true ? _ticked.add(a.id!) : _ticked.remove(a.id)),
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                title: Text(a.name),
-                secondary: Text('Rs. ${_rs.format(a.amount)}', style: const TextStyle(fontWeight: FontWeight.w700)),
-              ),
-            const Divider(),
-            Row(
-              children: [
-                const Expanded(child: Text('Total now')),
-                Text('Rs. ${_rs.format(_total)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.navy)),
-              ],
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 8),
-              Text(_error!, style: const TextStyle(color: AppColors.danger)),
-            ],
+            const Expanded(child: Text('Total now')),
+            Text('Rs. ${_rs.format(_total)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.navy)),
           ],
         ),
-      ),
-      actions: [
-        FilledButton(
-          onPressed: _busy ? null : _submit,
-          child: _busy
-              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-              : const Text('Submit'),
-        ),
+        if (_error != null) ...[
+          const SizedBox(height: 8),
+          Text(_error!, style: const TextStyle(color: AppColors.danger)),
+        ],
+      ],
+    );
+  }
+
+  Widget _result() {
+    final receipt = _receipt;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (receipt == null)
+          const Text('No admission paid now.', style: TextStyle(color: AppColors.muted))
+        else ...[
+          if (!receipt.isSynced)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8),
+              child: Text(
+                'Saved on this phone (no internet). The RCE number comes when it is sent.',
+                style: TextStyle(color: AppColors.muted, fontSize: 12),
+              ),
+            ),
+          ReceiptCard(receipt: receipt),
+        ],
+        if (_error != null) ...[
+          const SizedBox(height: 8),
+          Text(_error!, style: const TextStyle(color: AppColors.danger)),
+        ],
       ],
     );
   }
