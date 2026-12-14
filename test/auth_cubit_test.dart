@@ -203,6 +203,9 @@ void main() {
       final repo = FakeAuthRepository();
       await expectLater(RequestSmsSender(repo)('Saman Maths!', accepted: true), throwsA(isA<Failure>()));
       await expectLater(RequestSmsSender(repo)('12345', accepted: true), throwsA(isA<Failure>()));
+      // 12 letters: too long
+      await expectLater(RequestSmsSender(repo)('SamanMaths12', accepted: true), throwsA(isA<Failure>()));
+      await RequestSmsSender(repo)('SamanMaths1', accepted: true);
       // Must accept the prices first
       await expectLater(RequestSmsSender(repo)('SamanMaths', accepted: false), throwsA(isA<Failure>()));
       await RequestSmsSender(repo)('SamanMaths', accepted: true);

@@ -126,11 +126,33 @@ class _SmsSenderPageState extends State<SmsSenderPage> {
                   const SizedBox(height: 10),
                   TextField(
                     controller: _name,
-                    maxLength: 11,
-                    decoration: const InputDecoration(hintText: 'SamanMaths', counterText: ''),
+                    // Sri Lankan SMS networks: at most 11 letters
+                    maxLength: RequestSmsSender.maxLength,
+                    maxLengthEnforcement: MaxLengthEnforcement.enforced,
+                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9 ]'))],
+                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(
+                      hintText: 'SamanMaths',
+                      counterText: '${_name.text.trim().length}/${RequestSmsSender.maxLength}',
+                      counterStyle: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: _name.text.trim().length >= RequestSmsSender.maxLength ? Colors.orange.shade800 : AppColors.muted,
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 4),
-                  const Text('ඉංග්‍රීසි අකුරු හෝ ඉලක්කම් 2 සිට 11 දක්වා.', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                  const Text(
+                    'උපරිම අකුරු 11 යි (අවම 2). ඉංග්‍රීසි අකුරු සහ ඉලක්කම් පමණයි. '
+                    'SMS ජාලයන් අකුරු 11 කට වඩා දිග නම් පිළිගන්නේ නැහැ.',
+                    style: TextStyle(fontSize: 12, color: AppColors.muted),
+                  ),
+                  if (_name.text.trim().length >= RequestSmsSender.maxLength)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        'අකුරු 11 ම පිරිලා. තවත් අකුරු දාන්න බැහැ.',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.orange.shade800),
+                      ),
+                    ),
                   const SizedBox(height: 8),
                   CheckboxListTile(
                     value: _accepted,

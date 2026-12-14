@@ -164,12 +164,26 @@ class RequestSmsSender {
 
   final AuthRepository _repository;
 
-  static final _valid = RegExp(r'^[A-Za-z0-9][A-Za-z0-9 ]{1,10}$');
+  /// Sri Lankan SMS networks allow at most 11 letters
+  static const maxLength = 11;
+  static const minLength = 2;
 
   Future<Session> call(String name, {required bool accepted}) async {
     final clean = name.trim();
-    if (!_valid.hasMatch(clean) || !RegExp('[A-Za-z]').hasMatch(clean)) {
-      throw const Failure('Use 2 to 11 English letters or numbers (e.g. SamanMaths).', type: FailureType.validation);
+    if (clean.length > maxLength) {
+      throw Failure(
+        'Sender ID එකට අකුරු $maxLength කට වඩා බැහැ. ඔබ අකුරු ${clean.length} ක් ගහලා තියෙනවා.',
+        type: FailureType.validation,
+      );
+    }
+    if (clean.length < minLength) {
+      throw const Failure('Sender ID එකට අවම වශයෙන් අකුරු 2 ක් ඕනේ.', type: FailureType.validation);
+    }
+    if (!RegExp(r'^[A-Za-z0-9 ]+$').hasMatch(clean) || !RegExp('[A-Za-z]').hasMatch(clean)) {
+      throw const Failure(
+        'ඉංග්‍රීසි අකුරු සහ ඉලක්කම් පමණයි, අඩුම තරමින් එක අකුරක් ඕනේ (උදා: SamanMaths).',
+        type: FailureType.validation,
+      );
     }
     if (!accepted) {
       throw const Failure('Please read the prices and tick to accept.', type: FailureType.validation);
