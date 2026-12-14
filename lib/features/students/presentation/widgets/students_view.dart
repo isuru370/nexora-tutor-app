@@ -6,6 +6,7 @@ import '../../../../core/utils/phone.dart';
 import '../../domain/entities/student.dart';
 import '../bloc/students_cubit.dart';
 import '../pages/student_detail_page.dart';
+import 'card_stock_banner.dart';
 import 'student_avatar.dart';
 
 /// The students tab: search + list.
@@ -27,6 +28,8 @@ class StudentsView extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
             sliver: SliverList.list(
               children: [
+                const CardStockBanner(),
+                const SizedBox(height: 12),
                 TextField(
                   onChanged: cubit.search,
                   decoration: const InputDecoration(

@@ -59,6 +59,13 @@ class SessionModel extends Session {
                 note: sender['receipt']['note'] as String?,
               )
             : null,
+        cardStock: CardStock(
+          free: _int(_map(tenant['card_stock'])['free']),
+          given: _int(_map(tenant['card_stock'])['given']),
+          low: _map(tenant['card_stock'])['low'] == true,
+          lowLimit: _int(_map(tenant['card_stock'])['low_limit'] ?? 15),
+          contact: (_map(tenant['card_stock'])['contact'] ?? '0768971213').toString(),
+        ),
       ),
       smsPricing: SmsPricing(
         senderIdFee: _double(pricing['sender_id_fee']),
@@ -119,6 +126,13 @@ class SessionModel extends Session {
           'plan': tenant.plan,
           'sms_balance': tenant.smsBalance,
           'logo_url': tenant.logoUrl,
+          'card_stock': {
+            'free': tenant.cardStock.free,
+            'given': tenant.cardStock.given,
+            'low': tenant.cardStock.low,
+            'low_limit': tenant.cardStock.lowLimit,
+            'contact': tenant.cardStock.contact,
+          },
           'sms_sender': {
             'name': tenant.smsSenderName,
             'status': tenant.smsSenderStatus,

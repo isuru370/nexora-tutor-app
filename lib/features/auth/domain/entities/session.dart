@@ -110,6 +110,7 @@ class SessionTenant extends Equatable {
     this.smsSenderStatus = 'none',
     this.smsSenderNote,
     this.smsReceipt,
+    this.cardStock = const CardStock(),
   });
 
   final int id;
@@ -143,11 +144,14 @@ class SessionTenant extends Equatable {
   /// Last receipt sent
   final SenderReceipt? smsReceipt;
 
+  /// Free ID cards left
+  final CardStock cardStock;
+
 
   @override
   List<Object?> get props => [
         id, name, subject, subjects, grades, address, town, status, statusNote,
-        plan, smsBalance, logoUrl, smsSenderName, smsSenderStatus, smsSenderNote, smsReceipt,
+        plan, smsBalance, logoUrl, smsSenderName, smsSenderStatus, smsSenderNote, smsReceipt, cardStock,
       ];
 }
 
@@ -164,6 +168,22 @@ class TutorNotice extends Equatable {
 
   @override
   List<Object?> get props => [id, level, message, createdAt];
+}
+
+/// Free printed ID cards the tutor can still give to new students.
+class CardStock extends Equatable {
+  const CardStock({this.free = 0, this.given = 0, this.low = false, this.lowLimit = 15, this.contact = '0768971213'});
+
+  final int free;
+  final int given;
+
+  /// Below [lowLimit]: tell the tutor to call Nexora on [contact]
+  final bool low;
+  final int lowLimit;
+  final String contact;
+
+  @override
+  List<Object?> get props => [free, given, low, lowLimit, contact];
 }
 
 /// The bank receipt for the sender ID fee.

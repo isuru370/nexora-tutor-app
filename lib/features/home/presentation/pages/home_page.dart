@@ -15,6 +15,7 @@ import '../../../classes/presentation/widgets/classes_list.dart';
 import '../../../students/domain/entities/student.dart';
 import '../../../students/presentation/bloc/students_cubit.dart';
 import '../../../students/presentation/pages/student_form_page.dart';
+import '../../../students/presentation/widgets/card_stock_banner.dart';
 import '../../../students/presentation/widgets/students_view.dart';
 import '../../../profile/presentation/pages/email_verify_page.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
@@ -41,8 +42,9 @@ class HomePage extends StatelessWidget {
         builder: (context) => AutoSync(
           // Internet back / app opened: send offline saves, refresh the login
           onSync: () async {
-            final auth = context.read<AuthCubit>();
-            if (auth.state.isOffline) await auth.refresh();
+            // Latest session: notices, card stock, sender ID
+            await context.read<AuthCubit>().refresh();
+            if (!context.mounted) return;
             await context.read<ClassesCubit>().syncIfNeeded();
             if (context.mounted) await context.read<StudentsCubit>().syncIfNeeded();
           },
@@ -162,6 +164,8 @@ class _HomeShellState extends State<_HomeShell> {
     if (saved == null) return;
 
     cubit.added(saved);
+    // One card less in stock
+    if (saved.isSynced && context.mounted) context.read<AuthCubit>().refresh();
     messenger.showSnackBar(SnackBar(
       content: Text(saved.isSynced
           ? '${saved.initialName} saved.'
@@ -211,6 +215,10 @@ class _ClassesTab extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
             sliver: SliverList.list(
               children: [
+                if (session.user.isOwner && session.tenant.cardStock.low) ...[
+                  const CardStockBanner(),
+                  const SizedBox(height: 16),
+                ],
                 Text('Hello, ${session.user.name ?? ''}', style: text.headlineSmall),
                 const SizedBox(height: 4),
                 Text(
