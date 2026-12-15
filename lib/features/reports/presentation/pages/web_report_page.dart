@@ -1,10 +1,7 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:pdf/pdf.dart';
-import 'package:printing/printing.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../../core/config/api_config.dart';
@@ -88,30 +85,19 @@ class _WebReportPageState extends State<WebReportPage> {
       _stepTo('$step…');
       final page = await _openPage();
       final format = action == 'excel' ? 'xlsx' : 'pdf';
+      if (format == 'pdf') {
+        step = 'Making the PDF';
+        _stepTo('$step…');
+      }
       final f = await sl<ApiClient>().download('/reports/file?format=$format&to=${Uri.encodeQueryComponent(page)}');
       debugPrint('REPORT FILE: got ${f.bytes.length} bytes');
 
-      late final List<int> bytes;
-      late final String name;
-      late final String mime;
-      if (format == 'xlsx') {
-        bytes = f.bytes;
-        name = RegExp(r'filename="?([^";]+)"?').firstMatch(f.headers['content-disposition'] ?? '')?.group(1) ??
-            '${safeFileName(widget.title)}.xlsx';
-        mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-      } else {
-        // The print page -> a PDF made on the phone
-        step = 'Making the PDF';
-        _stepTo('$step…');
-        bytes = await Printing.convertHtml(
-          html: utf8.decode(f.bytes),
-          baseUrl: ApiConfig.baseUrl,
-          format: PdfPageFormat.a4.landscape,
-        ).timeout(const Duration(seconds: 45));
-        name = '${f.headers['x-file-name'] ?? safeFileName(widget.title)}.pdf';
-        mime = 'application/pdf';
-        debugPrint('REPORT FILE: PDF ${bytes.length} bytes');
-      }
+      // The server sends the finished file (PDF made there with Chrome)
+      final bytes = f.bytes;
+      final name = RegExp(r'filename="?([^";]+)"?').firstMatch(f.headers['content-disposition'] ?? '')?.group(1) ??
+          f.headers['x-file-name'] ??
+          '${safeFileName(widget.title)}.$format';
+      final mime = format == 'xlsx' ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'application/pdf';
 
       step = action == 'save' ? 'Opening print' : 'Opening share';
       _stepTo('$step…');
