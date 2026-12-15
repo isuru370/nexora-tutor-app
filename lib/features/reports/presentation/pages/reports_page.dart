@@ -29,7 +29,7 @@ class ReportsPage extends StatelessWidget {
           _Tile(
             icon: Icons.fact_check_outlined,
             title: 'Class attendance & fees',
-            subtitle: 'Each student: days came, paid or not · PDF · works offline',
+            subtitle: 'Each student: days present, paid or not · PDF · works offline',
             primary: true,
             onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const ClassReportPage())),
           ),

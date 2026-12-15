@@ -637,9 +637,9 @@ class _DaySheetState extends State<_DaySheet> {
       subtitle: 'Last paid: ${c.lastPaidLabel ?? 'Never'}  •  Rs. ${_rs.format(c.amount)} a day',
       children: [
         if (unpaid.isEmpty)
-          _note(Icons.check_circle_outline, AppColors.success, 'All class days the student came are paid.')
+          _note(Icons.check_circle_outline, AppColors.success, 'All class days the student was present are paid.')
         else ...[
-          Text('Days came, not paid (${unpaid.length})', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy)),
+          Text('Days present, not paid (${unpaid.length})', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy)),
           for (final d in unpaid)
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,

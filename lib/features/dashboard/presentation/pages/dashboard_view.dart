@@ -496,7 +496,7 @@ class _AttendanceCard extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Attendance · ${data.money.monthLabel}', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy)),
             const SizedBox(height: 4),
-            Text('${data.came} came · ${data.absent} absent', style: const TextStyle(color: AppColors.navyMid)),
+            Text('${data.came} present · ${data.absent} absent', style: const TextStyle(color: AppColors.navyMid)),
             Text('${data.held} class days', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
           ]),
         ),
@@ -520,7 +520,7 @@ class _NotPaidCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           const Expanded(
-            child: Text('Came, but not paid', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy)),
+            child: Text('Present, not paid', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy)),
           ),
           Container(
             margin: const EdgeInsets.only(right: 8),
@@ -538,7 +538,7 @@ class _NotPaidCard extends StatelessWidget {
         if (data.feeDueStudents.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 10),
-            child: Text('Everyone who came has paid 🎉', style: TextStyle(color: AppColors.success, fontWeight: FontWeight.w600)),
+            child: Text('Everyone present has paid 🎉', style: TextStyle(color: AppColors.success, fontWeight: FontWeight.w600)),
           )
         else
           for (final s in data.feeDueStudents)

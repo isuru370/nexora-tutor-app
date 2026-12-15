@@ -90,7 +90,7 @@ void main() {
     expect(find.text('Money · December'), findsOneWidget);
     expect(find.text('Rs. 88,900'), findsWidgets);
     expect(find.text('3/7 present'), findsOneWidget);
-    expect(find.text('Came, but not paid'), findsOneWidget);
+    expect(find.text('Present, not paid'), findsOneWidget);
     expect(find.text('A. Dissanayake'), findsOneWidget);
     expect(find.text('2 admissions not paid'), findsOneWidget);
     expect(find.text('Birthday today 🎉'), findsOneWidget);
