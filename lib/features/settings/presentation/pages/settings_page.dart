@@ -146,6 +146,19 @@ class _SettingsPageState extends State<SettingsPage> {
             _Hint('Example: a 4:00 PM - 6:00 PM class opens at '
                 '${_exampleOpen(s)} and closes at ${_exampleClose(s)}.'),
 
+          // ---------------- Students ----------------
+          const _Heading('Students'),
+          Card(
+            child: SwitchListTile(
+              value: s.autoInactive,
+              onChanged: _busy ? null : (on) => _save({'auto_inactive': on}),
+              secondary: const Icon(Icons.person_off_outlined),
+              title: const Text('Inactive after 60 days'),
+              subtitle: const Text('A student who does not come for 60 days becomes inactive (not deleted). '
+                  'Scanning the card makes them active again.'),
+            ),
+          ),
+
           // ---------------- Voice ----------------
           const _Heading('Voice'),
           Card(

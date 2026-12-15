@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../fees/presentation/pages/class_fees_page.dart';
 
+import '../../../../core/di/injection.dart';
+import '../../../../core/error/failure.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/phone.dart';
 import '../../../cards/presentation/pages/replace_card_page.dart';
@@ -9,6 +11,7 @@ import '../../../enrollments/presentation/pages/add_to_class_page.dart';
 import '../../../payments/presentation/pages/receipt_page.dart';
 import '../../../payments/presentation/widgets/admission_popup.dart';
 import '../../domain/entities/student.dart';
+import '../../domain/usecases/student_usecases.dart';
 import '../widgets/student_avatar.dart';
 
 /// A student, with "Replace card" for a lost card.
@@ -40,6 +43,36 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
     });
   }
 
+  /// Make active / inactive (never deleted)
+  Future<void> _setActive(bool active) async {
+    if (!active) {
+      final yes = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text('Make ${_student.initialName} inactive?'),
+          content: const Text('Nothing is deleted. Scanning the card makes the student active again.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Make inactive')),
+          ],
+        ),
+      );
+      if (yes != true || !mounted) return;
+    }
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      final saved = await sl<SetStudentActive>()(_student, active);
+      if (!mounted) return;
+      setState(() => (_student = saved, _changed = true));
+      messenger.showSnackBar(SnackBar(content: Text(active ? '${saved.initialName} is active again.' : '${saved.initialName} is now inactive.')));
+    } on Failure catch (f) {
+      messenger.showSnackBar(SnackBar(content: Text(f.message)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = _student;
@@ -69,6 +102,30 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                 ),
               ),
             ),
+            if (!s.isActive) ...[
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+                decoration: BoxDecoration(
+                  color: AppColors.warning.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.warning.withValues(alpha: 0.35)),
+                ),
+                child: Row(children: [
+                  const Icon(Icons.person_off_outlined, color: AppColors.warning),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      s.inactiveReason == 'no_attendance'
+                          ? 'Inactive: no attendance for 60 days. Scanning the card makes the student active again.'
+                          : 'Inactive (switched off). Scanning the card makes the student active again.',
+                      style: const TextStyle(color: AppColors.navy, fontSize: 13),
+                    ),
+                  ),
+                  TextButton(onPressed: _busy ? null : () => _setActive(true), child: const Text('Make active')),
+                ]),
+              ),
+            ],
             const SizedBox(height: 24),
             _Row('Gender', s.gender.label),
             if (s.grade != null) _Row('Grade', s.grade!),
@@ -127,6 +184,15 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
             ),
+            if (s.isActive && s.isSynced) ...[
+              const SizedBox(height: 4),
+              TextButton.icon(
+                onPressed: _busy ? null : () => _setActive(false),
+                icon: const Icon(Icons.person_off_outlined, size: 18),
+                label: const Text('Make inactive'),
+                style: TextButton.styleFrom(foregroundColor: AppColors.muted),
+              ),
+            ],
             const SizedBox(height: 8),
             const Text(
               'Other details are changed on the web.',

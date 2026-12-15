@@ -25,4 +25,7 @@ abstract class StudentRepository {
   /// Lost card: give the student a new card (needs internet).
   /// The old card never works again.
   Future<Student> replaceCard(Student student, String newCardNumber);
+
+  /// Make active / inactive (needs internet). Never deleted.
+  Future<Student> setActive(Student student, bool active);
 }

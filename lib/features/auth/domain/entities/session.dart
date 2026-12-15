@@ -198,7 +198,11 @@ class TutorSettings extends Equatable {
     this.attendanceBeforeMinutes = 60,
     this.attendanceAfterMinutes = 0,
     this.attendanceNoTimeLimit = false,
+    this.autoInactive = true,
   });
+
+  /// A student with no attendance for 60 days becomes inactive (not deleted)
+  final bool autoInactive;
 
   final bool printReceipts;
 
@@ -224,6 +228,7 @@ class TutorSettings extends Equatable {
         attendanceBeforeMinutes: (j['attendance_before_minutes'] as num?)?.toInt() ?? 60,
         attendanceAfterMinutes: (j['attendance_after_minutes'] as num?)?.toInt() ?? 0,
         attendanceNoTimeLimit: j['attendance_no_time_limit'] == true,
+        autoInactive: j['auto_inactive'] != false,
       );
 
   Map<String, dynamic> toJson() => {
@@ -235,12 +240,13 @@ class TutorSettings extends Equatable {
         'attendance_before_minutes': attendanceBeforeMinutes,
         'attendance_after_minutes': attendanceAfterMinutes,
         'attendance_no_time_limit': attendanceNoTimeLimit,
+        'auto_inactive': autoInactive,
       };
 
   @override
   List<Object?> get props => [
         printReceipts, smsReceipts, smsAttendance, smsSchedule, smsClassFee,
-        attendanceBeforeMinutes, attendanceAfterMinutes, attendanceNoTimeLimit,
+        attendanceBeforeMinutes, attendanceAfterMinutes, attendanceNoTimeLimit, autoInactive,
       ];
 }
 

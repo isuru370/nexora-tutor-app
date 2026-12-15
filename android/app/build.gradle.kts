@@ -55,6 +55,14 @@ android {
             signingConfig = if (keyProperties.isNotEmpty()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
     }
+
+    // The release lint check crashes inside a plugin (image_picker_android)
+    // when Gradle runs on Java 17 (lint calls List.removeLast, a Java 21
+    // method). It only checks plugin code, so it is turned off for release.
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
 }
 
 kotlin {

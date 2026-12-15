@@ -112,6 +112,13 @@ class _StudentTile extends StatelessWidget {
               padding: EdgeInsets.only(right: 6),
               child: Icon(Icons.cloud_upload_outlined, size: 18, color: AppColors.muted),
             ),
+          if (!s.isActive)
+            Container(
+              margin: const EdgeInsets.only(right: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+              decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(8)),
+              child: const Text('INACTIVE', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: AppColors.warning)),
+            ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(color: AppColors.navyLight, borderRadius: BorderRadius.circular(8)),

@@ -19,6 +19,9 @@ class StudentModel {
         photoUrl: json['photo_url'] as String?,
         localPhoto: json['local_photo'] as String?,
         isSynced: json['is_synced'] != false,
+        isActive: json['is_active'] != false,
+        inactiveAt: DateTime.tryParse((json['inactive_at'] ?? '').toString())?.toLocal(),
+        inactiveReason: json['inactive_reason'] as String?,
       );
 
   static Map<String, dynamic> toJson(Student s) => {
@@ -34,6 +37,9 @@ class StudentModel {
         'photo_url': s.photoUrl,
         if (s.localPhoto != null) 'local_photo': s.localPhoto,
         'is_synced': s.isSynced,
+        'is_active': s.isActive,
+        'inactive_at': s.inactiveAt?.toUtc().toIso8601String(),
+        'inactive_reason': s.inactiveReason,
       };
 
   static Map<String, dynamic> toRequestJson(Student s) => {

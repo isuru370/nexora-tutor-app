@@ -24,6 +24,9 @@ class Student extends Equatable {
     this.photoUrl,
     this.localPhoto,
     this.isSynced = true,
+    this.isActive = true,
+    this.inactiveAt,
+    this.inactiveReason,
   });
 
   /// null until the server has it (added offline)
@@ -53,6 +56,13 @@ class Student extends Equatable {
   /// false = saved on this phone, waiting for internet
   final bool isSynced;
 
+  /// Inactive: switched off, or 60 days with no attendance (never deleted)
+  final bool isActive;
+  final DateTime? inactiveAt;
+
+  /// manual | no_attendance
+  final String? inactiveReason;
+
   bool get hasPhoto => photoUrl != null || localPhoto != null;
 
   /// "S. Perera" -> "P"
@@ -64,5 +74,5 @@ class Student extends Equatable {
 
   @override
   List<Object?> get props =>
-      [id, clientUuid, cardNumber, initialName, gender, grade, guardianMobile, fullName, school, photoUrl, localPhoto, isSynced];
+      [id, clientUuid, cardNumber, initialName, gender, grade, guardianMobile, fullName, school, photoUrl, localPhoto, isSynced, isActive, inactiveAt, inactiveReason];
 }
