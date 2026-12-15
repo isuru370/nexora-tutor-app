@@ -117,11 +117,18 @@ class _FeeStudentPickerPageState extends State<FeeStudentPickerPage> {
   }
 }
 
-/// One student's classes: tick months / days, how it was paid, Pay -> receipt.
+/// One student's classes (Nexora style):
+///   header: photo, name, ID, grade
+///   each class: this month PAID / UNPAID, last paid, a tick box
+///   tap a class: popup with the month (last paid + 1, can change) and its
+///   attendance, or the unpaid days; then one Pay for all ticked classes.
 class ClassFeesPage extends StatefulWidget {
-  const ClassFeesPage({super.key, required this.student});
+  const ClassFeesPage({super.key, required this.student, this.pickUnpaid = false});
 
   final Student student;
+
+  /// From attendance: tick the classes not paid this month
+  final bool pickUnpaid;
 
   @override
   State<ClassFeesPage> createState() => _ClassFeesPageState();
@@ -131,11 +138,15 @@ class _ClassFeesPageState extends State<ClassFeesPage> {
   StudentFees? _fees;
   String? _error;
   bool _busy = false;
-  final Map<String, FeePick> _picked = {};
+  bool _autoPicked = false;
+
+  /// enrollmentId -> what is paid now (one month, or days)
+  final Map<int, List<FeePick>> _picked = {};
   String _method = 'cash';
   final _reference = TextEditingController();
 
-  double get _total => _picked.values.fold(0.0, (t, p) => t + p.amount);
+  List<FeePick> get _all => [for (final l in _picked.values) ...l];
+  double get _total => _all.fold(0.0, (t, p) => t + p.amount);
 
   @override
   void initState() {
@@ -153,36 +164,111 @@ class _ClassFeesPageState extends State<ClassFeesPage> {
     setState(() => _error = null);
     try {
       final fees = await sl<GetStudentFees>()(widget.student);
-      if (mounted) setState(() => _fees = fees);
+      if (!mounted) return;
+      setState(() {
+        _fees = fees;
+        if (widget.pickUnpaid && !_autoPicked) {
+          _autoPicked = true;
+          for (final c in fees.classes) {
+            if (_thisMonth(c) == false) {
+              final p = _defaultPicks(c);
+              if (p.isNotEmpty) _picked[c.enrollmentId] = p;
+            }
+          }
+        }
+      });
     } on Failure catch (f) {
       if (mounted) setState(() => _error = f.message);
     }
   }
 
-  void _toggle(FeePick pick) => setState(() {
-        if (_picked.remove(pick.key) == null) _picked[pick.key] = pick;
-      });
+  // ----- picks -------------------------------------------------------------
+
+  FeePick _monthPick(FeeClass c, FeeMonth m, {bool tute = false}) =>
+      FeePick(enrollmentId: c.enrollmentId, month: m.month, amount: c.amount, description: '${c.name} · ${m.label}', tute: tute);
+
+  FeePick _dayPick(FeeClass c, FeeDay d) =>
+      FeePick(enrollmentId: c.enrollmentId, sessionId: d.sessionId, amount: c.amount, description: '${c.name} · ${d.label}');
+
+  /// Ticked without the popup: the next month / the first unpaid day
+  List<FeePick> _defaultPicks(FeeClass c) {
+    if (c.freeCard) return const [];
+    if (c.monthly) {
+      final m = c.nextMonth;
+      return m == null ? const [] : [_monthPick(c, m)];
+    }
+    final d = c.unpaidDays.firstOrNull;
+    return d == null ? const [] : [_dayPick(c, d)];
+  }
+
+  void _tick(FeeClass c, bool on) {
+    if (!on) {
+      setState(() => _picked.remove(c.enrollmentId));
+      return;
+    }
+    final p = _defaultPicks(c);
+    if (p.isEmpty) {
+      _snack(c.freeCard ? 'Free card: nothing to pay.' : 'All paid for ${c.name}.');
+      return;
+    }
+    setState(() => _picked[c.enrollmentId] = p);
+  }
+
+  /// true = paid this month / no day left, false = not paid, null = nothing to show
+  bool? _thisMonth(FeeClass c) {
+    if (c.freeCard) return null;
+    if (c.monthly) {
+      final m = c.monthOf(DateTime.now());
+      if (m == null) return null;
+      return m.status == FeeStatus.paid;
+    }
+    if (c.days.isEmpty) return null;
+    return c.unpaidDays.isEmpty;
+  }
+
+  // ----- popup -------------------------------------------------------------
+
+  Future<void> _openClass(FeeClass c) async {
+    if (c.freeCard) {
+      _snack('Free card: nothing to pay.');
+      return;
+    }
+    final result = await showModalBottomSheet<List<FeePick>>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => c.monthly
+          ? _MonthSheet(klass: c, current: _picked[c.enrollmentId]?.firstOrNull, pick: _monthPick)
+          : _DaySheet(klass: c, current: _picked[c.enrollmentId] ?? const [], pick: _dayPick),
+    );
+    if (result == null || !mounted) return;
+    setState(() => result.isEmpty ? _picked.remove(c.enrollmentId) : _picked[c.enrollmentId] = result);
+  }
 
   Future<void> _pay() async {
     setState(() => _busy = true);
     try {
-      final receipt = await sl<PayClassFees>()(
-        widget.student,
-        _picked.values.toList(),
-        method: _method,
-        reference: _reference.text,
-      );
+      final receipt = await sl<PayClassFees>()(widget.student, _all, method: _method, reference: _reference.text);
       if (!mounted) return;
       _picked.clear();
       _reference.clear();
       await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ReceiptPage(receipt: receipt)));
       await _load();
     } on Failure catch (f) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(f.message)));
+      _snack(f.message);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
+
+  void _snack(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  // ----- page --------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
@@ -196,16 +282,10 @@ class _ClassFeesPageState extends State<ClassFeesPage> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           children: [
-            Card(
-              child: ListTile(
-                leading: StudentAvatar(student: s, size: 44),
-                title: Text(s.initialName, style: const TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: Text([s.cardNumber, if ((s.grade ?? '').isNotEmpty) 'Grade ${s.grade}'].join('  •  ')),
-              ),
-            ),
+            _header(s),
             if (fees?.offline == true)
               const Padding(
-                padding: EdgeInsets.only(top: 8),
+                padding: EdgeInsets.only(top: 10),
                 child: Text('No internet: from the copy on this phone. Payments are sent later.',
                     style: TextStyle(fontSize: 12, color: AppColors.warning)),
               ),
@@ -224,8 +304,17 @@ class _ClassFeesPageState extends State<ClassFeesPage> {
                 padding: EdgeInsets.only(top: 32),
                 child: Text('Not in a class yet.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted)),
               )
-            else
-              for (final c in fees.classes) _classCard(c),
+            else ...[
+              const Padding(
+                padding: EdgeInsets.fromLTRB(4, 18, 4, 2),
+                child: Text('Classes', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.navy)),
+              ),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(4, 0, 4, 4),
+                child: Text('Tick to pay. Tap a class to change the month.', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+              ),
+              for (final c in fees.classes) _classRow(c),
+            ],
           ],
         ),
       ),
@@ -233,127 +322,130 @@ class _ClassFeesPageState extends State<ClassFeesPage> {
     );
   }
 
-  Widget _classCard(FeeClass c) {
-    return Card(
-      margin: const EdgeInsets.only(top: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _header(Student s) => Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(gradient: AppColors.heroGradient, borderRadius: BorderRadius.circular(20)),
+        child: Row(
           children: [
-            Row(
-              children: [
-                Expanded(child: Text(c.name, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy))),
-                _chip(
-                  c.freeCard ? 'Free card' : (c.due == 0 ? 'All paid' : '${c.due} not paid'),
-                  c.freeCard ? AppColors.cyanDark : (c.due == 0 ? AppColors.success : AppColors.warning),
-                ),
-              ],
-            ),
-            Text(
-              [
-                c.monthly ? 'Monthly' : 'Per class day',
-                if (!c.freeCard) '${c.feeOptionName ?? ''} Rs. ${_rs.format(c.amount)}',
-                if (c.lastPaid != null) 'Last paid: ${c.lastPaid}',
-              ].join('  •  '),
-              style: const TextStyle(fontSize: 12, color: AppColors.muted),
-            ),
-            const SizedBox(height: 10),
-            if (c.monthly)
-              Wrap(spacing: 8, runSpacing: 8, children: [for (final m in c.months) _monthTile(c, m)])
-            else if (c.days.isEmpty)
-              const Text('No class days came yet.', style: TextStyle(color: AppColors.muted))
-            else
-              Wrap(spacing: 8, runSpacing: 8, children: [for (final d in c.days) _dayTile(c, d)]),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _monthTile(FeeClass c, FeeMonth m) {
-    final pick = FeePick(enrollmentId: c.enrollmentId, month: m.month, amount: c.amount, description: '${c.name} · ${m.label}');
-    final picked = _picked[pick.key];
-    final (Color color, String text) = switch (m.status) {
-      _ when picked != null => (AppColors.navy, 'Paying now'),
-      FeeStatus.paid => (AppColors.success, 'Paid ${m.receiptNo ?? ''}'),
-      FeeStatus.due => (AppColors.warning, 'Not paid'),
-      FeeStatus.advance => (AppColors.muted, 'Advance'),
-      FeeStatus.noAttendance => (AppColors.muted, 'No attendance'),
-      FeeStatus.free => (AppColors.cyanDark, 'Free'),
-    };
-
-    return _tile(
-      width: 150,
-      color: color,
-      selected: picked != null,
-      onTap: m.canPay && !c.freeCard ? () => _toggle(pick) : null,
-      children: [
-        Text(m.label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-        Text(text, style: TextStyle(fontSize: 11, color: picked != null ? Colors.white : color), overflow: TextOverflow.ellipsis),
-        Text('${m.attendance} ${m.attendance == 1 ? 'day' : 'days'} came',
-            style: TextStyle(fontSize: 11, color: picked != null ? Colors.white70 : AppColors.muted)),
-        if (picked != null)
-          Row(children: [
-            SizedBox(
-              height: 28,
-              width: 28,
-              child: Checkbox(
-                value: picked.tute,
-                onChanged: (v) => setState(() => _picked[pick.key] = picked.withTute(v ?? false)),
-                side: const BorderSide(color: Colors.white),
+            StudentAvatar(student: s, size: 64),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(s.initialName, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: Colors.white)),
+                  const SizedBox(height: 4),
+                  Text('ID: ${s.cardNumber}', style: const TextStyle(color: AppColors.cyanLight, fontWeight: FontWeight.w600)),
+                  if ((s.grade ?? '').isNotEmpty) Text('Grade ${s.grade}', style: const TextStyle(color: Colors.white70)),
+                ],
               ),
             ),
-            const Text('Give tute', style: TextStyle(fontSize: 11, color: Colors.white)),
-          ])
-        else if (m.status == FeeStatus.paid && m.tute)
-          const Text('📘 Tute given', style: TextStyle(fontSize: 11)),
-      ],
-    );
-  }
-
-  Widget _dayTile(FeeClass c, FeeDay d) {
-    final pick = FeePick(enrollmentId: c.enrollmentId, sessionId: d.sessionId, amount: c.amount, description: '${c.name} · ${d.label}');
-    final picked = _picked.containsKey(pick.key);
-    final color = picked ? AppColors.navy : (d.status == FeeStatus.paid ? AppColors.success : AppColors.warning);
-    return _tile(
-      width: 150,
-      color: color,
-      selected: picked,
-      onTap: d.canPay && !c.freeCard ? () => _toggle(pick) : null,
-      children: [
-        Text(d.label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-        Text(picked ? 'Paying now' : (d.status == FeeStatus.paid ? 'Paid ${d.receiptNo ?? ''}' : 'Not paid'),
-            style: TextStyle(fontSize: 11, color: picked ? Colors.white : color)),
-      ],
-    );
-  }
-
-  Widget _tile({required double width, required Color color, required bool selected, VoidCallback? onTap, required List<Widget> children}) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        width: width,
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.navy : color.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: selected ? AppColors.navy : color.withValues(alpha: 0.35)),
+          ],
         ),
-        child: DefaultTextStyle.merge(
-          style: TextStyle(color: selected ? Colors.white : AppColors.navy),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+      );
+
+  Widget _classRow(FeeClass c) {
+    final picks = _picked[c.enrollmentId];
+    final on = picks != null;
+    final now = _thisMonth(c);
+    final (String chip, Color color) = c.freeCard
+        ? ('FREE CARD', AppColors.cyanDark)
+        : now == null
+            ? ('—', AppColors.muted)
+            : now
+                ? (c.monthly ? 'PAID' : 'ALL PAID', AppColors.success)
+                : (c.monthly ? 'UNPAID' : '${c.unpaidDays.length} UNPAID', AppColors.danger);
+
+    return Card(
+      margin: const EdgeInsets.only(top: 10),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: on ? AppColors.navy : AppColors.border, width: on ? 2 : 1),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => _openClass(c),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(4, 10, 14, 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Checkbox(value: on, onChanged: c.freeCard ? null : (v) => _tick(c, v ?? false)),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(c.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.navy)),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                          decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
+                          child: Text(chip, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: color)),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      [
+                        c.monthly ? 'Monthly' : 'Per class day',
+                        if (!c.freeCard) 'Rs. ${_rs.format(c.amount)}',
+                      ].join('  •  '),
+                      style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                    ),
+                    if (!c.freeCard) ...[
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          const Icon(Icons.history, size: 15, color: AppColors.muted),
+                          const SizedBox(width: 4),
+                          Text('Last paid: ${c.lastPaidLabel ?? 'Never'}',
+                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.navyMid)),
+                        ],
+                      ),
+                    ],
+                    if (on)
+                      Container(
+                        margin: const EdgeInsets.only(top: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(color: AppColors.navyLight, borderRadius: BorderRadius.circular(10)),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.payments_outlined, size: 16, color: AppColors.navy),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                'Paying: ${_pickText(c, picks)}',
+                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.navy),
+                              ),
+                            ),
+                            Text('Rs. ${_rs.format(picks.fold(0.0, (t, p) => t + p.amount))}',
+                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.navy)),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _chip(String text, Color color) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
-        child: Text(text, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color)),
-      );
+  String _pickText(FeeClass c, List<FeePick> picks) {
+    if (c.monthly) {
+      final p = picks.first;
+      final m = c.months.where((m) => m.month == p.month).firstOrNull;
+      return '${m?.label ?? p.month}${p.tute ? ' + tute' : ''}';
+    }
+    return picks.length == 1
+        ? (c.days.where((d) => d.sessionId == picks.first.sessionId).firstOrNull?.label ?? '1 day')
+        : '${picks.length} days';
+  }
 
   Widget _payBar() {
     return SafeArea(
@@ -377,21 +469,26 @@ class _ClassFeesPageState extends State<ClassFeesPage> {
                 if (_method != 'cash') ...[
                   const SizedBox(width: 8),
                   Expanded(
-                    child: TextField(
-                      controller: _reference,
-                      decoration: const InputDecoration(labelText: 'Reference', isDense: true),
-                    ),
+                    child: TextField(controller: _reference, decoration: const InputDecoration(labelText: 'Reference', isDense: true)),
                   ),
                 ],
               ],
             ),
             const SizedBox(height: 10),
-            FilledButton(
+            FilledButton.icon(
               onPressed: _busy ? null : _pay,
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-              child: _busy
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(54),
+                backgroundColor: AppColors.navy,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              ),
+              icon: _busy
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : Text('Pay Rs. ${_rs.format(_total)}  (${_picked.length})'),
+                  : const Icon(Icons.payments_outlined),
+              label: Text(
+                'Pay Rs. ${_rs.format(_total)}  (${_picked.length} ${_picked.length == 1 ? 'class' : 'classes'})',
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
             ),
           ],
         ),
@@ -399,3 +496,214 @@ class _ClassFeesPageState extends State<ClassFeesPage> {
     );
   }
 }
+
+/// Monthly class: one month (last paid + 1 at first), its attendance, tute.
+class _MonthSheet extends StatefulWidget {
+  const _MonthSheet({required this.klass, required this.current, required this.pick});
+
+  final FeeClass klass;
+  final FeePick? current;
+  final FeePick Function(FeeClass c, FeeMonth m, {bool tute}) pick;
+
+  @override
+  State<_MonthSheet> createState() => _MonthSheetState();
+}
+
+class _MonthSheetState extends State<_MonthSheet> {
+  late FeeMonth? _month;
+  late bool _tute;
+
+  FeeClass get c => widget.klass;
+
+  @override
+  void initState() {
+    super.initState();
+    final cur = widget.current;
+    _month = (cur != null ? c.months.where((m) => m.month == cur.month).firstOrNull : null) ??
+        c.nextMonth ??
+        c.months.lastOrNull;
+    _tute = cur?.tute ?? false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final m = _month;
+    return _Sheet(
+      title: c.name,
+      subtitle: 'Last paid: ${c.lastPaidLabel ?? 'Never'}  •  Rs. ${_rs.format(c.amount)} a month',
+      children: [
+        if (c.months.isEmpty)
+          const Text('This class has no months yet.', style: TextStyle(color: AppColors.muted))
+        else ...[
+          DropdownButtonFormField<String>(
+            value: m?.month,
+            decoration: const InputDecoration(labelText: 'Month', prefixIcon: Icon(Icons.calendar_month_outlined)),
+            items: [
+              for (final x in c.months)
+                DropdownMenuItem(
+                  value: x.month,
+                  child: Text(x.status == FeeStatus.paid ? '${x.label}  (paid)' : x.label,
+                      style: TextStyle(color: x.status == FeeStatus.paid ? AppColors.muted : AppColors.navy)),
+                ),
+            ],
+            onChanged: (v) => setState(() => _month = c.months.firstWhere((x) => x.month == v)),
+          ),
+          if (m != null) ...[
+            const SizedBox(height: 14),
+            _attendanceBox(m),
+            const SizedBox(height: 10),
+            if (m.status == FeeStatus.paid)
+              _note(Icons.block, AppColors.danger, 'Already paid${m.receiptNo != null ? ' (${m.receiptNo})' : ''}.')
+            else if (m.status == FeeStatus.noAttendance || m.attendance == 0 && m.status == FeeStatus.due)
+              _note(Icons.warning_amber_rounded, AppColors.warning, 'No attendance in ${m.label}. You can still take the fee.')
+            else if (m.status == FeeStatus.advance)
+              _note(Icons.fast_forward_outlined, AppColors.cyanDark, 'Paid in advance.'),
+            if (m.canPay)
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _tute,
+                onChanged: (v) => setState(() => _tute = v ?? false),
+                title: Text('Give ${m.label} tute'),
+                controlAffinity: ListTileControlAffinity.leading,
+              ),
+          ],
+        ],
+      ],
+      onRemove: widget.current == null ? null : () => Navigator.pop(context, const <FeePick>[]),
+      onOk: m != null && m.canPay ? () => Navigator.pop(context, [widget.pick(c, m, tute: _tute)]) : null,
+      okText: m == null ? 'Select' : 'Pay ${m.label} · Rs. ${_rs.format(c.amount)}',
+    );
+  }
+
+  Widget _attendanceBox(FeeMonth m) {
+    final color = m.attendance > 0 ? AppColors.success : AppColors.warning;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.how_to_reg_outlined, color: color),
+          const SizedBox(width: 10),
+          Expanded(child: Text('Attendance in ${m.label}', style: const TextStyle(fontWeight: FontWeight.w600))),
+          Text('${m.attendance} ${m.attendance == 1 ? 'day' : 'days'}',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: color)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Per class day: tick the days that are not paid.
+class _DaySheet extends StatefulWidget {
+  const _DaySheet({required this.klass, required this.current, required this.pick});
+
+  final FeeClass klass;
+  final List<FeePick> current;
+  final FeePick Function(FeeClass c, FeeDay d) pick;
+
+  @override
+  State<_DaySheet> createState() => _DaySheetState();
+}
+
+class _DaySheetState extends State<_DaySheet> {
+  late final Set<int> _on;
+
+  FeeClass get c => widget.klass;
+
+  @override
+  void initState() {
+    super.initState();
+    _on = widget.current.isNotEmpty
+        ? {for (final p in widget.current) p.sessionId!}
+        : {if (c.unpaidDays.firstOrNull case final d?) d.sessionId};
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final unpaid = c.unpaidDays;
+    return _Sheet(
+      title: c.name,
+      subtitle: 'Last paid: ${c.lastPaidLabel ?? 'Never'}  •  Rs. ${_rs.format(c.amount)} a day',
+      children: [
+        if (unpaid.isEmpty)
+          _note(Icons.check_circle_outline, AppColors.success, 'All class days the student came are paid.')
+        else ...[
+          Text('Days came, not paid (${unpaid.length})', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy)),
+          for (final d in unpaid)
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              value: _on.contains(d.sessionId),
+              onChanged: (v) => setState(() => v == true ? _on.add(d.sessionId) : _on.remove(d.sessionId)),
+              title: Text(d.label),
+              controlAffinity: ListTileControlAffinity.leading,
+            ),
+        ],
+      ],
+      onRemove: widget.current.isEmpty ? null : () => Navigator.pop(context, const <FeePick>[]),
+      onOk: _on.isEmpty ? null : () => Navigator.pop(context, [for (final d in unpaid) if (_on.contains(d.sessionId)) widget.pick(c, d)]),
+      okText: 'Pay ${_on.length} ${_on.length == 1 ? 'day' : 'days'} · Rs. ${_rs.format(_on.length * c.amount)}',
+    );
+  }
+}
+
+class _Sheet extends StatelessWidget {
+  const _Sheet({required this.title, required this.subtitle, required this.children, required this.okText, this.onOk, this.onRemove});
+
+  final String title;
+  final String subtitle;
+  final List<Widget> children;
+  final String okText;
+  final VoidCallback? onOk;
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 16 + MediaQuery.of(context).viewInsets.bottom),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.navy)),
+              const SizedBox(height: 2),
+              Text(subtitle, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+              const SizedBox(height: 16),
+              ...children,
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: onOk,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                  backgroundColor: AppColors.navy,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                ),
+                child: Text(okText, style: const TextStyle(fontWeight: FontWeight.w700)),
+              ),
+              if (onRemove != null)
+                TextButton(onPressed: onRemove, child: const Text('Remove from this payment', style: TextStyle(color: AppColors.danger))),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Widget _note(IconData icon, Color color, String text) => Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(12)),
+      child: Row(
+        children: [
+          Icon(icon, color: color, size: 20),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text, style: TextStyle(color: color, fontWeight: FontWeight.w600))),
+        ],
+      ),
+    );

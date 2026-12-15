@@ -282,7 +282,7 @@ class _AttendancePageState extends State<AttendancePage> {
                       backgroundColor: AppColors.navy,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
-                    onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ClassFeesPage(student: s))),
+                    onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ClassFeesPage(student: s, pickUnpaid: true))),
                     icon: const Icon(Icons.payments_outlined),
                     label: Text('Collect payment · Rs. ${_money(toPay)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                   ),

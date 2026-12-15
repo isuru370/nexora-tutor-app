@@ -18,6 +18,9 @@ class FeesRepositoryImpl implements FeesRepository {
   static const _copyKey = 'fees_copy';
   static const _pendingKey = 'fees_pending';
 
+  /// Attendance marked offline (same key as the attendance repository)
+  static const attendancePendingKey = 'attendance_pending';
+
   final ApiClient api;
   final LocalCache cache;
 
@@ -43,7 +46,8 @@ class FeesRepositoryImpl implements FeesRepository {
     if (copy == null) {
       throw const Failure('No copy of this student\'s fees on the phone. Connect to the internet.', type: FailureType.network);
     }
-    return StudentFees(classes: await _withPending(student, _parse(copy)), offline: true);
+    final classes = await _withOfflineMarks(student, await _withPending(student, _parse(copy)));
+    return StudentFees(classes: classes, offline: true);
   }
 
   @override
@@ -175,6 +179,23 @@ class FeesRepositoryImpl implements FeesRepository {
               if (paid['${c.enrollmentId}:s${d.sessionId}'] case (final no, _)) d.paidOnPhone(no) else d,
           ],
         ),
+    ];
+  }
+
+  /// Offline: attendance marked on this phone (not sent yet) adds to the month's count
+  Future<List<FeeClass>> _withOfflineMarks(Student student, List<FeeClass> classes) async {
+    final marks = [
+      for (final m in await cache.readList(attendancePendingKey))
+        if ((student.id != null && m['student_id'] == student.id) ||
+            (m['student_client_uuid'] != null && m['student_client_uuid'] == student.clientUuid))
+          m,
+    ];
+    if (marks.isEmpty) return classes;
+    int count(int categoryId, String month) => marks
+        .where((m) => (m['class_category_id'] as num?)?.toInt() == categoryId && (m['date'] ?? '').toString().startsWith(month))
+        .length;
+    return [
+      for (final c in classes) c.copyWith(months: [for (final m in c.months) m.withMoreAttendance(count(c.categoryId, m.month))]),
     ];
   }
 

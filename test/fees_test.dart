@@ -151,4 +151,31 @@ void main() {
     expect(() => PayClassFees(repo)(student, const []), throwsA(isA<Failure>()));
     expect(() => PayClassFees(repo)(student, [jan], method: 'gold'), throwsA(isA<Failure>()));
   });
+
+  test('next month = last paid + 1; this month; last paid label', () async {
+    FeeMonth m(String ym, FeeStatus st, {int a = 0}) => FeeMonth(month: ym, label: ym, status: st, attendance: a);
+    FeeClass klass(List<FeeMonth> months) => FeeClass(
+          enrollmentId: 1, className: 'G9', categoryId: 1, categoryName: 'Theory', monthly: true, freeCard: false, amount: 1000, months: months);
+
+    final c = klass([m('2026-10', FeeStatus.paid), m('2026-11', FeeStatus.due), m('2026-12', FeeStatus.paid), m('2027-01', FeeStatus.advance)]);
+    expect(c.nextMonth!.month, '2027-01'); // after the last paid month
+    expect(c.lastPaidLabel, '2026-12');
+    expect(c.monthOf(DateTime(2026, 12, 15))!.status, FeeStatus.paid);
+
+    final never = klass([m('2026-11', FeeStatus.noAttendance), m('2026-12', FeeStatus.due)]);
+    expect(never.nextMonth!.month, '2026-11'); // no attendance can still be paid
+    expect(never.lastPaidLabel, isNull);
+  });
+
+  test('offline: attendance marked on the phone adds to the month count', () async {
+    await repo.refreshOfflineCopy();
+    api.offline = true;
+    await cache.writeList(FeesRepositoryImpl.attendancePendingKey, [
+      {'student_id': 7, 'class_category_id': 10, 'date': '2027-02-06'},
+      {'student_id': 8, 'class_category_id': 10, 'date': '2027-02-06'}, // another student
+    ]);
+    final fees = await repo.forStudent(student);
+    expect(fees.classes.single.months[0].attendance, 3);
+    expect(fees.classes.single.months[1].attendance, 1);
+  });
 }

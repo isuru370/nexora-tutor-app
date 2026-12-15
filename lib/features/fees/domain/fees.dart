@@ -49,7 +49,20 @@ class FeeMonth extends Equatable {
   final String? receiptNo;
   final bool tute;
 
-  bool get canPay => status == FeeStatus.due || status == FeeStatus.advance;
+  /// "No attendance" months can be paid too (the app only warns)
+  bool get canPay => status == FeeStatus.due || status == FeeStatus.advance || status == FeeStatus.noAttendance;
+
+  /// Marks made on this phone and not sent yet
+  FeeMonth withMoreAttendance(int n) => n == 0
+      ? this
+      : FeeMonth(
+          month: month,
+          label: label,
+          status: status == FeeStatus.noAttendance ? FeeStatus.due : status,
+          attendance: attendance + n,
+          receiptNo: receiptNo,
+          tute: tute,
+        );
 
   FeeMonth paidOnPhone(String offlineNo, {bool tute = false}) =>
       FeeMonth(month: month, label: label, status: FeeStatus.paid, attendance: attendance, receiptNo: offlineNo, tute: this.tute || tute);
@@ -111,6 +124,29 @@ class FeeClass extends Equatable {
   int get due => monthly ? months.where((m) => m.status == FeeStatus.due).length : days.where((d) => d.status == FeeStatus.due).length;
 
   double get dueTotal => due * amount;
+
+  FeeMonth? get lastPaidMonth => months.where((m) => m.status == FeeStatus.paid).lastOrNull;
+  FeeDay? get lastPaidDay => days.where((d) => d.status == FeeStatus.paid).lastOrNull;
+  List<FeeDay> get unpaidDays => days.where((d) => d.canPay).toList();
+
+  /// "November 2026" / "8 Dec 2026" (null = never paid)
+  String? get lastPaidLabel => monthly ? lastPaidMonth?.label : lastPaidDay?.label;
+
+  /// The month to pay next: the one after the last paid month
+  /// (never paid: the first one not paid). null = nothing left.
+  FeeMonth? get nextMonth {
+    final last = months.lastIndexWhere((m) => m.status == FeeStatus.paid);
+    for (var i = last + 1; i < months.length; i++) {
+      if (months[i].canPay) return months[i];
+    }
+    return months.where((m) => m.canPay).firstOrNull;
+  }
+
+  /// This month (2026-12) of a monthly class
+  FeeMonth? monthOf(DateTime now) {
+    final ym = '${now.year}-${now.month.toString().padLeft(2, '0')}';
+    return months.where((m) => m.month == ym).firstOrNull;
+  }
 
   FeeClass copyWith({List<FeeMonth>? months, List<FeeDay>? days}) => FeeClass(
         enrollmentId: enrollmentId,
