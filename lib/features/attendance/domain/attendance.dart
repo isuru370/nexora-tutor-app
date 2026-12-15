@@ -92,7 +92,10 @@ class ScanClass extends Equatable {
 }
 
 class ScanResult {
-  const ScanResult({required this.student, required this.classes, this.offline = false});
+  const ScanResult({required this.student, required this.classes, this.offline = false, this.reactivated = false});
+
+  /// Was inactive (60 days away / switched off): this scan made the student active again
+  final bool reactivated;
 
   final Student student;
   final List<ScanClass> classes;

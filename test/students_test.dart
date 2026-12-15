@@ -33,6 +33,19 @@ class FakeRemote implements StudentRemoteDataSource {
   }
 
   @override
+  Future<Student> setActive(int studentId, bool active) async {
+    if (offline) throw ApiException('No internet connection.');
+    final i = saved.indexWhere((s) => s.id == studentId);
+    final old = saved[i];
+    saved[i] = Student(
+      id: old.id, clientUuid: old.clientUuid, cardNumber: old.cardNumber, initialName: old.initialName,
+      gender: old.gender, guardianMobile: old.guardianMobile, isActive: active,
+      inactiveReason: active ? null : 'manual', inactiveAt: active ? null : DateTime(2027, 1, 1),
+    );
+    return saved[i];
+  }
+
+  @override
   Future<Student> replaceCard(int studentId, String cardNumber) async {
     if (offline) throw ApiException('No internet connection.');
     final i = saved.indexWhere((s) => s.id == studentId);
@@ -184,5 +197,23 @@ void main() {
     expect(state.copyWith(query: 'sa-1').filtered.single.initialName, 'S. Perera');
     expect(state.copyWith(query: '0711111111').filtered.single.initialName, 'K. Silva');
     expect(state.grades, ['11']);
+  });
+
+  test('make inactive / active again (server), shown on the phone', () async {
+    final remote = FakeRemote();
+    final repo = StudentRepositoryImpl(remote: remote, local: FakeLocal());
+    final first = await AddStudent(repo)(draft());
+    final off = await SetStudentActive(repo)(first, false);
+    expect(off.isActive, isFalse);
+    expect(off.inactiveReason, 'manual');
+    final on = await SetStudentActive(repo)(off, true);
+    expect(on.isActive, isTrue);
+
+    remote.offline = true;
+    await expectLater(SetStudentActive(repo)(on, false), throwsA(isA<Failure>()));
+
+    final json = StudentModel.toJson(off);
+    expect(StudentModel.fromJson(json).isActive, isFalse);
+    expect(StudentModel.fromJson({'id': 1, 'card_number': 'ST1', 'initial_name': 'A', 'guardian_mobile': '94771111111'}).isActive, isTrue);
   });
 }

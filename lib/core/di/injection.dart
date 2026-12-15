@@ -123,6 +123,7 @@ void initDependencies() {
   sl.registerLazySingleton(() => AddStudent(sl()));
   sl.registerLazySingleton(() => SyncPendingStudents(sl()));
   sl.registerLazySingleton(() => ReplaceCard(sl()));
+  sl.registerLazySingleton(() => SetStudentActive(sl()));
   sl.registerFactory(() => StudentsCubit(getStudents: sl(), syncPending: sl()));
 
   // Admissions and receipts

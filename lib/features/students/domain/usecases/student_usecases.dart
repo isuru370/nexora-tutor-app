@@ -74,3 +74,12 @@ class ReplaceCard {
     return _repository.replaceCard(student, card);
   }
 }
+
+/// Make a student active / inactive (never deleted)
+class SetStudentActive {
+  const SetStudentActive(this._repository);
+
+  final StudentRepository _repository;
+
+  Future<Student> call(Student student, bool active) => _repository.setActive(student, active);
+}

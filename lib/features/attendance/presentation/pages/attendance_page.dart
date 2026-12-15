@@ -265,6 +265,20 @@ class _AttendancePageState extends State<AttendancePage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _studentHeader(s),
+            if (r.reactivated)
+              Container(
+                margin: const EdgeInsets.only(top: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(color: AppColors.success.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(12)),
+                child: const Row(children: [
+                  Icon(Icons.person_add_alt_1_outlined, color: AppColors.success, size: 18),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text('Welcome back: this student was inactive and is active again.',
+                        style: TextStyle(color: AppColors.success, fontWeight: FontWeight.w600, fontSize: 13)),
+                  ),
+                ]),
+              ),
             if (r.offline)
               const Padding(
                 padding: EdgeInsets.only(top: 10),

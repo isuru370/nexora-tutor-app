@@ -93,6 +93,23 @@ class StudentRepositoryImpl implements StudentRepository {
     }
   }
 
+  @override
+  Future<Student> setActive(Student student, bool active) async {
+    if (student.id == null) {
+      throw const Failure('This student is not sent to the server yet.', type: FailureType.validation);
+    }
+    try {
+      final saved = await remote.setActive(student.id!, active);
+      await local.addToCache(saved);
+      return saved;
+    } on ApiException catch (e) {
+      if (_isNetwork(e)) {
+        throw const Failure('Connect to the internet to change this.', type: FailureType.network);
+      }
+      throw _failure(e);
+    }
+  }
+
   static bool _isNetwork(ApiException e) =>
       e.statusCode == null || e.statusCode == 502 || e.statusCode == 503 || e.statusCode == 504;
 

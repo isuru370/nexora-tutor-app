@@ -51,6 +51,7 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
           for (final c in (json['classes'] as List? ?? const []))
             if (c is Map<String, dynamic>) _scanClass(c),
         ],
+        reactivated: json['reactivated'] == true,
       );
     } on ApiException catch (e) {
       if (!_isNetwork(e)) throw _issue(e, card) ?? _failure(e);
