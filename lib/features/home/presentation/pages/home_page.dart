@@ -28,6 +28,7 @@ import '../../../payments/domain/usecases/payment_usecases.dart';
 import '../../../payments/presentation/pages/admissions_page.dart';
 import '../../../payments/presentation/pages/unpaid_admissions_page.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
+import '../../../reports/presentation/pages/reports_page.dart';
 import '../../../schedule/presentation/pages/schedule_page.dart';
 import '../../../settings/presentation/pages/settings_page.dart';
 import '../../../sms_sender/presentation/pages/sms_sender_page.dart';
@@ -109,6 +110,7 @@ class _HomeShellState extends State<_HomeShell> {
           MaterialPageRoute<void>(builder: (_) => ProfilePage(session: widget.session)),
         ),
         onUnpaid: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const UnpaidAdmissionsPage())),
+        onReports: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const ReportsPage())),
         onSchedule: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SchedulePage())),
         onAttendance: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const AttendancePage())),
         onClassFees: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const FeeStudentPickerPage())),
