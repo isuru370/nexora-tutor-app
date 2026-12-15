@@ -27,11 +27,14 @@ class _FeeStudentPickerPageState extends State<FeeStudentPickerPage> {
   String _query = '';
   bool _loading = true;
   String? _error;
+  late final Future<void> _loaded;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _loaded = _load();
+    // Payments start with the camera: scan the card first, search only if needed
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scan());
   }
 
   Future<void> _load() async {
@@ -58,6 +61,8 @@ class _FeeStudentPickerPageState extends State<FeeStudentPickerPage> {
     final number = await Navigator.push<String>(context, MaterialPageRoute(builder: (_) => const CardScannerPage()));
     final card = CardNumber.normalize(number);
     if (card == null || !mounted) return;
+    await _loaded;
+    if (!mounted) return;
     final found = _all.where((s) => s.cardNumber == card).firstOrNull;
     if (found == null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('No student has $card.')));
