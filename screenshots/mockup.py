@@ -11,7 +11,7 @@ shots = [
     ('1-dashboard', 'Your classes at a glance', "Students, today's classes and income"),
     ('3-attendance', 'Scan the card. Done.', 'Attendance and fee status at once'),
     ('4-class-fees', 'Collect fees in seconds', 'Many classes, one receipt'),
-    ('2-dashboard-money', 'See who came but did not pay', 'Attendance and fees due, every day'),
+    ('2-dashboard-money', 'Present, but not paid?', 'See every unpaid student, every day'),
     ('5-report', 'Monthly class reports', 'Share as PDF or Excel'),
     ('6-students', 'All your students', "Search by name, card or parent's number"),
     ('7-student', 'Every detail in one place', 'Add to class, pay fees, admission'),
