@@ -8,7 +8,9 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/card_number.dart';
 import '../../../../core/voice/attendance_voice.dart';
 import '../../../fees/presentation/pages/class_fees_page.dart';
+import '../../../enrollments/presentation/pages/add_to_class_page.dart';
 import '../../../students/domain/entities/student.dart';
+import '../../../students/presentation/pages/student_form_page.dart';
 import '../../../students/presentation/widgets/student_avatar.dart';
 import '../../domain/attendance.dart';
 
@@ -33,6 +35,7 @@ class _AttendancePageState extends State<AttendancePage> {
   DateTime? _warnedAt;
 
   ScanResult? _result;
+  ScanIssue? _issue;
   String? _error;
 
   /// What happened to each class of [_result] (categoryId -> text)
@@ -72,6 +75,7 @@ class _AttendancePageState extends State<AttendancePage> {
     setState(() {
       _busy = true;
       _error = null;
+      _issue = null;
       _result = null;
       _outcomes.clear();
     });
@@ -96,6 +100,17 @@ class _AttendancePageState extends State<AttendancePage> {
         );
       }
       // Two or more open: the tutor taps one
+    } on ScanIssue catch (i) {
+      if (!mounted) return;
+      setState(() => _issue = i);
+      final (en, si) = switch (i.reason) {
+        ScanReason.notFound => ('This card is not in the system.', 'මෙම කාඩ්පත පද්ධතියේ නැත.'),
+        ScanReason.inactive => ('Not active.', 'සක්‍රීය නැත.'),
+        ScanReason.notEnrolled => ('Not in any class.', 'පන්තියකට ඇතුළත් කර නැත.'),
+        ScanReason.noClass => ('No class today.', 'අද පන්තියක් නැත.'),
+        ScanReason.cancelled => ('Today\'s class is cancelled.', 'අද පන්තිය අවලංගුයි.'),
+      };
+      _voice.problem(name: i.student?.initialName ?? '', english: en, sinhala: si);
     } on Failure catch (f) {
       if (mounted) setState(() => _error = f.message);
     } finally {
@@ -200,8 +215,9 @@ class _AttendancePageState extends State<AttendancePage> {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               children: [
                 if (_error != null) _ErrorCard(_error!),
+                if (_issue != null) _issueCard(_issue!),
                 if (_result != null) _resultCard(_result!),
-                if (_error == null && _result == null && !_busy)
+                if (_error == null && _issue == null && _result == null && !_busy)
                   const Padding(
                     padding: EdgeInsets.only(top: 24),
                     child: Text(
@@ -218,48 +234,58 @@ class _AttendancePageState extends State<AttendancePage> {
     );
   }
 
+  Widget _studentHeader(Student s) => Row(
+        children: [
+          StudentAvatar(student: s, size: 60),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(s.initialName, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.navy)),
+                const SizedBox(height: 2),
+                Text(
+                  ['ID: ${s.cardNumber}', if ((s.grade ?? '').isNotEmpty) 'Grade ${s.grade}'].join('  •  '),
+                  style: const TextStyle(color: AppColors.muted),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+
   Widget _resultCard(ScanResult r) {
     final s = r.student;
+    final unpaid = r.classes.where((c) => c.feePaid == false).toList();
+    final toPay = unpaid.fold<double>(0, (t, c) => t + (c.feeAmount ?? 0));
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                StudentAvatar(student: s, size: 56),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(s.initialName,
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.navy)),
-                      Text(
-                        [s.cardNumber, if ((s.grade ?? '').isNotEmpty) 'Grade ${s.grade}'].join('  •  '),
-                        style: const TextStyle(color: AppColors.muted),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+            _studentHeader(s),
             if (r.offline)
               const Padding(
                 padding: EdgeInsets.only(top: 10),
-                child: Text('No internet: checked on this phone, sent later.',
+                child: Text('No internet: checked on this phone, sent later. Fees are shown when online.',
                     style: TextStyle(fontSize: 12, color: AppColors.warning)),
               ),
-            const SizedBox(height: 12),
-            for (final c in r.classes) _classTile(s, c),
-            if (r.classes.any((c) => c.feePaid == false))
+            for (final c in r.classes) _classBlock(s, c),
+            if (unpaid.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: FilledButton.tonalIcon(
-                  onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ClassFeesPage(student: s))),
-                  icon: const Icon(Icons.payments_outlined),
-                  label: const Text('Pay class fees'),
+                padding: const EdgeInsets.only(top: 16),
+                child: SizedBox(
+                  height: 54,
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.navy,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    ),
+                    onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ClassFeesPage(student: s))),
+                    icon: const Icon(Icons.payments_outlined),
+                    label: Text('Collect payment · Rs. ${_money(toPay)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                  ),
                 ),
               ),
           ],
@@ -268,51 +294,218 @@ class _AttendancePageState extends State<AttendancePage> {
     );
   }
 
-  Widget _classTile(Student s, ScanClass c) {
+  Widget _classBlock(Student s, ScanClass c) {
     final outcome = _outcomes[c.categoryId];
     final marked = outcome != null || c.alreadyMarked;
-    final time = '${_time(c.startTime)} - ${_time(c.endTime)}';
+    final canMark = !marked && c.open && !_busy;
 
     final (Color color, IconData icon, String status) = switch ((outcome, c)) {
-      (_Outcome(already: false, offline: true), _) => (AppColors.warning, Icons.cloud_off, 'Marked (sent later)'),
-      (_Outcome(already: false), _) => (AppColors.success, Icons.check_circle, 'Marked'),
+      (_Outcome(already: false, offline: true), _) => (AppColors.warning, Icons.cloud_off, 'Attendance marked (sent later)'),
+      (_Outcome(already: false), _) => (AppColors.success, Icons.check_circle, 'Attendance marked'),
       _ when marked => (AppColors.cyanDark, Icons.check_circle_outline, 'Already marked'),
-      _ when !c.open => (AppColors.muted, Icons.schedule, 'Not open now'),
-      _ => (AppColors.navy, Icons.touch_app_outlined, 'Tap to mark'),
+      _ when !c.open => (AppColors.muted, Icons.schedule, 'Attendance not open now'),
+      _ => (AppColors.navy, Icons.touch_app_outlined, 'Tap here to mark'),
     };
 
-    final count = outcome?.monthCount ?? c.monthCount;
+    final present = outcome?.monthCount ?? c.monthCount;
+    final days = c.monthDays;
+    final absent = (days != null && present != null) ? (days - present).clamp(0, days) : null;
+
+    // This month's fee
+    final (String payValue, Color payColor) = c.freeCard
+        ? ('FREE', AppColors.cyanDark)
+        : c.feePaid == null
+            ? ('—', AppColors.muted)
+            : c.feePaid!
+                ? ('PAID', AppColors.success)
+                : ('UNPAID', AppColors.danger);
+    final feeMonth = c.feeMonth ?? DateFormat('MMMM').format(c.date);
 
     return Container(
-      margin: const EdgeInsets.only(top: 8),
+      margin: const EdgeInsets.only(top: 14),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
       ),
-      child: ListTile(
-        onTap: !marked && c.open && !_busy ? () => _mark(s, c) : null,
-        leading: Icon(icon, color: color),
-        title: Text('${c.className} • ${c.categoryName}', style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text([
-              time,
-              if (c.freeCard) 'Free card' else if ((c.feeOptionName ?? '').isNotEmpty) c.feeOptionName!,
-              if (count != null) 'This month: $count',
-            ].join('  •  ')),
-            if (c.feePaid != null)
-              Text(
-                c.feePaid! ? '✓ ${c.feeLabel}' : '⚠ ${c.feeLabel} · Rs. ${(c.feeAmount ?? 0).toStringAsFixed(2)}',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: c.feePaid! ? AppColors.success : AppColors.danger),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Status strip (tap to mark)
+          Material(
+            color: color.withValues(alpha: 0.10),
+            child: InkWell(
+              onTap: canMark ? () => _mark(s, c) : null,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                child: Row(
+                  children: [
+                    Icon(icon, color: color),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(status, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 15))),
+                  ],
+                ),
               ),
-          ],
-        ),
-        trailing: Text(status, style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 12)),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('${c.className} • ${c.categoryName}',
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.navy)),
+                Text(
+                  [
+                    '${_time(c.startTime)} - ${_time(c.endTime)}',
+                    if ((c.feeOptionName ?? '').isNotEmpty && !c.freeCard) c.feeOptionName!,
+                  ].join('  •  '),
+                  style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    _tile(Icons.credit_card, payValue, '$feeMonth fee', payColor),
+                    const SizedBox(width: 8),
+                    _tile(Icons.event_available_outlined, c.freeCard ? '—' : (c.lastPaid ?? (c.feePaid == null ? '—' : 'Never')),
+                        'Last paid', AppColors.navy, small: true),
+                    const SizedBox(width: 8),
+                    _tile(Icons.payments_outlined, c.freeCard ? 'Rs. 0' : (c.feeAmount == null ? '—' : 'Rs. ${_money(c.feeAmount!)}'),
+                        'Fee', AppColors.cyanDark, small: true),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    _tile(Icons.calendar_month_outlined, days?.toString() ?? '—', 'Classes ($feeMonth)', AppColors.navy),
+                    const SizedBox(width: 8),
+                    _tile(Icons.how_to_reg_outlined, present?.toString() ?? '—', 'Present', AppColors.success),
+                    const SizedBox(width: 8),
+                    _tile(Icons.person_off_outlined, absent?.toString() ?? '—', 'Absent', AppColors.danger),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
+
+  Widget _tile(IconData icon, String value, String label, Color color, {bool small = false}) => Expanded(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.06),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: color.withValues(alpha: 0.18)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, size: 18, color: color),
+              const SizedBox(height: 6),
+              Text(value,
+                  maxLines: 2,
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: small ? 13 : 17, color: color)),
+              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+            ],
+          ),
+        ),
+      );
+
+  /// Not in the system / not in a class / no class today / cancelled
+  Widget _issueCard(ScanIssue i) {
+    final s = i.student;
+    final (IconData icon, Color color, String title, String text) = switch (i.reason) {
+      ScanReason.notFound => (Icons.person_search_outlined, AppColors.danger, 'Not in the system',
+          'No student has the card ${i.card}. Register the student first.'),
+      ScanReason.inactive => (Icons.block, AppColors.muted, 'Not active', 'This student is switched off.'),
+      ScanReason.notEnrolled => (Icons.class_outlined, AppColors.warning, 'Not in any class',
+          'Add the student to a class to mark attendance.'),
+      ScanReason.noClass => (Icons.event_busy_outlined, AppColors.cyanDark, 'No class today',
+          'This student has no class today.'),
+      ScanReason.cancelled => (Icons.cancel_outlined, AppColors.danger, 'Class cancelled', 'Today\'s class is cancelled.'),
+    };
+    final next = i.next;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (s != null) ...[_studentHeader(s), const SizedBox(height: 18)],
+            Center(
+              child: Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.10), shape: BoxShape.circle),
+                child: Icon(icon, size: 36, color: color),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(title, textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: color)),
+            const SizedBox(height: 4),
+            Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
+            if (next != null && (i.reason == ScanReason.noClass || i.reason == ScanReason.cancelled)) ...[
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(color: AppColors.navyLight, borderRadius: BorderRadius.circular(12)),
+                child: Row(
+                  children: [
+                    const Icon(Icons.upcoming_outlined, color: AppColors.navy),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Next class: ${next.className} • ${next.categoryName}\n'
+                        '${DateFormat('EEE d MMM').format(next.date)}, ${_time(next.startTime)}',
+                        style: const TextStyle(color: AppColors.navy, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            if (i.reason == ScanReason.notFound) ...[
+              const SizedBox(height: 18),
+              _bigButton(Icons.person_add_alt_1_outlined, 'Register student', () async {
+                await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => StudentFormPage(initialCard: i.card)));
+                if (mounted) setState(() => _issue = null);
+              }),
+            ],
+            if (i.reason == ScanReason.notEnrolled && s != null) ...[
+              const SizedBox(height: 18),
+              _bigButton(Icons.add_circle_outline, 'Add to class', () async {
+                await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AddToClassPage(student: s)));
+                // Back: check the card again
+                if (mounted) {
+                  _lastCard = null;
+                  await _scan(i.card);
+                }
+              }),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _bigButton(IconData icon, String text, VoidCallback onPressed) => SizedBox(
+        height: 54,
+        child: FilledButton.icon(
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.navy,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          ),
+          onPressed: onPressed,
+          icon: Icon(icon),
+          label: Text(text, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+        ),
+      );
+
+  static String _money(double v) => NumberFormat('#,##0.00').format(v);
 
   static String _time(String hhmm) {
     final p = hhmm.split(':');

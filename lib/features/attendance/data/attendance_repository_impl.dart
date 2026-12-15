@@ -53,9 +53,38 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
         ],
       );
     } on ApiException catch (e) {
-      if (!_isNetwork(e)) throw _failure(e);
+      if (!_isNetwork(e)) throw _issue(e, card) ?? _failure(e);
       return _scanOffline(card);
     }
+  }
+
+  /// 422 with a reason -> the page shows register / add to class / no class today
+  static ScanIssue? _issue(ApiException e, String card) {
+    final reason = switch (e.data['reason']) {
+      'not_found' => ScanReason.notFound,
+      'inactive' => ScanReason.inactive,
+      'not_enrolled' => ScanReason.notEnrolled,
+      'no_class' => ScanReason.noClass,
+      'cancelled' => ScanReason.cancelled,
+      _ => null,
+    };
+    if (reason == null) return null;
+    final s = e.data['student'];
+    final n = e.data['next_class'];
+    return ScanIssue(
+      reason,
+      e.message,
+      card: card,
+      student: s is Map<String, dynamic> ? StudentModel.fromJson(s) : null,
+      next: n is Map<String, dynamic>
+          ? NextClass(
+              className: (n['class_name'] ?? '').toString(),
+              categoryName: (n['category_name'] ?? '').toString(),
+              date: DateTime.parse(n['date'] as String),
+              startTime: (n['start_time'] ?? '').toString(),
+            )
+          : null,
+    );
   }
 
   @override
@@ -129,7 +158,7 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
     final all = [...await students.getPending(), ...await students.getCached()];
     final student = all.where((s) => s.cardNumber == card).firstOrNull;
     if (student == null) {
-      throw const Failure('No student has this card on this phone. Connect to the internet.', type: FailureType.validation);
+      throw ScanIssue(ScanReason.notFound, 'No student has this card on this phone.', card: card);
     }
 
     final copy = await cache.readList(_copyKey);
@@ -147,7 +176,7 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
     }
 
     if (categoryIds.isEmpty) {
-      throw Failure('${student.initialName} is not in any class yet.', type: FailureType.validation);
+      throw ScanIssue(ScanReason.notEnrolled, '${student.initialName} is not in any class yet.', card: card, student: student);
     }
 
     final now = _now();
@@ -167,7 +196,7 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
     ).map((c) => marked.contains(c.categoryId) ? c.copyWith(alreadyMarked: true) : c).toList();
 
     if (list.isEmpty) {
-      throw Failure('${student.initialName} has no class today.', type: FailureType.validation);
+      throw ScanIssue(ScanReason.noClass, '${student.initialName} has no class today.', card: card, student: student);
     }
     return ScanResult(student: student, classes: list, offline: true);
   }
@@ -195,6 +224,9 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
       feePaid: hasFee ? fee['paid'] == true : null,
       feeLabel: hasFee ? fee['label'] as String? : null,
       feeAmount: hasFee ? (fee['amount'] as num?)?.toDouble() : null,
+      feeMonth: hasFee ? fee['month'] as String? : null,
+      lastPaid: hasFee ? fee['last_paid'] as String? : null,
+      monthDays: (j['month_days'] as num?)?.toInt(),
     );
   }
 

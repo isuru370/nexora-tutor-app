@@ -57,6 +57,12 @@ class AttendanceVoice {
     );
   }
 
+  /// A scan that marks nothing (not in the system, no class today ...)
+  Future<void> problem({String name = '', required String english, required String sinhala}) async {
+    if (!await isEnabled()) return;
+    await _say(english: name, result: (si) => si ? sinhala : english);
+  }
+
   /// "Test" in Settings (also looks again for the Sinhala voice)
   Future<void> test() {
     _ready = false;

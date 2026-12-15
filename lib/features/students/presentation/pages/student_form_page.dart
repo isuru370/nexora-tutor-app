@@ -21,7 +21,10 @@ import 'card_scanner_page.dart';
 /// After Save the page stays open: the admissions popup comes, then
 /// Add to class, or Cancel = an empty form for the next student.
 class StudentFormPage extends StatefulWidget {
-  const StudentFormPage({super.key, this.grades = const [], this.existing = const [], this.onSaved});
+  const StudentFormPage({super.key, this.grades = const [], this.existing = const [], this.onSaved, this.initialCard});
+
+  /// A scanned card that is not in the system yet
+  final String? initialCard;
 
   /// Each saved student (isSynced = false when saved offline)
   final ValueChanged<Student>? onSaved;
@@ -61,6 +64,12 @@ class _StudentFormPageState extends State<StudentFormPage> {
   String? _photo; // base64 JPEG
   bool _saving = false;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialCard != null) _card.text = widget.initialCard!;
+  }
 
   @override
   void dispose() {

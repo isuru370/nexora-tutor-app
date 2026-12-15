@@ -26,7 +26,17 @@ class ScanClass extends Equatable {
     this.feePaid,
     this.feeLabel,
     this.feeAmount,
+    this.feeMonth,
+    this.lastPaid,
+    this.monthDays,
   });
+
+  /// "December": the month of this fee; lastPaid "November 2026" / "12 Dec 2026"
+  final String? feeMonth;
+  final String? lastPaid;
+
+  /// Class days held this month so far (server only)
+  final int? monthDays;
 
   /// This month's / today's class fee (server only; null offline or free card)
   final bool? feePaid;
@@ -71,11 +81,14 @@ class ScanClass extends Equatable {
         feePaid: feePaid,
         feeLabel: feeLabel,
         feeAmount: feeAmount,
+        feeMonth: feeMonth,
+        lastPaid: lastPaid,
+        monthDays: monthDays,
       );
 
   @override
   List<Object?> get props =>
-      [sessionId, classId, className, categoryId, categoryName, date, startTime, endTime, hall, open, alreadyMarked, freeCard, feeOptionName, monthCount, feePaid, feeLabel, feeAmount];
+      [sessionId, classId, className, categoryId, categoryName, date, startTime, endTime, hall, open, alreadyMarked, freeCard, feeOptionName, monthCount, feePaid, feeLabel, feeAmount, feeMonth, lastPaid, monthDays];
 }
 
 class ScanResult {
@@ -88,6 +101,32 @@ class ScanResult {
   final bool offline;
 
   List<ScanClass> get openToMark => classes.where((c) => c.open && !c.alreadyMarked).toList();
+}
+
+/// Why a scan has nothing to mark. The page shows a screen for each.
+enum ScanReason { notFound, inactive, notEnrolled, noClass, cancelled }
+
+/// The next class day (shown with "No class today")
+class NextClass {
+  const NextClass({required this.className, required this.categoryName, required this.date, required this.startTime});
+
+  final String className;
+  final String categoryName;
+  final DateTime date;
+  final String startTime;
+}
+
+/// A scan that marks nothing: not in the system, not in a class, no class today ...
+class ScanIssue extends Failure {
+  const ScanIssue(this.reason, super.message, {required this.card, this.student, this.next}) : super(type: FailureType.validation);
+
+  final ScanReason reason;
+  final String card;
+  final Student? student;
+  final NextClass? next;
+
+  @override
+  List<Object?> get props => [...super.props, reason, card, student, next];
 }
 
 class MarkResult {
