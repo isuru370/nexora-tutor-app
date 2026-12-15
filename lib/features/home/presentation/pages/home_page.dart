@@ -173,6 +173,8 @@ class _HomeShellState extends State<_HomeShell> {
                   onOpenStudents: () => setState(() => _tab = 2),
                   onOpenSchedule: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SchedulePage())),
                   onAttendance: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const AttendancePage())),
+                  onClassFees: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const FeeStudentPickerPage())),
+                  onUnpaid: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const UnpaidAdmissionsPage())),
                   banners: [
                     // SMS sender ID until it is approved
                     if (widget.session.user.isOwner && widget.session.tenant.smsSenderStatus != 'approved' && !widget.isOffline)

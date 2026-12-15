@@ -4,6 +4,8 @@ import '../../features/auth/data/datasources/auth_local_data_source.dart';
 import '../../features/attendance/data/attendance_repository_impl.dart';
 import '../../features/attendance/domain/attendance.dart';
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
+import '../../features/dashboard/data/dashboard_repository_impl.dart';
+import '../../features/dashboard/domain/dashboard.dart';
 import '../../features/fees/data/fees_repository_impl.dart';
 import '../../features/fees/domain/fees.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
@@ -177,6 +179,10 @@ void initDependencies() {
   sl.registerLazySingleton(() => GetStudentFees(sl()));
   sl.registerLazySingleton(() => PayClassFees(sl()));
   sl.registerLazySingleton(() => SyncPendingFees(sl()));
+
+  // Dashboard numbers (offline: the last copy)
+  sl.registerLazySingleton<DashboardRepository>(() => DashboardRepositoryImpl(api: sl(), cache: sl()));
+  sl.registerLazySingleton(() => GetDashboard(sl()));
 
   // Students in classes
   sl.registerLazySingleton(() => EnrollmentRemoteDataSource(sl()));
