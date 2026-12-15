@@ -198,7 +198,7 @@ class _ClassReportPageState extends State<ClassReportPage> {
                           value: _Show.unpaid,
                           label: Text('Unpaid ${(r.counts[ReportStatus.unpaid] ?? 0) + (r.counts[ReportStatus.part] ?? 0)}'),
                         ),
-                        ButtonSegment(value: _Show.cameNotPaid, label: Text('Came, not paid ${r.alerts}')),
+                        ButtonSegment(value: _Show.cameNotPaid, label: Text('Present, not paid ${r.alerts}')),
                       ],
                       selected: {_show},
                       showSelectedIcon: false,
@@ -254,7 +254,7 @@ class _Summary extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('${r.percent.toStringAsFixed(1)}%',
                     style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w800)),
-                Text('${r.came} came · ${r.absent} absent', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                Text('${r.came} present · ${r.absent} absent', style: const TextStyle(color: Colors.white70, fontSize: 12)),
               ]),
             ),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -273,7 +273,7 @@ class _Summary extends StatelessWidget {
               const SizedBox(width: 6),
               tile('${r.counts[ReportStatus.free] ?? 0}', 'Free card', AppColors.cyanDark),
               const SizedBox(width: 6),
-              tile('${r.alerts}', 'Came, not paid', AppColors.danger),
+              tile('${r.alerts}', 'Present, not paid', AppColors.danger),
             ]),
           ),
         ],
@@ -344,7 +344,7 @@ class _StudentRow extends StatelessWidget {
         const SizedBox(height: 8),
         Row(children: [
           Expanded(
-            child: Text('Came ${row.came} · Absent ${row.absent} · ${row.percent.toStringAsFixed(0)}%',
+            child: Text('Present ${row.came} · Absent ${row.absent} · ${row.percent.toStringAsFixed(0)}%',
                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.navyMid)),
           ),
           if (row.paid > 0)
@@ -372,7 +372,7 @@ class _Dot extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = mark == null ? AppColors.border : (mark! ? AppColors.success : AppColors.danger);
     return Tooltip(
-      message: '${day.weekday} ${day.label}: ${mark == null ? 'not in the class yet' : (mark! ? 'came' : 'absent')}',
+      message: '${day.weekday} ${day.label}: ${mark == null ? 'not in the class yet' : (mark! ? 'present' : 'absent')}',
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Container(
           width: 22,

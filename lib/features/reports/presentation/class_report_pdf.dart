@@ -46,7 +46,7 @@ Future<Uint8List> buildClassReportPdf(ClassReport r, {String? tutor, DateTime? n
     cell('Card', bold: true, color: PdfColors.white),
     cell('Student', bold: true, color: PdfColors.white),
     for (final d in r.days) cell(d.label, bold: true, color: PdfColors.white, align: pw.Alignment.center),
-    cell('Came', bold: true, color: PdfColors.white, align: pw.Alignment.center),
+    cell('Present', bold: true, color: PdfColors.white, align: pw.Alignment.center),
     cell('Absent', bold: true, color: PdfColors.white, align: pw.Alignment.center),
     cell('%', bold: true, color: PdfColors.white, align: pw.Alignment.center),
     cell('Fee', bold: true, color: PdfColors.white),
@@ -117,7 +117,7 @@ Future<Uint8List> buildClassReportPdf(ClassReport r, {String? tutor, DateTime? n
       ]),
       pw.SizedBox(height: 8),
     ]),
-    footer: (ctx) => pw.Text('P = came, A = absent, - = not in the class yet. Made $made. Nexora Tutor',
+    footer: (ctx) => pw.Text('P = present, A = absent, - = not in the class yet. Made $made. Nexora Tutor',
         style: const pw.TextStyle(fontSize: 7, color: _muted)),
     build: (ctx) => [
       pw.Row(children: [
@@ -125,7 +125,7 @@ Future<Uint8List> buildClassReportPdf(ClassReport r, {String? tutor, DateTime? n
         stat('${r.counts[ReportStatus.paid] ?? 0}', 'Paid', color: _green),
         stat('${r.counts[ReportStatus.unpaid] ?? 0}', 'Unpaid', color: _red),
         stat('${r.counts[ReportStatus.free] ?? 0}', 'Free card'),
-        stat('${r.alerts}', 'Came, but not paid', color: _red),
+        stat('${r.alerts}', 'Present, not paid', color: _red),
         stat('Rs. ${_rs.format(r.collected)}', 'Collected', color: _green),
       ]),
       pw.SizedBox(height: 10),
