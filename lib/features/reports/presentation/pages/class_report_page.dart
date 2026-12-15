@@ -1,12 +1,9 @@
-import 'dart:io';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/files/report_files.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
@@ -81,19 +78,18 @@ class _ClassReportPageState extends State<ClassReportPage> {
     }
   }
 
-  Future<void> _share() async {
+  Future<void> _share(String action) async {
     final r = _report;
     if (r == null) return;
     setState(() => _sharing = true);
     try {
       final bytes = await buildClassReportPdf(r, tutor: context.read<AuthCubit>().state.session?.tenant.name);
-      final safe = '${r.title} ${r.monthLabel}'.replaceAll(RegExp(r'[^A-Za-z0-9]+'), '_');
-      final file = File('${(await getTemporaryDirectory()).path}/$safe.pdf');
-      await file.writeAsBytes(bytes, flush: true);
-      await SharePlus.instance.share(ShareParams(
-        files: [XFile(file.path, mimeType: 'application/pdf')],
-        text: '${r.title} · ${r.monthLabel}',
-      ));
+      final name = safeFileName('${r.title} ${r.monthLabel}');
+      if (action == 'share') {
+        await shareFile(bytes, '$name.pdf', 'application/pdf', text: '${r.title} · ${r.monthLabel}');
+      } else {
+        await printOrSavePdf(bytes, name);
+      }
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not make the PDF: $e')));
     } finally {
@@ -126,13 +122,22 @@ class _ClassReportPageState extends State<ClassReportPage> {
       appBar: AppBar(
         title: const Text('Class attendance & fees'),
         actions: [
-          IconButton(
-            tooltip: 'Share as PDF',
-            onPressed: r == null || _sharing ? null : _share,
-            icon: _sharing
-                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.ios_share),
-          ),
+          if (_sharing)
+            const Padding(
+              padding: EdgeInsets.all(14),
+              child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+            )
+          else
+            PopupMenuButton<String>(
+              tooltip: 'Share / save',
+              enabled: r != null,
+              icon: const Icon(Icons.ios_share),
+              onSelected: _share,
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'share', child: ListTile(leading: Icon(Icons.picture_as_pdf_outlined), title: Text('Share PDF'))),
+                PopupMenuItem(value: 'save', child: ListTile(leading: Icon(Icons.print_outlined), title: Text('Save / print PDF'))),
+              ],
+            ),
         ],
       ),
       body: _classes.isEmpty

@@ -58,6 +58,31 @@ class ApiClient {
 
   Future<Map<String, dynamic>> delete(String path) => _send('DELETE', path);
 
+  /// A file (Excel, a print page ...): the body as bytes and the headers.
+  Future<({List<int> bytes, Map<String, String> headers})> download(String path) async {
+    final request = http.Request('GET', Uri.parse('${ApiConfig.apiUrl}$path'));
+    final token = await tokenStorage.read();
+    if (token != null) request.headers['Authorization'] = 'Bearer $token';
+
+    final http.Response response;
+    try {
+      response = await http.Response.fromStream(await _client.send(request).timeout(timeout));
+    } on TimeoutException {
+      throw ApiException('The server is not responding. Please try again.');
+    } on SocketException {
+      throw ApiException('No internet connection. Please check and try again.');
+    } on http.ClientException {
+      throw ApiException('Could not reach the server. Please try again.');
+    }
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return (bytes: response.bodyBytes, headers: response.headers);
+    }
+    final json = _decode(response.body);
+    if (response.statusCode == 401 && token != null) onUnauthorized?.call();
+    throw ApiException(_message(response.statusCode, json), statusCode: response.statusCode, data: json);
+  }
+
   Future<Map<String, dynamic>> _send(
     String method,
     String path, [
