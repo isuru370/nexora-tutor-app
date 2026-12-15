@@ -66,7 +66,9 @@ class ApiClient {
 
     final http.Response response;
     try {
-      response = await http.Response.fromStream(await _client.send(request).timeout(timeout));
+      // The whole file in 60 seconds (not only the first bytes)
+      response = await http.Response.fromStream(await _client.send(request).timeout(timeout))
+          .timeout(const Duration(seconds: 60));
     } on TimeoutException {
       throw ApiException('The server is not responding. Please try again.');
     } on SocketException {

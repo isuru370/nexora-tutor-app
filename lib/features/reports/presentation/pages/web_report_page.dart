@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:pdf/pdf.dart';
@@ -30,6 +32,7 @@ class _WebReportPageState extends State<WebReportPage> {
   String? _error;
   int _progress = 0;
   bool _saving = false;
+  String? _step;
 
   @override
   void initState() {
@@ -70,39 +73,64 @@ class _WebReportPageState extends State<WebReportPage> {
     return u.hasQuery ? '${u.path}?${u.query}' : u.path;
   }
 
+  /// What is happening now (shown on the screen while a file is made)
+  void _stepTo(String text) {
+    debugPrint('REPORT FILE: $text');
+    if (mounted) setState(() => _step = text);
+  }
+
   Future<void> _file(String action) async {
-    setState(() => _saving = true);
     final messenger = ScaffoldMessenger.of(context);
+    setState(() => _saving = true);
+    var step = '';
     try {
+      step = 'Getting the report';
+      _stepTo('$step…');
       final page = await _openPage();
       final format = action == 'excel' ? 'xlsx' : 'pdf';
       final f = await sl<ApiClient>().download('/reports/file?format=$format&to=${Uri.encodeQueryComponent(page)}');
+      debugPrint('REPORT FILE: got ${f.bytes.length} bytes');
 
+      late final List<int> bytes;
+      late final String name;
+      late final String mime;
       if (format == 'xlsx') {
-        final name = RegExp(r'filename="?([^";]+)"?').firstMatch(f.headers['content-disposition'] ?? '')?.group(1) ??
+        bytes = f.bytes;
+        name = RegExp(r'filename="?([^";]+)"?').firstMatch(f.headers['content-disposition'] ?? '')?.group(1) ??
             '${safeFileName(widget.title)}.xlsx';
-        await shareFile(f.bytes, name, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', text: widget.title);
-        return;
+        mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      } else {
+        // The print page -> a PDF made on the phone
+        step = 'Making the PDF';
+        _stepTo('$step…');
+        bytes = await Printing.convertHtml(
+          html: utf8.decode(f.bytes),
+          baseUrl: ApiConfig.baseUrl,
+          format: PdfPageFormat.a4.landscape,
+        ).timeout(const Duration(seconds: 45));
+        name = '${f.headers['x-file-name'] ?? safeFileName(widget.title)}.pdf';
+        mime = 'application/pdf';
+        debugPrint('REPORT FILE: PDF ${bytes.length} bytes');
       }
 
-      // The print page -> a PDF made on the phone
-      final name = f.headers['x-file-name'] ?? safeFileName(widget.title);
-      final pdf = await Printing.convertHtml(
-        html: utf8.decode(f.bytes),
-        baseUrl: ApiConfig.baseUrl,
-        format: PdfPageFormat.a4.landscape,
-      );
-      if (action == 'share') {
-        await shareFile(pdf, '$name.pdf', 'application/pdf', text: widget.title);
+      step = action == 'save' ? 'Opening print' : 'Opening share';
+      _stepTo('$step…');
+      // The spinner stops here; the share / print screen stays open as long as needed
+      if (mounted) setState(() => _saving = false);
+      if (action == 'save') {
+        await printOrSavePdf(Uint8List.fromList(bytes), name.replaceAll('.pdf', ''));
       } else {
-        await printOrSavePdf(pdf, name);
+        await shareFile(bytes, name, mime, text: widget.title);
       }
     } on ApiException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.statusCode == null ? 'Needs the internet.' : e.message)));
+      messenger.showSnackBar(SnackBar(content: Text(e.statusCode == null ? 'Needs the internet. ${e.message}' : e.message)));
+    } on TimeoutException {
+      messenger.showSnackBar(SnackBar(content: Text('$step took too long. Please try again.')));
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('Could not make the file: $e')));
+      debugPrint('REPORT FILE: $step failed: $e');
+      messenger.showSnackBar(SnackBar(content: Text('$step failed: $e'), duration: const Duration(seconds: 8)));
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) setState(() => (_saving = false, _step = null));
     }
   }
 
@@ -131,9 +159,19 @@ class _WebReportPageState extends State<WebReportPage> {
             ),
           IconButton(tooltip: 'Reload', onPressed: _open, icon: const Icon(Icons.refresh)),
         ],
-        bottom: web != null && _progress < 100
-            ? PreferredSize(preferredSize: const Size.fromHeight(2), child: LinearProgressIndicator(value: _progress / 100, minHeight: 2))
-            : null,
+        bottom: _step != null
+            ? PreferredSize(
+                preferredSize: const Size.fromHeight(28),
+                child: Container(
+                  height: 28,
+                  alignment: Alignment.center,
+                  color: AppColors.cyanLight,
+                  child: Text(_step!, style: const TextStyle(color: AppColors.navy, fontWeight: FontWeight.w600, fontSize: 13)),
+                ),
+              )
+            : web != null && _progress < 100
+                ? PreferredSize(preferredSize: const Size.fromHeight(2), child: LinearProgressIndicator(value: _progress / 100, minHeight: 2))
+                : null,
       ),
       body: _error != null
           ? Center(

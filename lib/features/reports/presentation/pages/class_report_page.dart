@@ -85,6 +85,9 @@ class _ClassReportPageState extends State<ClassReportPage> {
     try {
       final bytes = await buildClassReportPdf(r, tutor: context.read<AuthCubit>().state.session?.tenant.name);
       final name = safeFileName('${r.title} ${r.monthLabel}');
+      debugPrint('REPORT FILE: class PDF ${bytes.length} bytes');
+      // The spinner stops; the share / print screen stays as long as needed
+      if (mounted) setState(() => _sharing = false);
       if (action == 'share') {
         await shareFile(bytes, '$name.pdf', 'application/pdf', text: '${r.title} · ${r.monthLabel}');
       } else {
