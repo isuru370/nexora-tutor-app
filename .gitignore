@@ -23,3 +23,6 @@ ios/Pods/
 ios/.symlinks/
 ios/Flutter/Generated.xcconfig
 ios/Flutter/flutter_export_environment.sh
+
+# Symbols from --split-debug-info (keep a copy off Git, needed to read crash reports)
+/debug-info/
