@@ -557,7 +557,7 @@ class _MonthSheetState extends State<_MonthSheet> {
             else if (m.status == FeeStatus.noAttendance || m.attendance == 0 && m.status == FeeStatus.due)
               _note(Icons.warning_amber_rounded, AppColors.warning, 'No attendance in ${m.label}. You can still take the fee.')
             else if (m.status == FeeStatus.advance)
-              _note(Icons.fast_forward_outlined, AppColors.cyanDark, 'Paid in advance.'),
+              _note(Icons.fast_forward_outlined, AppColors.cyanDark, '${m.label} has not started yet. This is an advance payment.'),
             if (m.canPay)
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
