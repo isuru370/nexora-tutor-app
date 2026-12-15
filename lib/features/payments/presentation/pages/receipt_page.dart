@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../fees/domain/fees.dart';
 import '../../domain/entities/receipt.dart';
 
 final _rs = NumberFormat('#,##0.00');
@@ -81,6 +82,8 @@ class ReceiptCard extends StatelessWidget {
           for (final i in receipt.items) row('${i.description}${i.duplicate ? ' (duplicate)' : ''}', _rs.format(i.amount)),
           line,
           row('TOTAL Rs.', _rs.format(receipt.total), bold: true),
+          if (receipt.paymentMethod != 'cash') row('Paid by', paymentMethods[receipt.paymentMethod] ?? receipt.paymentMethod),
+          if ((receipt.referenceNo ?? '').isNotEmpty) row('Ref', receipt.referenceNo!),
           if (receipt.cancelled) Text('*** CANCELLED ***', style: mono.copyWith(fontWeight: FontWeight.w800)),
           line,
           Text('Thank you!', style: mono),
