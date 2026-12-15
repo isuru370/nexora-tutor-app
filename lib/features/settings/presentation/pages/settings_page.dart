@@ -35,7 +35,12 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _loadVoice() async {
     final on = await _voice.isEnabled();
     final rate = await _voice.rate();
-    if (mounted) setState(() => (_voiceOn, _voiceRate) = (on, rate));
+    if (mounted) {
+      setState(() {
+        _voiceOn = on;
+        _voiceRate = rate;
+      });
+    }
   }
 
   Future<void> _save(Map<String, Object> changes) async {
