@@ -18,6 +18,7 @@ class AppDrawer extends StatelessWidget {
     required this.onReplaceCard,
     required this.onSchedule,
     required this.onAttendance,
+    required this.onClassFees,
     required this.onUnpaid,
     required this.onSmsSender,
     required this.onLogout,
@@ -34,6 +35,7 @@ class AppDrawer extends StatelessWidget {
   final VoidCallback onReplaceCard;
   final VoidCallback onSchedule;
   final VoidCallback onAttendance;
+  final VoidCallback onClassFees;
   final VoidCallback onUnpaid;
   final VoidCallback onSmsSender;
   final VoidCallback onLogout;
@@ -105,6 +107,15 @@ class AppDrawer extends StatelessWidget {
                   onTap: () {
                     Navigator.pop(context);
                     onAttendance();
+                  },
+                ),
+                _Item(
+                  icon: Icons.payments_outlined,
+                  label: 'Class fees',
+                  selected: false,
+                  onTap: () {
+                    Navigator.pop(context);
+                    onClassFees();
                   },
                 ),
                 _Item(

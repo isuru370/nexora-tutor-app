@@ -23,7 +23,15 @@ class ScanClass extends Equatable {
     this.freeCard = false,
     this.feeOptionName,
     this.monthCount,
+    this.feePaid,
+    this.feeLabel,
+    this.feeAmount,
   });
+
+  /// This month's / today's class fee (server only; null offline or free card)
+  final bool? feePaid;
+  final String? feeLabel;
+  final double? feeAmount;
 
   /// null when worked out offline (the server finds the day)
   final int? sessionId;
@@ -60,11 +68,14 @@ class ScanClass extends Equatable {
         freeCard: freeCard,
         feeOptionName: feeOptionName,
         monthCount: monthCount ?? this.monthCount,
+        feePaid: feePaid,
+        feeLabel: feeLabel,
+        feeAmount: feeAmount,
       );
 
   @override
   List<Object?> get props =>
-      [sessionId, classId, className, categoryId, categoryName, date, startTime, endTime, hall, open, alreadyMarked, freeCard, feeOptionName, monthCount];
+      [sessionId, classId, className, categoryId, categoryName, date, startTime, endTime, hall, open, alreadyMarked, freeCard, feeOptionName, monthCount, feePaid, feeLabel, feeAmount];
 }
 
 class ScanResult {

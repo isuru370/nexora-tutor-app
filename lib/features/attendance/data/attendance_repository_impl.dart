@@ -175,6 +175,8 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
   static ScanClass _scanClass(Map<String, dynamic> j) {
     final s = j['session'] as Map<String, dynamic>;
     final e = (j['enrollment'] as Map<String, dynamic>?) ?? const {};
+    final fee = (j['fee'] as Map<String, dynamic>?) ?? const {};
+    final hasFee = fee.isNotEmpty && fee['free'] != true;
     return ScanClass(
       sessionId: (s['id'] as num).toInt(),
       classId: (s['class_id'] as num).toInt(),
@@ -190,6 +192,9 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
       freeCard: e['free_card'] == true,
       feeOptionName: e['fee_option_name'] as String?,
       monthCount: (j['month_count'] as num?)?.toInt(),
+      feePaid: hasFee ? fee['paid'] == true : null,
+      feeLabel: hasFee ? fee['label'] as String? : null,
+      feeAmount: hasFee ? (fee['amount'] as num?)?.toDouble() : null,
     );
   }
 

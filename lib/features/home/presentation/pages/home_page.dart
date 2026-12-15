@@ -8,6 +8,8 @@ import '../../../../core/error/failure.dart';
 import '../../../attendance/domain/attendance.dart';
 import '../../../attendance/presentation/pages/attendance_page.dart';
 import '../../../auth/domain/entities/session.dart';
+import '../../../fees/domain/fees.dart';
+import '../../../fees/presentation/pages/class_fees_page.dart';
 import '../../../auth/domain/usecases/auth_usecases.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
 import '../../../cards/presentation/pages/replace_card_page.dart';
@@ -62,6 +64,8 @@ class HomePage extends StatelessWidget {
               await sl<SyncPendingEnrollments>()();
               // Attendance marked without internet (after students + classes)
               await sl<SyncPendingAttendance>()();
+              // Class fees paid offline (after attendance: per class days need it)
+              await sl<SyncPendingFees>()();
             } on Failure catch (_) {
               // tried again next time; nothing is lost
             }
@@ -107,6 +111,7 @@ class _HomeShellState extends State<_HomeShell> {
         onUnpaid: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const UnpaidAdmissionsPage())),
         onSchedule: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SchedulePage())),
         onAttendance: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const AttendancePage())),
+        onClassFees: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const FeeStudentPickerPage())),
         onReplaceCard: () async {
           final students = context.read<StudentsCubit>();
           final updated = await Navigator.push<Student>(

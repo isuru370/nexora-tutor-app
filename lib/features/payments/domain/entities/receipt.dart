@@ -18,7 +18,13 @@ class Receipt extends Equatable {
     this.tutorName,
     this.cancelled = false,
     this.isSynced = true,
+    this.paymentMethod = 'cash',
+    this.referenceNo,
   });
+
+  /// cash | card | bank_transfer | online | cheque
+  final String paymentMethod;
+  final String? referenceNo;
 
   final int? id;
   final String clientUuid;
@@ -55,7 +61,7 @@ class Receipt extends Equatable {
   @override
   List<Object?> get props => [
         id, clientUuid, receiptNo, offlineReceiptNo, total, paidAt, studentId, studentClientUuid,
-        studentName, cardNumber, tutorName, items, cancelled, isSynced,
+        studentName, cardNumber, tutorName, items, cancelled, isSynced, paymentMethod, referenceNo,
       ];
 }
 

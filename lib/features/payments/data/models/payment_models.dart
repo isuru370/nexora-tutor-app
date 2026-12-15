@@ -50,6 +50,8 @@ class ReceiptModel {
       tutorName: tutor['name'] as String?,
       cancelled: json['cancelled'] == true,
       isSynced: json['is_synced'] is bool ? json['is_synced'] as bool : isSynced,
+      paymentMethod: (json['payment_method'] ?? 'cash').toString(),
+      referenceNo: json['reference_no'] as String?,
       items: [
         for (final i in (json['items'] is List ? json['items'] as List : const []))
           if (i is Map<String, dynamic>)
@@ -72,6 +74,8 @@ class ReceiptModel {
         'paid_at': r.paidAt.toUtc().toIso8601String(),
         'cancelled': r.cancelled,
         'is_synced': r.isSynced,
+        'payment_method': r.paymentMethod,
+        'reference_no': r.referenceNo,
         'student': {
           'id': r.studentId,
           'client_uuid': r.studentClientUuid,

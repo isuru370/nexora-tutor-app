@@ -7,6 +7,7 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/card_number.dart';
 import '../../../../core/voice/attendance_voice.dart';
+import '../../../fees/presentation/pages/class_fees_page.dart';
 import '../../../students/domain/entities/student.dart';
 import '../../../students/presentation/widgets/student_avatar.dart';
 import '../../domain/attendance.dart';
@@ -252,6 +253,15 @@ class _AttendancePageState extends State<AttendancePage> {
               ),
             const SizedBox(height: 12),
             for (final c in r.classes) _classTile(s, c),
+            if (r.classes.any((c) => c.feePaid == false))
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: FilledButton.tonalIcon(
+                  onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ClassFeesPage(student: s))),
+                  icon: const Icon(Icons.payments_outlined),
+                  label: const Text('Pay class fees'),
+                ),
+              ),
           ],
         ),
       ),
@@ -284,11 +294,21 @@ class _AttendancePageState extends State<AttendancePage> {
         onTap: !marked && c.open && !_busy ? () => _mark(s, c) : null,
         leading: Icon(icon, color: color),
         title: Text('${c.className} • ${c.categoryName}', style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text([
-          time,
-          if (c.freeCard) 'Free card' else if ((c.feeOptionName ?? '').isNotEmpty) c.feeOptionName!,
-          if (count != null) 'This month: $count',
-        ].join('  •  ')),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text([
+              time,
+              if (c.freeCard) 'Free card' else if ((c.feeOptionName ?? '').isNotEmpty) c.feeOptionName!,
+              if (count != null) 'This month: $count',
+            ].join('  •  ')),
+            if (c.feePaid != null)
+              Text(
+                c.feePaid! ? '✓ ${c.feeLabel}' : '⚠ ${c.feeLabel} · Rs. ${(c.feeAmount ?? 0).toStringAsFixed(2)}',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: c.feePaid! ? AppColors.success : AppColors.danger),
+              ),
+          ],
+        ),
         trailing: Text(status, style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 12)),
       ),
     );

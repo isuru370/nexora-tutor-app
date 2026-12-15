@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../fees/presentation/pages/class_fees_page.dart';
+
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/phone.dart';
 import '../../../cards/presentation/pages/replace_card_page.dart';
@@ -85,6 +87,13 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
               onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AddToClassPage(student: s))),
               icon: const Icon(Icons.class_outlined),
               label: const Text('Add to class'),
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+            ),
+            const SizedBox(height: 10),
+            FilledButton.tonalIcon(
+              onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ClassFeesPage(student: s))),
+              icon: const Icon(Icons.payments_outlined),
+              label: const Text('Pay class fees'),
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
             ),
             const SizedBox(height: 10),

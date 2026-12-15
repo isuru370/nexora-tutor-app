@@ -4,6 +4,8 @@ import '../../features/auth/data/datasources/auth_local_data_source.dart';
 import '../../features/attendance/data/attendance_repository_impl.dart';
 import '../../features/attendance/domain/attendance.dart';
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
+import '../../features/fees/data/fees_repository_impl.dart';
+import '../../features/fees/domain/fees.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/entities/session.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
@@ -162,6 +164,19 @@ void initDependencies() {
   sl.registerLazySingleton(() => ScanCard(sl()));
   sl.registerLazySingleton(() => MarkAttendance(sl()));
   sl.registerLazySingleton(() => SyncPendingAttendance(sl()));
+
+  // Class fees (offline: the phone's copy + OFF receipts)
+  sl.registerLazySingleton<FeesRepository>(
+    () => FeesRepositoryImpl(
+      api: sl(),
+      cache: sl(),
+      payments: sl(),
+      tutorName: () => sl<AuthCubit>().state.session?.tenant.name,
+    ),
+  );
+  sl.registerLazySingleton(() => GetStudentFees(sl()));
+  sl.registerLazySingleton(() => PayClassFees(sl()));
+  sl.registerLazySingleton(() => SyncPendingFees(sl()));
 
   // Students in classes
   sl.registerLazySingleton(() => EnrollmentRemoteDataSource(sl()));
