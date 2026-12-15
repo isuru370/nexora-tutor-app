@@ -112,9 +112,13 @@ class SessionTenant extends Equatable {
     this.smsReceipt,
     this.cardStock = const CardStock(),
     this.settings = const TutorSettings(),
+    this.deletionRequestedAt,
   });
 
   final int id;
+
+  /// "Delete my account" was asked (Nexora deletes within 30 days)
+  final DateTime? deletionRequestedAt;
 
   /// Class name students know
   final String? name;
@@ -164,6 +168,7 @@ class SessionTenant extends Equatable {
   List<Object?> get props => [
         id, name, subject, subjects, grades, address, town, status, statusNote,
         plan, smsBalance, logoUrl, smsSenderName, smsSenderStatus, smsSenderNote, smsReceipt, cardStock, settings,
+        deletionRequestedAt,
       ];
 }
 

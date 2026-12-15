@@ -36,6 +36,10 @@ abstract class AuthRepository {
   /// The tutor accepted the prices (asked on the phone first)
   Future<Session> requestSmsSender(String name);
 
+  /// "Delete my account" (asked / cancelled)
+  Future<Session> requestAccountDeletion(String? reason);
+  Future<Session> cancelAccountDeletion();
+
   /// Bank receipt photo, base64
   Future<Session> uploadSmsReceipt(String base64);
 

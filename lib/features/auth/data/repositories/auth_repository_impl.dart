@@ -63,6 +63,12 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Session> requestSmsSender(String name) => _saved(() => remote.requestSmsSender(name));
 
   @override
+  Future<Session> requestAccountDeletion(String? reason) => _saved(() => remote.requestAccountDeletion(reason));
+
+  @override
+  Future<Session> cancelAccountDeletion() => _saved(() => remote.cancelAccountDeletion());
+
+  @override
   Future<Session> uploadSmsReceipt(String base64) => _saved(() => remote.uploadSmsReceipt(base64));
 
   @override

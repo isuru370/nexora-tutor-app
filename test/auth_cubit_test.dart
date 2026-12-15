@@ -75,6 +75,17 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<Session> requestSmsSender(String name) async => _session;
 
+  String? deletionReason;
+
+  @override
+  Future<Session> requestAccountDeletion(String? reason) async {
+    deletionReason = reason;
+    return _session;
+  }
+
+  @override
+  Future<Session> cancelAccountDeletion() async => _session;
+
   @override
   Future<Session> readNotice(int id) async => _session;
 

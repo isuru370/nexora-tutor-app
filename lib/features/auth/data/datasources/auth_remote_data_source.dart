@@ -74,5 +74,11 @@ class AuthRemoteDataSource {
   Future<SessionModel> readNotice(int id) async =>
       SessionModel.fromJson(await _api.post('/me/notices/$id/read'));
 
+  /// "Delete my account": Nexora deletes everything within 30 days
+  Future<SessionModel> requestAccountDeletion(String? reason) async =>
+      SessionModel.fromJson(await _api.post('/me/delete-account', {if ((reason ?? '').trim().isNotEmpty) 'reason': reason!.trim()}));
+
+  Future<SessionModel> cancelAccountDeletion() async => SessionModel.fromJson(await _api.post('/me/delete-account/cancel'));
+
   Future<void> logout() => _api.post('/auth/logout');
 }

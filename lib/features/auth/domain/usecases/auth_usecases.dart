@@ -245,3 +245,15 @@ class ClearLocalSession {
 
   Future<void> call() => _repository.clearLocalSession();
 }
+
+/// "Delete my account" (Google Play rule): Nexora deletes the account and
+/// all its data within 30 days; the tutor can cancel until then.
+class RequestAccountDeletion {
+  const RequestAccountDeletion(this._repository);
+
+  final AuthRepository _repository;
+
+  Future<Session> call({String? reason}) => _repository.requestAccountDeletion(reason);
+
+  Future<Session> cancel() => _repository.cancelAccountDeletion();
+}

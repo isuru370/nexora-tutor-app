@@ -80,6 +80,7 @@ void initDependencies() {
   sl.registerLazySingleton(() => SendEmailCode(sl()));
   sl.registerLazySingleton(() => VerifyEmail(sl()));
   sl.registerLazySingleton(() => RequestSmsSender(sl()));
+  sl.registerLazySingleton(() => RequestAccountDeletion(sl()));
   sl.registerLazySingleton(() => UploadSmsReceipt(sl()));
   sl.registerLazySingleton(() => ReadNotice(sl()));
   sl.registerLazySingleton(() => SaveSettings(sl()));
