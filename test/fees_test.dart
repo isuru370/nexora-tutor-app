@@ -105,7 +105,7 @@ void main() {
     expect(c.due, 1);
     expect(c.dueTotal, 2000);
     expect(c.months[0].canPay, isTrue);
-    expect(c.months[1].status, FeeStatus.advance);
+    expect(c.months[1].status, FeeStatus.early);
 
     final receipt = await PayClassFees(repo)(student, [jan], method: 'bank_transfer', reference: 'TX-1');
     expect(receipt.receiptNo, 'RCE-00001');
@@ -157,13 +157,14 @@ void main() {
     FeeClass klass(List<FeeMonth> months) => FeeClass(
           enrollmentId: 1, className: 'G9', categoryId: 1, categoryName: 'Theory', monthly: true, freeCard: false, amount: 1000, months: months);
 
-    final c = klass([m('2026-10', FeeStatus.paid), m('2026-11', FeeStatus.due), m('2026-12', FeeStatus.paid), m('2027-01', FeeStatus.advance)]);
-    expect(c.nextMonth!.month, '2027-01'); // after the last paid month
+    final c = klass([m('2026-10', FeeStatus.paid), m('2026-11', FeeStatus.due), m('2026-12', FeeStatus.paid), m('2027-01', FeeStatus.early)]);
+    expect(c.nextMonth()!.month, '2027-01'); // after the last paid month (popup)
+    expect(c.nextMonth(early: false)!.month, '2026-11'); // ticking: never January; November is still unpaid
     expect(c.lastPaidLabel, '2026-12');
     expect(c.monthOf(DateTime(2026, 12, 15))!.status, FeeStatus.paid);
 
     final never = klass([m('2026-11', FeeStatus.noAttendance), m('2026-12', FeeStatus.due)]);
-    expect(never.nextMonth!.month, '2026-11'); // no attendance can still be paid
+    expect(never.nextMonth()!.month, '2026-11'); // no attendance can still be paid
     expect(never.lastPaidLabel, isNull);
   });
 

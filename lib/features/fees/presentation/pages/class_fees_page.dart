@@ -194,7 +194,7 @@ class _ClassFeesPageState extends State<ClassFeesPage> {
   List<FeePick> _defaultPicks(FeeClass c) {
     if (c.freeCard) return const [];
     if (c.monthly) {
-      final m = c.nextMonth;
+      final m = c.nextMonth(early: false);
       return m == null ? const [] : [_monthPick(c, m)];
     }
     final d = c.unpaidDays.firstOrNull;
@@ -208,7 +208,9 @@ class _ClassFeesPageState extends State<ClassFeesPage> {
     }
     final p = _defaultPicks(c);
     if (p.isEmpty) {
-      _snack(c.freeCard ? 'Free card: nothing to pay.' : 'All paid for ${c.name}.');
+      _snack(c.freeCard
+          ? 'Free card: nothing to pay.'
+          : 'This month is paid for ${c.name}. Tap the class to pay a later month early.');
       return;
     }
     setState(() => _picked[c.enrollmentId] = p);
@@ -520,7 +522,7 @@ class _MonthSheetState extends State<_MonthSheet> {
     super.initState();
     final cur = widget.current;
     _month = (cur != null ? c.months.where((m) => m.month == cur.month).firstOrNull : null) ??
-        c.nextMonth ??
+        c.nextMonth() ??
         c.months.lastOrNull;
     _tute = cur?.tute ?? false;
   }
@@ -542,7 +544,12 @@ class _MonthSheetState extends State<_MonthSheet> {
               for (final x in c.months)
                 DropdownMenuItem(
                   value: x.month,
-                  child: Text(x.status == FeeStatus.paid ? '${x.label}  (paid)' : x.label,
+                  child: Text(
+                      switch (x.status) {
+                        FeeStatus.paid => '${x.label}  (paid)',
+                        FeeStatus.early => '${x.label}  (early)',
+                        _ => x.label,
+                      },
                       style: TextStyle(color: x.status == FeeStatus.paid ? AppColors.muted : AppColors.navy)),
                 ),
             ],
@@ -556,8 +563,8 @@ class _MonthSheetState extends State<_MonthSheet> {
               _note(Icons.block, AppColors.danger, 'Already paid${m.receiptNo != null ? ' (${m.receiptNo})' : ''}.')
             else if (m.status == FeeStatus.noAttendance || m.attendance == 0 && m.status == FeeStatus.due)
               _note(Icons.warning_amber_rounded, AppColors.warning, 'No attendance in ${m.label}. You can still take the fee.')
-            else if (m.status == FeeStatus.advance)
-              _note(Icons.fast_forward_outlined, AppColors.cyanDark, '${m.label} has not started yet. This is an advance payment.'),
+            else if (m.status == FeeStatus.early)
+              _note(Icons.fast_forward_outlined, AppColors.cyanDark, 'Early payment: ${m.label} has not started yet.'),
             if (m.canPay)
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,

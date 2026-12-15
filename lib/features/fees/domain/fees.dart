@@ -17,11 +17,12 @@ const paymentMethods = <String, String>{
   'cheque': 'Cheque',
 };
 
-enum FeeStatus { paid, due, advance, noAttendance, free }
+/// early = a later month that has not started (paid early if the parent wants)
+enum FeeStatus { paid, due, early, noAttendance, free }
 
 FeeStatus feeStatusFrom(String? v) => switch (v) {
       'paid' => FeeStatus.paid,
-      'advance' => FeeStatus.advance,
+      'advance' => FeeStatus.early,
       'no_attendance' => FeeStatus.noAttendance,
       'free' => FeeStatus.free,
       _ => FeeStatus.due,
@@ -50,7 +51,7 @@ class FeeMonth extends Equatable {
   final bool tute;
 
   /// "No attendance" months can be paid too (the app only warns)
-  bool get canPay => status == FeeStatus.due || status == FeeStatus.advance || status == FeeStatus.noAttendance;
+  bool get canPay => status == FeeStatus.due || status == FeeStatus.early || status == FeeStatus.noAttendance;
 
   /// Marks made on this phone and not sent yet
   FeeMonth withMoreAttendance(int n) => n == 0
@@ -134,12 +135,15 @@ class FeeClass extends Equatable {
 
   /// The month to pay next: the one after the last paid month
   /// (never paid: the first one not paid). null = nothing left.
-  FeeMonth? get nextMonth {
+  /// [early] false: not a month that has not started (ticking a class
+  /// never picks January in December; the popup can).
+  FeeMonth? nextMonth({bool early = true}) {
+    bool ok(FeeMonth m) => m.canPay && (early || m.status != FeeStatus.early);
     final last = months.lastIndexWhere((m) => m.status == FeeStatus.paid);
     for (var i = last + 1; i < months.length; i++) {
-      if (months[i].canPay) return months[i];
+      if (ok(months[i])) return months[i];
     }
-    return months.where((m) => m.canPay).firstOrNull;
+    return months.where(ok).firstOrNull;
   }
 
   /// This month (2026-12) of a monthly class
