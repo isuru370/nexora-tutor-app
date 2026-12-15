@@ -194,10 +194,10 @@ class _ClassFeesPageState extends State<ClassFeesPage> {
   List<FeePick> _defaultPicks(FeeClass c) {
     if (c.freeCard) return const [];
     if (c.monthly) {
-      final m = c.nextMonth(early: false);
+      final m = c.nextMonth;
       return m == null ? const [] : [_monthPick(c, m)];
     }
-    final d = c.unpaidDays.firstOrNull;
+    final d = c.nextDay;
     return d == null ? const [] : [_dayPick(c, d)];
   }
 
@@ -210,7 +210,7 @@ class _ClassFeesPageState extends State<ClassFeesPage> {
     if (p.isEmpty) {
       _snack(c.freeCard
           ? 'Free card: nothing to pay.'
-          : 'This month is paid for ${c.name}. Tap the class to pay a later month early.');
+          : 'The last month of ${c.name} is paid.');
       return;
     }
     setState(() => _picked[c.enrollmentId] = p);
@@ -522,7 +522,7 @@ class _MonthSheetState extends State<_MonthSheet> {
     super.initState();
     final cur = widget.current;
     _month = (cur != null ? c.months.where((m) => m.month == cur.month).firstOrNull : null) ??
-        c.nextMonth() ??
+        c.nextMonth ??
         c.months.lastOrNull;
     _tute = cur?.tute ?? false;
   }
@@ -626,7 +626,7 @@ class _DaySheetState extends State<_DaySheet> {
     super.initState();
     _on = widget.current.isNotEmpty
         ? {for (final p in widget.current) p.sessionId!}
-        : {if (c.unpaidDays.firstOrNull case final d?) d.sessionId};
+        : {if (c.nextDay case final d?) d.sessionId};
   }
 
   @override

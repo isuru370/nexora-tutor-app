@@ -152,20 +152,34 @@ void main() {
     expect(() => PayClassFees(repo)(student, [jan], method: 'gold'), throwsA(isA<Failure>()));
   });
 
-  test('next month = last paid + 1; this month; last paid label', () async {
+  test('next month is always last paid + 1', () async {
     FeeMonth m(String ym, FeeStatus st, {int a = 0}) => FeeMonth(month: ym, label: ym, status: st, attendance: a);
     FeeClass klass(List<FeeMonth> months) => FeeClass(
           enrollmentId: 1, className: 'G9', categoryId: 1, categoryName: 'Theory', monthly: true, freeCard: false, amount: 1000, months: months);
 
-    final c = klass([m('2026-10', FeeStatus.paid), m('2026-11', FeeStatus.due), m('2026-12', FeeStatus.paid), m('2027-01', FeeStatus.early)]);
-    expect(c.nextMonth()!.month, '2027-01'); // after the last paid month (popup)
-    expect(c.nextMonth(early: false)!.month, '2026-11'); // ticking: never January; November is still unpaid
-    expect(c.lastPaidLabel, '2026-12');
-    expect(c.monthOf(DateTime(2026, 12, 15))!.status, FeeStatus.paid);
+    // October not paid, November paid: December (not October, not March)
+    final c = klass([
+      m('2026-10', FeeStatus.due, a: 3),
+      m('2026-11', FeeStatus.paid),
+      m('2026-12', FeeStatus.due),
+      m('2027-01', FeeStatus.early),
+      m('2027-03', FeeStatus.early, a: 1),
+    ]);
+    expect(c.nextMonth!.month, '2026-12');
+    expect(c.lastPaidLabel, '2026-11');
+    expect(c.monthOf(DateTime(2026, 12, 15))!.status, FeeStatus.due);
 
-    final never = klass([m('2026-11', FeeStatus.noAttendance), m('2026-12', FeeStatus.due)]);
-    expect(never.nextMonth()!.month, '2026-11'); // no attendance can still be paid
+    // December paid too: January (early), never skipping a month
+    final dec = klass([m('2026-11', FeeStatus.paid), m('2026-12', FeeStatus.paid), m('2027-01', FeeStatus.early), m('2027-02', FeeStatus.early)]);
+    expect(dec.nextMonth!.month, '2027-01');
+
+    // Never paid: the first month, even with no attendance
+    final never = klass([m('2026-11', FeeStatus.noAttendance), m('2026-12', FeeStatus.due, a: 2)]);
+    expect(never.nextMonth!.month, '2026-11');
     expect(never.lastPaidLabel, isNull);
+
+    // The last month is paid: nothing
+    expect(klass([m('2026-12', FeeStatus.paid)]).nextMonth, isNull);
   });
 
   test('offline: attendance marked on the phone adds to the month count', () async {

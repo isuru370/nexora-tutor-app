@@ -133,17 +133,23 @@ class FeeClass extends Equatable {
   /// "November 2026" / "8 Dec 2026" (null = never paid)
   String? get lastPaidLabel => monthly ? lastPaidMonth?.label : lastPaidDay?.label;
 
-  /// The month to pay next: the one after the last paid month
-  /// (never paid: the first one not paid). null = nothing left.
-  /// [early] false: not a month that has not started (ticking a class
-  /// never picks January in December; the popup can).
-  FeeMonth? nextMonth({bool early = true}) {
-    bool ok(FeeMonth m) => m.canPay && (early || m.status != FeeStatus.early);
+  /// The month to pay next: always the one right after the last paid
+  /// month (November paid -> December), whatever its attendance. Never paid:
+  /// the first month. null = the last month is paid.
+  FeeMonth? get nextMonth {
+    if (months.isEmpty) return null;
     final last = months.lastIndexWhere((m) => m.status == FeeStatus.paid);
-    for (var i = last + 1; i < months.length; i++) {
-      if (ok(months[i])) return months[i];
+    if (last == -1) return months.first;
+    return last + 1 < months.length ? months[last + 1] : null;
+  }
+
+  /// Per class day: the first unpaid day after the last paid day
+  FeeDay? get nextDay {
+    final last = days.lastIndexWhere((d) => d.status == FeeStatus.paid);
+    for (var i = last + 1; i < days.length; i++) {
+      if (days[i].canPay) return days[i];
     }
-    return months.where(ok).firstOrNull;
+    return null;
   }
 
   /// This month (2026-12) of a monthly class
