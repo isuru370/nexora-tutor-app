@@ -26,3 +26,7 @@ ios/Flutter/flutter_export_environment.sh
 
 # Symbols from --split-debug-info (keep a copy off Git, needed to read crash reports)
 /debug-info/
+
+# Play Store screenshots (made by screenshots/play_store_test.dart + mockup.py)
+/screenshots/out/
+/screenshots/play/

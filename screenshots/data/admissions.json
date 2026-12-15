@@ -1,0 +1,1 @@
+{"data":[{"id":1,"name":"Student Register Admission","amount":1000,"type":"new_student","is_active":true},{"id":2,"name":"Offer Registration","amount":0,"type":"new_student","is_active":true},{"id":3,"name":"Card replace fee","amount":300,"type":"card_replace","is_active":true}]}
