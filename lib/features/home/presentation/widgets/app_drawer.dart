@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:nexora_tutor/features/sms_sender/presentation/pages/sms_balance_page.dart';
 import 'package:nexora_tutor/core/theme/app_theme.dart';
 import 'package:nexora_tutor/core/utils/phone.dart';
 import 'package:nexora_tutor/core/widgets/auth_image.dart';
@@ -214,6 +215,17 @@ class AppDrawer extends StatelessWidget {
                     onTap: () {
                       Navigator.pop(context);
                       onSmsSender();
+                    },
+                  ),
+                if (session.tenant.smsSenderStatus == 'approved')
+                  DrawerItem(
+                    icon: Icons.account_balance_wallet_outlined,
+                    label: 'SMS balance · ${session.tenant.smsBalance}',
+                    selected: false,
+                    badge: session.tenant.smsBalance < 50,
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SmsBalancePage()));
                     },
                   ),
 

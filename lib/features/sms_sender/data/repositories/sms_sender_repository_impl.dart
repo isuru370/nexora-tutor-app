@@ -3,6 +3,7 @@ import 'package:nexora_tutor/features/auth/data/datasources/auth_local_data_sour
 import 'package:nexora_tutor/features/auth/data/models/session.dart';
 import 'package:nexora_tutor/features/auth/data/models/session_model.dart';
 import 'package:nexora_tutor/features/sms_sender/data/datasources/sms_sender_remote_data_source.dart';
+import 'package:nexora_tutor/features/sms_sender/data/models/sms_balance.dart';
 import 'package:nexora_tutor/features/sms_sender/domain/repositories/sms_sender_repository.dart';
 
 class SmsSenderRepositoryImpl implements SmsSenderRepository {
@@ -19,6 +20,12 @@ class SmsSenderRepositoryImpl implements SmsSenderRepository {
   @override
   Future<Session> uploadSmsReceipt(String base64) => _saved(() => remote.uploadSmsReceipt(base64));
 
+  @override
+  Future<SmsBalance> balance() => guardApi(() async => SmsBalance.fromJson(await remote.balance()));
+
+  @override
+  Future<SmsBalance> topUp(double amount, String base64) =>
+      guardApi(() async => SmsBalance.fromJson(await remote.topUp(amount, base64)));
 
   Future<Session> _saved(Future<SessionModel> Function() call) => guardApi(() async {
         final session = await call();

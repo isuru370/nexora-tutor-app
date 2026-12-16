@@ -1,5 +1,6 @@
 import 'package:nexora_tutor/core/error/failure.dart';
 import 'package:nexora_tutor/features/auth/data/models/session.dart';
+import 'package:nexora_tutor/features/sms_sender/data/models/sms_balance.dart';
 import 'package:nexora_tutor/features/sms_sender/domain/repositories/sms_sender_repository.dart';
 
 class RequestSmsSender {
@@ -41,4 +42,33 @@ class UploadSmsReceipt {
   final SmsSenderRepository _repository;
 
   Future<Session> call(String base64) => _repository.uploadSmsReceipt(base64);
+}
+
+class GetSmsBalance {
+  const GetSmsBalance(this._repository);
+
+  final SmsSenderRepository _repository;
+
+  Future<SmsBalance> call() => _repository.balance();
+}
+
+/// Checks the amount on the phone, then sends the receipt to Nexora
+class TopUpSms {
+  const TopUpSms(this._repository);
+
+  final SmsSenderRepository _repository;
+
+  Future<SmsBalance> call(SmsBalance now, String amountText, String? receiptBase64) {
+    final amount = double.tryParse(amountText.trim().replaceAll(',', ''));
+    if (amount == null || amount <= 0) {
+      throw const Failure('Type the amount you paid.', type: FailureType.validation);
+    }
+    if (amount < now.min) {
+      throw Failure('The smallest top-up is Rs. ${now.min.toStringAsFixed(2)}.', type: FailureType.validation);
+    }
+    if (receiptBase64 == null) {
+      throw const Failure('Add the receipt photo.', type: FailureType.validation);
+    }
+    return _repository.topUp(amount, receiptBase64);
+  }
 }

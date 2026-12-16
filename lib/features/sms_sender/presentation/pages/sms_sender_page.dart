@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:nexora_tutor/features/sms_sender/presentation/pages/sms_balance_page.dart';
 import 'package:nexora_tutor/features/sms_sender/domain/usecases/sms_sender_usecases.dart';
 import 'package:nexora_tutor/core/di/injection.dart';
 import 'package:nexora_tutor/core/error/failure.dart';
@@ -100,6 +101,14 @@ class _SmsSenderPageState extends State<SmsSenderPage> {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
           SmsStatusCard(tenant: tenant),
+          if (status == 'approved') ...[
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SmsBalancePage())),
+              icon: const Icon(Icons.account_balance_wallet_outlined),
+              label: Text('SMS ${tenant.smsBalance} ක් ඉතුරුයි · Top up'),
+            ),
+          ],
           if (_error != null) ...[
             const SizedBox(height: 12),
             ErrorBox(_error!),

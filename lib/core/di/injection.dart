@@ -130,6 +130,8 @@ void initDependencies() {
   );
   sl.registerLazySingleton(() => RequestSmsSender(sl()));
   sl.registerLazySingleton(() => UploadSmsReceipt(sl()));
+  sl.registerLazySingleton(() => GetSmsBalance(sl()));
+  sl.registerLazySingleton(() => TopUpSms(sl()));
 
   // Settings
   sl.registerLazySingleton<SettingsRepository>(
