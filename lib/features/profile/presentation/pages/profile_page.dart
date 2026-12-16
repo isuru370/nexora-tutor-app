@@ -2,20 +2,20 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/di/injection.dart';
-import '../../../../core/error/failure.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/image_pick.dart';
-import '../../../../core/utils/phone.dart';
-import '../../../../core/widgets/auth_image.dart';
-import '../../../../core/widgets/brand_header.dart';
-import '../../../auth/domain/entities/profile_form.dart';
-import '../../../auth/domain/entities/session.dart';
-import '../../../auth/domain/usecases/auth_usecases.dart';
-import '../../../auth/presentation/bloc/auth_cubit.dart';
-import '../widgets/tag_input.dart';
-import '../../../sms_sender/presentation/pages/sms_sender_page.dart';
-import 'email_verify_page.dart';
+import 'package:nexora_tutor/features/profile/domain/usecases/profile_usecases.dart';
+import 'package:nexora_tutor/core/di/injection.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/core/utils/image_pick.dart';
+import 'package:nexora_tutor/core/utils/phone.dart';
+import 'package:nexora_tutor/core/widgets/brand_header.dart';
+import 'package:nexora_tutor/features/profile/data/models/profile_form.dart';
+import 'package:nexora_tutor/features/auth/data/models/session.dart';
+import 'package:nexora_tutor/features/auth/presentation/bloc/auth_cubit.dart';
+import 'package:nexora_tutor/features/profile/presentation/widgets/tag_input.dart';
+import 'package:nexora_tutor/features/profile/presentation/widgets/profile_delete_account.dart';
+import 'package:nexora_tutor/features/profile/presentation/widgets/profile_email_field.dart';
+import 'package:nexora_tutor/features/profile/presentation/widgets/profile_image_tile.dart';
+import 'package:nexora_tutor/features/profile/presentation/widgets/profile_sender_tile.dart';
 
 /// The tutor profile. First time (stage "profile") it is the whole screen
 /// and saving sends it to Nexora; later it opens from the drawer.
@@ -148,7 +148,7 @@ class _ProfilePageState extends State<ProfilePage> {
           Row(
             children: [
               Expanded(
-                child: _ImageTile(
+                child: ProfileImageTile(
                   label: 'Profile photo',
                   url: user.photoUrl,
                   round: true,
@@ -158,7 +158,7 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
               if (user.isOwner)
                 Expanded(
-                  child: _ImageTile(
+                  child: ProfileImageTile(
                     label: 'Class logo',
                     url: tenant.logoUrl,
                     round: false,
@@ -193,36 +193,7 @@ class _ProfilePageState extends State<ProfilePage> {
             child: Text(Phone.display(user.mobile)),
           ),
           const SizedBox(height: 14),
-          TextField(
-            controller: _email,
-            keyboardType: TextInputType.emailAddress,
-            decoration: InputDecoration(
-              labelText: 'Email',
-              hintText: 'you@example.com',
-              prefixIcon: const Icon(Icons.mail_outline),
-              suffixIcon: (user.email ?? '').isEmpty
-                  ? null
-                  : Icon(
-                      user.emailVerified ? Icons.verified : Icons.error_outline,
-                      color: user.emailVerified ? AppColors.success : Colors.orange,
-                    ),
-              helperText: user.needsEmailCheck ? 'Not verified yet' : null,
-            ),
-          ),
-          if (user.needsEmailCheck && !_firstTime) ...[
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(builder: (_) => EmailVerifyPage(email: user.email!)),
-                ),
-                icon: const Icon(Icons.mark_email_read_outlined),
-                label: const Text('Verify email now'),
-              ),
-            ),
-          ],
+          ProfileEmailField(controller: _email, user: user, canVerify: !_firstTime),
           const SizedBox(height: 14),
           TextField(
             controller: _whatsapp,
@@ -282,30 +253,13 @@ class _ProfilePageState extends State<ProfilePage> {
 
           if (user.isOwner && !_firstTime) ...[
             const SizedBox(height: 32),
-            // SMS sender ID: own page (approved tutors)
-            if (session.stage == TutorStage.ready)
-              ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  side: const BorderSide(color: AppColors.border),
-                ),
-                tileColor: Colors.white,
-                leading: const Icon(Icons.sms_outlined, color: AppColors.navy),
-                title: const Text('SMS Sender ID', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy)),
-                subtitle: Text(senderStatusLabel(session.tenant)),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(builder: (_) => const SmsSenderPage()),
-                ),
-              ),
+            if (session.stage == TutorStage.ready) ProfileSenderTile(session: session),
           ],
 
           // Delete my account (Google Play rule)
           if (!_firstTime && user.isOwner) ...[
             const SizedBox(height: 28),
-            _DeleteAccount(tenant: tenant),
+            ProfileDeleteAccount(tenant: tenant),
           ],
         ],
       ),
@@ -313,171 +267,3 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 }
 
-/// Ask Nexora to delete the account and all its data (or cancel that)
-class _DeleteAccount extends StatefulWidget {
-  const _DeleteAccount({required this.tenant});
-
-  final SessionTenant tenant;
-
-  @override
-  State<_DeleteAccount> createState() => _DeleteAccountState();
-}
-
-class _DeleteAccountState extends State<_DeleteAccount> {
-  bool _busy = false;
-
-  Future<void> _run(Future<Session> Function() call, String done) async {
-    final auth = context.read<AuthCubit>();
-    final messenger = ScaffoldMessenger.of(context);
-    setState(() => _busy = true);
-    try {
-      auth.profileSaved(await call());
-      messenger.showSnackBar(SnackBar(content: Text(done)));
-    } on Failure catch (f) {
-      messenger.showSnackBar(SnackBar(content: Text(f.message)));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _ask() async {
-    final reason = TextEditingController();
-    final typed = TextEditingController();
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialog) => AlertDialog(
-          title: const Text('Delete my account?'),
-          content: SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text(
-                'Nexora will delete your account and ALL its data within 30 days: classes, students, photos, '
-                'attendance, fees and receipts. This cannot be undone. You can cancel until then.',
-              ),
-              const SizedBox(height: 12),
-              TextField(controller: reason, maxLength: 255, decoration: const InputDecoration(labelText: 'Why? (optional)')),
-              TextField(
-                controller: typed,
-                onChanged: (_) => setDialog(() {}),
-                decoration: const InputDecoration(labelText: 'Type DELETE to confirm'),
-              ),
-            ]),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Keep it')),
-            FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
-              onPressed: typed.text.trim().toUpperCase() == 'DELETE' ? () => Navigator.pop(context, true) : null,
-              child: const Text('Delete'),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (yes == true && mounted) {
-      await _run(() => sl<RequestAccountDeletion>()(reason: reason.text), 'Sent to Nexora. Your account will be deleted within 30 days.');
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final asked = widget.tenant.deletionRequestedAt;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.danger.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.danger.withValues(alpha: 0.25)),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Delete my account', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.danger)),
-        const SizedBox(height: 4),
-        Text(
-          asked == null
-              ? 'Deletes your account and all its data for good.'
-              : 'You asked on ${asked.day}/${asked.month}/${asked.year}. Nexora deletes everything within 30 days.',
-          style: const TextStyle(color: AppColors.muted, fontSize: 13),
-        ),
-        const SizedBox(height: 10),
-        if (_busy)
-          const LinearProgressIndicator(minHeight: 2)
-        else if (asked == null)
-          OutlinedButton(
-            style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger, side: const BorderSide(color: AppColors.danger)),
-            onPressed: _ask,
-            child: const Text('Delete my account…'),
-          )
-        else
-          OutlinedButton(
-            onPressed: () => _run(() => sl<RequestAccountDeletion>().cancel(), 'The delete request was cancelled.'),
-            child: const Text('Cancel the request'),
-          ),
-      ]),
-    );
-  }
-}
-
-/// Photo / logo box: tap to change.
-class _ImageTile extends StatelessWidget {
-  const _ImageTile({
-    required this.label,
-    required this.url,
-    required this.round,
-    required this.busy,
-    required this.onTap,
-  });
-
-  final String label;
-  final String? url;
-  final bool round;
-  final bool busy;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(round ? 60 : 20);
-
-    return Column(
-      children: [
-        GestureDetector(
-          onTap: busy ? null : onTap,
-          child: Stack(
-            children: [
-              ClipRRect(
-                borderRadius: radius,
-                child: Container(
-                  width: 104,
-                  height: 104,
-                  color: AppColors.cyanLight,
-                  padding: round ? EdgeInsets.zero : const EdgeInsets.all(6),
-                  child: AuthImage(
-                    url: url,
-                    fit: round ? BoxFit.cover : BoxFit.contain,
-                    placeholder: Icon(
-                      round ? Icons.person_outline : Icons.image_outlined,
-                      size: 44,
-                      color: AppColors.cyanDark,
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                right: 0,
-                bottom: 0,
-                child: Container(
-                  padding: const EdgeInsets.all(7),
-                  decoration: const BoxDecoration(color: AppColors.navy, shape: BoxShape.circle),
-                  child: busy
-                      ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : const Icon(Icons.photo_camera, size: 16, color: Colors.white),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(label, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-      ],
-    );
-  }
-}

@@ -1,9 +1,9 @@
-import '../../../../core/error/failure.dart';
-import '../../../../core/network/api_client.dart';
-import '../../domain/entities/student.dart';
-import '../../domain/repositories/student_repository.dart';
-import '../datasources/student_local_data_source.dart';
-import '../datasources/student_remote_data_source.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/core/network/api_client.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
+import 'package:nexora_tutor/features/students/domain/repositories/student_repository.dart';
+import 'package:nexora_tutor/features/students/data/datasources/student_local_data_source.dart';
+import 'package:nexora_tutor/features/students/data/datasources/student_remote_data_source.dart';
 
 /// Online first, offline when there is no internet.
 class StudentRepositoryImpl implements StudentRepository {

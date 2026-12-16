@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_theme.dart';
-import '../bloc/intro_cubit.dart';
-import '../widgets/intro_illustration.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/features/intro/presentation/bloc/intro_cubit.dart';
+import 'package:nexora_tutor/features/intro/presentation/widgets/intro_illustration.dart';
 
 class _Slide {
   const _Slide({

@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/card_number.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/core/utils/card_number.dart';
 
 /// Scan the printed student QR card. Returns the card number.
 class CardScannerPage extends StatefulWidget {

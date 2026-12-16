@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_theme.dart';
-import '../../../auth/domain/entities/session.dart';
-import '../../../auth/presentation/bloc/auth_cubit.dart';
-import 'profile_page.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/features/auth/data/models/session.dart';
+import 'package:nexora_tutor/features/auth/presentation/bloc/auth_cubit.dart';
+import 'package:nexora_tutor/features/profile/presentation/pages/profile_page.dart';
 
 /// Profile is with Nexora (or not approved / suspended).
 class WaitingPage extends StatefulWidget {

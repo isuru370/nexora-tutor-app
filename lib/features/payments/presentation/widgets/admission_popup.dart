@@ -1,14 +1,14 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/di/injection.dart';
-import '../../../../core/error/failure.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../students/domain/entities/student.dart';
-import '../../domain/entities/admission.dart';
-import '../../domain/entities/receipt.dart';
-import '../../domain/usecases/payment_usecases.dart';
-import '../pages/receipt_page.dart';
+import 'package:nexora_tutor/core/di/injection.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
+import 'package:nexora_tutor/features/payments/data/models/admission.dart';
+import 'package:nexora_tutor/features/payments/data/models/receipt.dart';
+import 'package:nexora_tutor/features/payments/domain/usecases/payment_usecases.dart';
+import 'package:nexora_tutor/features/payments/presentation/pages/receipt_page.dart';
 
 final _rs = NumberFormat('#,##0.00');
 

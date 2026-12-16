@@ -1,8 +1,8 @@
-import '../../../../core/error/failure.dart';
-import '../../../../core/utils/card_number.dart';
-import '../../../../core/utils/phone.dart';
-import '../entities/student.dart';
-import '../repositories/student_repository.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/core/utils/card_number.dart';
+import 'package:nexora_tutor/core/utils/phone.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
+import 'package:nexora_tutor/features/students/domain/repositories/student_repository.dart';
 
 class GetStudents {
   const GetStudents(this._repository);

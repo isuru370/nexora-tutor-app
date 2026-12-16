@@ -2,9 +2,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_theme.dart';
-import '../../../auth/domain/entities/session.dart';
-import '../../../auth/presentation/bloc/auth_cubit.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/features/auth/data/models/session.dart';
+import 'package:nexora_tutor/features/auth/presentation/bloc/auth_cubit.dart';
 
 /// ID cards from Nexora: Issued · Given · In stock · Replaced.
 /// In stock below 15: call Nexora (the number can be copied).

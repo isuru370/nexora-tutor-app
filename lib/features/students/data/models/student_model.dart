@@ -1,4 +1,4 @@
-import '../../domain/entities/student.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
 
 /// JSON <-> Student.
 ///  - fromJson / toJson: server format (also the offline copy)

@@ -3,14 +3,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/di/injection.dart';
-import '../../../../core/error/failure.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/image_pick.dart';
-import '../../../../core/widgets/brand_header.dart';
-import '../../../auth/domain/entities/session.dart';
-import '../../../auth/domain/usecases/auth_usecases.dart';
-import '../../../auth/presentation/bloc/auth_cubit.dart';
+import 'package:nexora_tutor/features/sms_sender/domain/usecases/sms_sender_usecases.dart';
+import 'package:nexora_tutor/core/di/injection.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/core/utils/image_pick.dart';
+import 'package:nexora_tutor/core/widgets/brand_header.dart';
+import 'package:nexora_tutor/features/auth/data/models/session.dart';
+import 'package:nexora_tutor/features/auth/presentation/bloc/auth_cubit.dart';
+import 'package:nexora_tutor/features/sms_sender/presentation/widgets/sms_status_card.dart';
+import 'package:nexora_tutor/features/sms_sender/presentation/widgets/sms_prices_card.dart';
+import 'package:nexora_tutor/features/sms_sender/presentation/widgets/sms_pay_card.dart';
 
 /// One line for the profile / home: where the sender ID is now.
 String senderStatusLabel(SessionTenant tenant) => switch (tenant.smsSenderStatus) {
@@ -96,7 +99,7 @@ class _SmsSenderPageState extends State<SmsSenderPage> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
-          _StatusCard(tenant: tenant),
+          SmsStatusCard(tenant: tenant),
           if (_error != null) ...[
             const SizedBox(height: 12),
             ErrorBox(_error!),
@@ -105,20 +108,20 @@ class _SmsSenderPageState extends State<SmsSenderPage> {
           // Pay + receipt
           if (status == 'payment' && session.user.isOwner) ...[
             const SizedBox(height: 16),
-            _PayCard(pricing: session.smsPricing, senderName: tenant.smsSenderName ?? ''),
+            SmsPayCard(pricing: session.smsPricing, senderName: tenant.smsSenderName ?? ''),
             const SizedBox(height: 12),
-            const _ReceiptRules(),
+            const SmsReceiptRules(),
             const SizedBox(height: 12),
             LoadingButton(label: 'රිසිට්පතේ ඡායාරූපය යවන්න', loading: _busy, onPressed: _receipt),
           ],
 
           const SizedBox(height: 16),
-          _PricesCard(pricing: session.smsPricing),
+          SmsPricesCard(pricing: session.smsPricing),
 
           // Name + accept
           if (canChoose) ...[
             const SizedBox(height: 16),
-            _Box(
+            SmsBox(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -179,282 +182,3 @@ class _SmsSenderPageState extends State<SmsSenderPage> {
 
 const _title = TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.navy);
 
-class _Box extends StatelessWidget {
-  const _Box({required this.child, this.color = Colors.white, this.border = AppColors.border});
-
-  final Widget child;
-  final Color color;
-  final Color border;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: border),
-      ),
-      child: child,
-    );
-  }
-}
-
-/// Where the sender ID is now.
-class _StatusCard extends StatelessWidget {
-  const _StatusCard({required this.tenant});
-
-  final SessionTenant tenant;
-
-  @override
-  Widget build(BuildContext context) {
-    final name = tenant.smsSenderName ?? '';
-    final (Color color, IconData icon, String title, String? text) = switch (tenant.smsSenderStatus) {
-      'approved' => (AppColors.success, Icons.verified_outlined, 'ඔබේ Sender ID එක අනුමතයි', 'දැන් SMS යන්නේ "$name" නමින්.'),
-      'requested' => (
-          AppColors.cyanDark,
-          Icons.hourglass_top,
-          'Nexora ඔබේ රිසිට්පත පරීක්ෂා කරනවා',
-          'Sender ID: $name${tenant.smsReceipt?.uploadedAt != null ? '\nයැව්වේ ${DateFormat('d MMM y, h:mm a').format(tenant.smsReceipt!.uploadedAt!.toLocal())}' : ''}',
-        ),
-      'payment' => tenant.smsSenderNote != null
-          ? (AppColors.danger, Icons.error_outline, 'ඔබ යැවූ රිසිට්පත පිළිගත නොහැක', '${tenant.smsSenderNote}\nකරුණාකර පැහැදිලි රිසිට්පතක් නැවත යවන්න.')
-          : (Colors.orange.shade800, Icons.payments_outlined, 'ඊළඟට: ගෙවලා රිසිට්පත යවන්න', 'Sender ID: $name'),
-      'rejected' => (AppColors.danger, Icons.block, '"$name" නම අනුමත වුණේ නැහැ', [tenant.smsSenderNote, 'වෙනත් නමක් පහළින් ඉල්ලන්න.'].whereType<String>().join('\n')),
-      _ => (AppColors.navy, Icons.sms_outlined, 'දෙමාපියන්ට ඔබේ පන්තියේ නමින්ම SMS යවන්න', null),
-    };
-
-    return _Box(
-      color: color.withValues(alpha: 0.07),
-      border: color.withValues(alpha: 0.35),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: color),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: TextStyle(fontWeight: FontWeight.w700, color: color, fontSize: 15)),
-                if (text != null) ...[
-                  const SizedBox(height: 4),
-                  Text(text, style: const TextStyle(color: AppColors.navy)),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// What a sender ID is, prices, and a message cost check.
-class _PricesCard extends StatefulWidget {
-  const _PricesCard({required this.pricing});
-
-  final SmsPricing pricing;
-
-  @override
-  State<_PricesCard> createState() => _PricesCardState();
-}
-
-class _PricesCardState extends State<_PricesCard> {
-  final _message = TextEditingController(text: "Dear parent, Kasun attended today's Maths class at 4.00 PM.");
-
-  @override
-  void dispose() {
-    _message.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final p = widget.pricing;
-    final cost = p.costOf(_message.text);
-
-    return _Box(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Sender ID එක කියන්නේ මොකක්ද?', style: _title),
-          const SizedBox(height: 8),
-          const Text(
-            'ඔබ දෙමාපියන්ට SMS එකක් යවනකොට, ඒ SMS එක එවපු කෙනා විදිහට ඔවුන්ගේ ෆෝන් එකේ පෙනෙන නම තමයි Sender ID එක. '
-            'උදාහරණයක් විදිහට "SamanMaths".',
-            style: TextStyle(color: AppColors.navy, height: 1.5),
-          ),
-          const SizedBox(height: 14),
-          _PriceRow('Sender ID (එක් වරක් පමණයි)', _money(p.senderIdFee), big: true),
-          _PriceRow('ඉංග්‍රීසි SMS 1 (අකුරු 160 දක්වා)', _money(p.englishRate)),
-          _PriceRow('සිංහල / දෙමළ SMS 1 (අකුරු 70 දක්වා)', _money(p.sinhalaOrEnglish)),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.amber.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              'වැදගත්: ${_money(p.senderIdFee)} කියන්නේ Nexora පද්ධතියේ ගාස්තුවක් නොවේ. '
-              'ඒක SMS සේවාව දෙන ආයතනය (දුරකථන ජාලය) ඔබේ Sender ID නම ලියාපදිංචි කරන්න අය කරන ගාස්තුවයි. '
-              'ඒක ගෙවන්න තියෙන්නේ එක් වරක් පමණයි.',
-              style: const TextStyle(color: AppColors.navy, height: 1.5),
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'පණිවිඩය දිග නම් කොටස් කිහිපයකට බෙදී යනවා. එක කොටසකට ගාස්තුව එක SMS එකකට වගේමයි.',
-            style: TextStyle(fontSize: 13, color: AppColors.muted, height: 1.4),
-          ),
-          const SizedBox(height: 14),
-          const Text('පණිවිඩයක් ලියලා ගාස්තුව බලන්න', style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.navy)),
-          const SizedBox(height: 6),
-          TextField(
-            controller: _message,
-            minLines: 2,
-            maxLines: 5,
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            '${cost.unicode ? 'සිංහල / දෙමළ' : 'ඉංග්‍රීසි'} · අකුරු ${cost.letters} · SMS ${cost.parts} · '
-            '${_money(cost.cost)} (එක් දෙමාපියෙකුට)',
-            style: const TextStyle(color: AppColors.navy, fontWeight: FontWeight.w600),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PriceRow extends StatelessWidget {
-  const _PriceRow(this.label, this.value, {this.big = false});
-
-  final String label;
-  final String value;
-  final bool big;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: const TextStyle(color: AppColors.navy))),
-          Text(value, style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.navy, fontSize: big ? 18 : 15)),
-        ],
-      ),
-    );
-  }
-}
-
-/// Bank account and the amount.
-class _PayCard extends StatelessWidget {
-  const _PayCard({required this.pricing, required this.senderName});
-
-  final SmsPricing pricing;
-  final String senderName;
-
-  @override
-  Widget build(BuildContext context) {
-    final bank = pricing.bank;
-
-    return _Box(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('1. මෙම ගිණුමට ගෙවන්න', style: _title),
-          const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: AppColors.navy, borderRadius: BorderRadius.circular(14)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('ගෙවිය යුතු මුදල', style: TextStyle(color: Colors.white70, fontSize: 12)),
-                const SizedBox(height: 4),
-                Text(_money(pricing.senderIdFee), style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w700)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          if (!bank.isSet)
-            const Text('බැංකු විස්තර තවම දාලා නැහැ. කරුණාකර Nexora අමතන්න.', style: TextStyle(color: AppColors.danger))
-          else ...[
-            _BankRow('බැංකුව', bank.bankName),
-            _BankRow('ශාඛාව', bank.branch),
-            _BankRow('ගිණුම් හිමියා', bank.accountName),
-            _BankRow('ගිණුම් අංකය', bank.accountNumber, copy: true),
-            const SizedBox(height: 8),
-            Text(
-              'ගෙවීමේ සටහනට (reference) "$senderName" ලියන්න.',
-              style: const TextStyle(fontSize: 13, color: AppColors.muted),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _BankRow extends StatelessWidget {
-  const _BankRow(this.label, this.value, {this.copy = false});
-
-  final String label;
-  final String? value;
-  final bool copy;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          SizedBox(width: 110, child: Text(label, style: const TextStyle(color: AppColors.muted))),
-          Expanded(
-            child: Text(
-              value ?? '—',
-              style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy, fontSize: copy ? 17 : 15),
-            ),
-          ),
-          if (copy && value != null)
-            IconButton(
-              tooltip: 'Copy',
-              icon: const Icon(Icons.copy, size: 18),
-              onPressed: () {
-                Clipboard.setData(ClipboardData(text: value!));
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ගිණුම් අංකය copy කළා.')));
-              },
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ReceiptRules extends StatelessWidget {
-  const _ReceiptRules();
-
-  @override
-  Widget build(BuildContext context) {
-    return const _Box(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('2. රිසිට්පත යවන්න', style: _title),
-          SizedBox(height: 8),
-          Text(
-            '• රිසිට්පතේ ගෙවූ මුදල, දිනය සහ ගිණුම් අංකය පැහැදිලිව පෙනෙන්න ඕනේ.\n'
-            '• බොඳ වූ, අඳුරු හෝ කපා දැමූ ඡායාරූප පිළිගන්නේ නැහැ.\n'
-            '• හොඳ එළියක තියලා, රිසිට්පත මුළුමනින්ම පෙනෙන්න ඡායාරූපය ගන්න.',
-            style: TextStyle(color: AppColors.navy, height: 1.6),
-          ),
-        ],
-      ),
-    );
-  }
-}

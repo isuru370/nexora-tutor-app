@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_theme.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
 
 /// What the teacher chose in the photo sheet.
 sealed class ImagePickResult {

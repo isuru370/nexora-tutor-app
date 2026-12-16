@@ -4,10 +4,10 @@ import 'package:nexora_tutor/features/payments/data/datasources/payment_local_da
 import 'package:nexora_tutor/features/payments/data/datasources/payment_remote_data_source.dart';
 import 'package:nexora_tutor/features/payments/data/models/payment_models.dart';
 import 'package:nexora_tutor/features/payments/data/repositories/payment_repository_impl.dart';
-import 'package:nexora_tutor/features/payments/domain/entities/admission.dart';
-import 'package:nexora_tutor/features/payments/domain/entities/receipt.dart';
+import 'package:nexora_tutor/features/payments/data/models/admission.dart';
+import 'package:nexora_tutor/features/payments/data/models/receipt.dart';
 import 'package:nexora_tutor/features/payments/domain/usecases/payment_usecases.dart';
-import 'package:nexora_tutor/features/students/domain/entities/student.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
 
 class FakeRemote implements PaymentRemoteDataSource {
   bool online = true;

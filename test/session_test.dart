@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nexora_tutor/core/utils/phone.dart';
 import 'package:nexora_tutor/features/auth/data/models/session_model.dart';
-import 'package:nexora_tutor/features/auth/domain/entities/session.dart';
+import 'package:nexora_tutor/features/auth/data/models/session.dart';
 
 void main() {
   group('Phone', () {

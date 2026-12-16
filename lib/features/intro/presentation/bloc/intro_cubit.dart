@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/storage/app_preferences.dart';
+import 'package:nexora_tutor/features/intro/domain/usecases/intro_usecases.dart';
 
 /// Has this phone already seen the 3 welcome slides?
 /// null = still checking.
@@ -13,14 +13,15 @@ class IntroCubit extends Cubit<bool?> {
     super.emit(state);
   }
 
-  IntroCubit(this._preferences) : super(null);
+  IntroCubit({required this.isSeen, required this.finishIntro}) : super(null);
 
-  final AppPreferences _preferences;
+  final IsIntroSeen isSeen;
+  final FinishIntro finishIntro;
 
-  Future<void> load() async => emit(await _preferences.isIntroSeen());
+  Future<void> load() async => emit(await isSeen());
 
   Future<void> finish() async {
     emit(true);
-    await _preferences.setIntroSeen();
+    await finishIntro();
   }
 }

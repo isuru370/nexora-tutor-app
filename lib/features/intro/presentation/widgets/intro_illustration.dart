@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_theme.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
 
 /// A small card floating around the main circle ("Present", "Rs. 2,000 paid" ...)
 class IntroChip {

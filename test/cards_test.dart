@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nexora_tutor/core/error/failure.dart';
-import 'package:nexora_tutor/features/cards/domain/card_replace.dart';
+import 'package:nexora_tutor/features/cards/data/models/card_replace.dart';
+import 'package:nexora_tutor/features/cards/domain/repositories/card_replace_repository.dart';
+import 'package:nexora_tutor/features/cards/domain/usecases/card_replace_usecases.dart';
 import 'package:nexora_tutor/features/payments/data/models/payment_models.dart';
-import 'package:nexora_tutor/features/payments/domain/entities/admission.dart';
-import 'package:nexora_tutor/features/students/domain/entities/student.dart';
+import 'package:nexora_tutor/features/payments/data/models/admission.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
 
 class FakeRepo implements CardReplaceRepository {
   CardReplaceRequest? last;

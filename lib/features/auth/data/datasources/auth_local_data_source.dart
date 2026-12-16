@@ -1,5 +1,5 @@
-import '../../../../core/storage/token_storage.dart';
-import '../models/session_model.dart';
+import 'package:nexora_tutor/core/storage/token_storage.dart';
+import 'package:nexora_tutor/features/auth/data/models/session_model.dart';
 
 /// Token + last session on the phone (secure storage). Used offline.
 class AuthLocalDataSource {

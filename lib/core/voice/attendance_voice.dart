@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'attendance_speech.dart';
+import 'package:nexora_tutor/core/voice/attendance_speech.dart';
 
 /// Speaks after an attendance scan, with the phone's own text-to-speech
 /// (works without internet). Settings (on/off, speed) are on this phone.

@@ -1,15 +1,15 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/di/injection.dart';
-import '../../../../core/error/failure.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/brand_header.dart';
-import '../../../classes/domain/entities/tutor_class.dart';
-import '../../../classes/domain/usecases/class_usecases.dart';
-import '../../../students/domain/entities/student.dart';
-import '../../domain/entities/enrollment.dart';
-import '../../domain/usecases/enrollment_usecases.dart';
+import 'package:nexora_tutor/core/di/injection.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/core/widgets/brand_header.dart';
+import 'package:nexora_tutor/features/classes/data/models/tutor_class.dart';
+import 'package:nexora_tutor/features/classes/domain/usecases/class_usecases.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
+import 'package:nexora_tutor/features/enrollments/data/models/enrollment.dart';
+import 'package:nexora_tutor/features/enrollments/domain/usecases/enrollment_usecases.dart';
 
 final _rs = NumberFormat('#,##0.00');
 

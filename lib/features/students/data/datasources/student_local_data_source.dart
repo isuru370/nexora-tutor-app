@@ -1,6 +1,6 @@
-import '../../../../core/storage/local_cache.dart';
-import '../../domain/entities/student.dart';
-import '../models/student_model.dart';
+import 'package:nexora_tutor/core/storage/local_cache.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
+import 'package:nexora_tutor/features/students/data/models/student_model.dart';
 
 /// Students on the phone:
 ///  - students_cache    last list from the server (to show offline)

@@ -1,13 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/phone.dart';
-import '../../domain/entities/student.dart';
-import '../bloc/students_cubit.dart';
-import '../pages/student_detail_page.dart';
-import 'card_stock_banner.dart';
-import 'student_avatar.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/core/utils/phone.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
+import 'package:nexora_tutor/features/students/presentation/bloc/students_cubit.dart';
+import 'package:nexora_tutor/features/students/presentation/pages/student_detail_page.dart';
+import 'package:nexora_tutor/features/students/presentation/widgets/card_stock_banner.dart';
+import 'package:nexora_tutor/features/students/presentation/widgets/student_avatar.dart';
 
 /// The students tab: search + list.
 class StudentsView extends StatelessWidget {

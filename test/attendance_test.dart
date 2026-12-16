@@ -3,14 +3,19 @@ import 'package:nexora_tutor/core/error/failure.dart';
 import 'package:nexora_tutor/core/network/api_client.dart';
 import 'package:nexora_tutor/core/storage/local_cache.dart';
 import 'package:nexora_tutor/core/voice/attendance_speech.dart';
-import 'package:nexora_tutor/features/attendance/data/attendance_repository_impl.dart';
-import 'package:nexora_tutor/features/attendance/domain/attendance.dart';
-import 'package:nexora_tutor/features/auth/domain/entities/session.dart';
+import 'package:nexora_tutor/features/attendance/data/datasources/attendance_local_data_source.dart';
+import 'package:nexora_tutor/features/attendance/data/datasources/attendance_remote_data_source.dart';
+import 'package:nexora_tutor/features/attendance/data/repositories/attendance_repository_impl.dart';
+import 'package:nexora_tutor/features/attendance/data/models/scan_result.dart';
+import 'package:nexora_tutor/features/attendance/domain/repositories/attendance_repository.dart';
+import 'package:nexora_tutor/features/attendance/domain/usecases/attendance_rules.dart';
+import 'package:nexora_tutor/features/attendance/domain/usecases/attendance_usecases.dart';
+import 'package:nexora_tutor/features/auth/data/models/session.dart';
 import 'package:nexora_tutor/features/classes/data/datasources/class_local_data_source.dart';
-import 'package:nexora_tutor/features/classes/domain/entities/tutor_class.dart';
+import 'package:nexora_tutor/features/classes/data/models/tutor_class.dart';
 import 'package:nexora_tutor/features/enrollments/data/datasources/enrollment_data_sources.dart';
 import 'package:nexora_tutor/features/students/data/datasources/student_local_data_source.dart';
-import 'package:nexora_tutor/features/students/domain/entities/student.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
 
 /// In memory instead of secure storage
 class MemoryCache extends LocalCache {
@@ -147,8 +152,8 @@ void main() {
       api = FakeApi();
       cache = MemoryCache();
       repo = AttendanceRepositoryImpl(
-        api: api,
-        cache: cache,
+        remote: AttendanceRemoteDataSource(api),
+        local: AttendanceLocalDataSource(cache),
         students: StudentLocalDataSource(cache),
         classes: ClassLocalDataSource(cache),
         enrollments: EnrollmentLocalDataSource(cache),

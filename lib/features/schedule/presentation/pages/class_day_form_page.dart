@@ -1,13 +1,15 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/di/injection.dart';
-import '../../../../core/error/failure.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/brand_header.dart';
-import '../../../classes/domain/entities/tutor_class.dart';
-import '../../../classes/domain/usecases/class_usecases.dart';
-import '../../domain/schedule.dart';
+import 'package:nexora_tutor/core/di/injection.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/core/widgets/brand_header.dart';
+import 'package:nexora_tutor/features/classes/data/models/tutor_class.dart';
+import 'package:nexora_tutor/features/classes/domain/usecases/class_usecases.dart';
+import 'package:nexora_tutor/features/schedule/data/models/class_day.dart';
+import 'package:nexora_tutor/features/schedule/domain/usecases/schedule_rules.dart';
+import 'package:nexora_tutor/features/schedule/domain/usecases/schedule_usecases.dart';
 
 /// Edit a class day ([day] given) or add an extra day (class + category).
 /// Only today or later can be chosen. Pops true when saved.

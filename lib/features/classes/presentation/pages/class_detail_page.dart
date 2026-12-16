@@ -1,8 +1,8 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_theme.dart';
-import '../../domain/entities/tutor_class.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/features/classes/data/models/tutor_class.dart';
 
 /// One class: its categories, schedule and fee options.
 /// (Students and attendance come here next.)

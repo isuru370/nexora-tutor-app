@@ -2,10 +2,10 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/di/injection.dart';
-import '../../../../core/storage/token_storage.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../domain/entities/student.dart';
+import 'package:nexora_tutor/core/di/injection.dart';
+import 'package:nexora_tutor/core/storage/token_storage.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
 
 /// Round photo, or the first letter when there is no photo.
 /// Server photos need the login token; offline photos come from the phone.

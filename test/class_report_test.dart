@@ -1,10 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nexora_tutor/features/reports/data/datasources/reports_remote_data_source.dart';
+import 'package:nexora_tutor/features/reports/data/datasources/reports_local_data_source.dart';
 import 'package:nexora_tutor/core/error/failure.dart';
 import 'package:nexora_tutor/core/network/api_client.dart';
-import 'package:nexora_tutor/features/reports/data/reports_repository_impl.dart';
-import 'package:nexora_tutor/features/reports/domain/class_report.dart';
-import 'package:nexora_tutor/features/reports/presentation/class_report_pdf.dart';
+import 'package:nexora_tutor/features/reports/data/repositories/reports_repository_impl.dart';
+import 'package:nexora_tutor/features/reports/data/models/class_report.dart';
+import 'package:nexora_tutor/features/reports/domain/usecases/reports_usecases.dart';
+import 'package:nexora_tutor/features/reports/presentation/widgets/class_report_pdf.dart';
 import 'package:nexora_tutor/features/reports/presentation/pages/reports_page.dart';
 
 import 'attendance_test.dart' show MemoryCache;
@@ -58,7 +61,7 @@ void main() {
 
   setUp(() {
     api = ReportApi();
-    repo = ReportsRepositoryImpl(api: api, cache: MemoryCache());
+    repo = ReportsRepositoryImpl(remote: ReportsRemoteDataSource(api), local: ReportsLocalDataSource(MemoryCache()));
   });
 
   test('class sheet from the server', () async {

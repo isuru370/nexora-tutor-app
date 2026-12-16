@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_theme.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
 
 /// Several values: chips + a field (type, then Enter or "Add").
 /// Used for the subjects and grades a tutor teaches.

@@ -2,10 +2,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_theme.dart';
-import '../../domain/entities/tutor_class.dart';
-import '../bloc/classes_cubit.dart';
-import '../pages/class_detail_page.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/features/classes/data/models/tutor_class.dart';
+import 'package:nexora_tutor/features/classes/presentation/bloc/classes_cubit.dart';
+import 'package:nexora_tutor/features/classes/presentation/pages/class_detail_page.dart';
 
 /// The classes on the home screen (as slivers for the home CustomScrollView).
 class ClassesList extends StatelessWidget {

@@ -1,7 +1,7 @@
-import '../../../../core/network/api_client.dart';
-import '../../domain/entities/category_type.dart';
-import '../../domain/entities/tutor_class.dart';
-import '../models/tutor_class_model.dart';
+import 'package:nexora_tutor/core/network/api_client.dart';
+import 'package:nexora_tutor/features/classes/data/models/category_type.dart';
+import 'package:nexora_tutor/features/classes/data/models/tutor_class.dart';
+import 'package:nexora_tutor/features/classes/data/models/tutor_class_model.dart';
 
 /// /api/v1/classes (server: Api\V1\ClassController). Throws ApiException.
 class ClassRemoteDataSource {

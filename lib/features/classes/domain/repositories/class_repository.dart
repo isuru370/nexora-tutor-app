@@ -1,5 +1,5 @@
-import '../entities/category_type.dart';
-import '../entities/tutor_class.dart';
+import 'package:nexora_tutor/features/classes/data/models/category_type.dart';
+import 'package:nexora_tutor/features/classes/data/models/tutor_class.dart';
 
 class ClassList {
   const ClassList({required this.classes, required this.isOffline});

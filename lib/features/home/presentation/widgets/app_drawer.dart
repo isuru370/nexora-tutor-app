@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/phone.dart';
-import '../../../../core/widgets/auth_image.dart';
-import '../../../auth/domain/entities/session.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/core/utils/phone.dart';
+import 'package:nexora_tutor/core/widgets/auth_image.dart';
+import 'package:nexora_tutor/features/auth/data/models/session.dart';
+import 'package:nexora_tutor/features/home/presentation/widgets/app_drawer_item.dart';
 
 /// Side menu: who is logged in, the main screens, log out.
 class AppDrawer extends StatelessWidget {
@@ -96,13 +97,13 @@ class AppDrawer extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 children: [
 
-                _Item(
+                DrawerItem(
                   icon: Icons.dashboard_outlined,
                   label: 'Dashboard',
                   selected: selected == 0,
                   onTap: () => _go(context, 0),
                 ),
-                _Item(
+                DrawerItem(
                   icon: Icons.qr_code_scanner,
                   label: 'Attendance',
                   selected: false,
@@ -111,7 +112,7 @@ class AppDrawer extends StatelessWidget {
                     onAttendance();
                   },
                 ),
-                _Item(
+                DrawerItem(
                   icon: Icons.payments_outlined,
                   label: 'Class fees',
                   selected: false,
@@ -120,7 +121,7 @@ class AppDrawer extends StatelessWidget {
                     onClassFees();
                   },
                 ),
-                _Item(
+                DrawerItem(
                   icon: Icons.calendar_month_outlined,
                   label: 'Schedule',
                   selected: false,
@@ -129,7 +130,7 @@ class AppDrawer extends StatelessWidget {
                     onSchedule();
                   },
                 ),
-                _Item(
+                DrawerItem(
                   icon: Icons.bar_chart_rounded,
                   label: 'Reports',
                   selected: false,
@@ -138,19 +139,19 @@ class AppDrawer extends StatelessWidget {
                     onReports();
                   },
                 ),
-                _Item(
+                DrawerItem(
                   icon: Icons.class_outlined,
                   label: 'Classes',
                   selected: selected == 1,
                   onTap: () => _go(context, 1),
                 ),
-                _Item(
+                DrawerItem(
                   icon: Icons.groups_outlined,
                   label: 'Students',
                   selected: selected == 2,
                   onTap: () => _go(context, 2),
                 ),
-                _Item(
+                DrawerItem(
                   icon: Icons.pending_actions_outlined,
                   label: 'Unpaid admissions',
                   selected: false,
@@ -159,7 +160,7 @@ class AppDrawer extends StatelessWidget {
                     onUnpaid();
                   },
                 ),
-                _Item(
+                DrawerItem(
                   icon: Icons.credit_card,
                   label: 'Replace card',
                   selected: false,
@@ -174,7 +175,7 @@ class AppDrawer extends StatelessWidget {
                   padding: EdgeInsets.fromLTRB(28, 8, 20, 4),
                   child: Text('ACCOUNT', style: TextStyle(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1)),
                 ),
-                _Item(
+                DrawerItem(
                   icon: Icons.manage_accounts_outlined,
                   label: 'My profile',
                   selected: false,
@@ -185,7 +186,7 @@ class AppDrawer extends StatelessWidget {
                   },
                 ),
                 if (session.user.isOwner)
-                  _Item(
+                  DrawerItem(
                     icon: Icons.receipt_long_outlined,
                     label: 'Admissions',
                     selected: false,
@@ -195,7 +196,7 @@ class AppDrawer extends StatelessWidget {
                     },
                   ),
                 if (session.user.isOwner)
-                  _Item(
+                  DrawerItem(
                     icon: Icons.settings_outlined,
                     label: 'Settings',
                     selected: false,
@@ -205,7 +206,7 @@ class AppDrawer extends StatelessWidget {
                     },
                   ),
                 if (session.user.isOwner)
-                  _Item(
+                  DrawerItem(
                     icon: Icons.sms_outlined,
                     label: 'SMS Sender ID',
                     selected: false,
@@ -266,60 +267,3 @@ class AppDrawer extends StatelessWidget {
   }
 }
 
-class _Item extends StatelessWidget {
-  const _Item({
-    required this.icon,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.badge = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  /// Small orange dot (e.g. email not verified)
-  final bool badge;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-      child: Material(
-        color: selected ? AppColors.cyan.withValues(alpha: 0.18) : Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-            child: Row(
-              children: [
-                Icon(icon, color: selected ? AppColors.cyan : Colors.white70),
-                const SizedBox(width: 14),
-                Text(
-                  label,
-                  style: TextStyle(
-                    color: selected ? Colors.white : Colors.white70,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 15,
-                  ),
-                ),
-                if (badge) ...[
-                  const Spacer(),
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(color: Colors.orange, shape: BoxShape.circle),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

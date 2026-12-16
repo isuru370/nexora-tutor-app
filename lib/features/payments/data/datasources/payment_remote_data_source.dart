@@ -1,7 +1,7 @@
-import '../../../../core/network/api_client.dart';
-import '../../domain/entities/admission.dart';
-import '../../domain/entities/receipt.dart';
-import '../models/payment_models.dart';
+import 'package:nexora_tutor/core/network/api_client.dart';
+import 'package:nexora_tutor/features/payments/data/models/admission.dart';
+import 'package:nexora_tutor/features/payments/data/models/receipt.dart';
+import 'package:nexora_tutor/features/payments/data/models/payment_models.dart';
 
 /// /api/v1/admissions, /api/v1/receipts (server: AdmissionController, ReceiptController).
 class PaymentRemoteDataSource {

@@ -2,10 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nexora_tutor/core/error/failure.dart';
 import 'package:nexora_tutor/core/network/api_client.dart';
 import 'package:nexora_tutor/core/storage/app_preferences.dart';
-import 'package:nexora_tutor/features/fees/data/fees_repository_impl.dart';
-import 'package:nexora_tutor/features/fees/domain/fees.dart';
+import 'package:nexora_tutor/features/attendance/data/datasources/attendance_local_data_source.dart';
+import 'package:nexora_tutor/features/fees/data/datasources/fees_local_data_source.dart';
+import 'package:nexora_tutor/features/fees/data/datasources/fees_remote_data_source.dart';
+import 'package:nexora_tutor/features/fees/data/repositories/fees_repository_impl.dart';
+import 'package:nexora_tutor/features/fees/data/models/student_fees.dart';
+import 'package:nexora_tutor/features/fees/domain/usecases/fees_usecases.dart';
 import 'package:nexora_tutor/features/payments/data/datasources/payment_local_data_source.dart';
-import 'package:nexora_tutor/features/students/domain/entities/student.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'attendance_test.dart' show MemoryCache;
@@ -87,8 +91,8 @@ void main() {
     api = FeesApi();
     cache = MemoryCache();
     repo = FeesRepositoryImpl(
-      api: api,
-      cache: cache,
+      remote: FeesRemoteDataSource(api),
+      local: FeesLocalDataSource(cache),
       payments: PaymentLocalDataSource(cache, AppPreferences()),
       tutorName: () => 'Saman Sir',
       clock: () => DateTime(2027, 1, 5, 9),
@@ -185,7 +189,7 @@ void main() {
   test('offline: attendance marked on the phone adds to the month count', () async {
     await repo.refreshOfflineCopy();
     api.offline = true;
-    await cache.writeList(FeesRepositoryImpl.attendancePendingKey, [
+    await cache.writeList(AttendanceLocalDataSource.pendingKey, [
       {'student_id': 7, 'class_category_id': 10, 'date': '2027-02-06'},
       {'student_id': 8, 'class_category_id': 10, 'date': '2027-02-06'}, // another student
     ]);

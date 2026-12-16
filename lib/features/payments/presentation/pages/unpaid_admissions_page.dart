@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/di/injection.dart';
-import '../../../../core/error/failure.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../students/data/models/student_model.dart';
-import '../../../students/presentation/pages/card_scanner_page.dart';
-import '../../domain/entities/admission.dart';
-import '../../domain/usecases/payment_usecases.dart';
-import '../widgets/admission_popup.dart';
-import 'receipt_page.dart';
+import 'package:nexora_tutor/core/di/injection.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/features/students/data/models/student_model.dart';
+import 'package:nexora_tutor/features/students/presentation/pages/card_scanner_page.dart';
+import 'package:nexora_tutor/features/payments/data/models/admission.dart';
+import 'package:nexora_tutor/features/payments/domain/usecases/payment_usecases.dart';
+import 'package:nexora_tutor/features/payments/presentation/widgets/admission_popup.dart';
+import 'package:nexora_tutor/features/payments/presentation/pages/receipt_page.dart';
 
 /// Students who have not paid their admissions. Search or scan a card,
 /// tap a student, tick what is paid now, get the receipt.

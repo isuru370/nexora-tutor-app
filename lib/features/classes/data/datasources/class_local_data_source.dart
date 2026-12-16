@@ -1,7 +1,7 @@
-import '../../../../core/storage/local_cache.dart';
-import '../../domain/entities/category_type.dart';
-import '../../domain/entities/tutor_class.dart';
-import '../models/tutor_class_model.dart';
+import 'package:nexora_tutor/core/storage/local_cache.dart';
+import 'package:nexora_tutor/features/classes/data/models/category_type.dart';
+import 'package:nexora_tutor/features/classes/data/models/tutor_class.dart';
+import 'package:nexora_tutor/features/classes/data/models/tutor_class_model.dart';
 
 /// Classes on the phone:
 ///  - classes_cache    last list from the server (to show offline)

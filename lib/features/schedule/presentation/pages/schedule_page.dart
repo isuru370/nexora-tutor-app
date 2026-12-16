@@ -1,11 +1,14 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/di/injection.dart';
-import '../../../../core/error/failure.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../domain/schedule.dart';
-import 'class_day_form_page.dart';
+import 'package:nexora_tutor/core/di/injection.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/features/schedule/data/models/class_day.dart';
+import 'package:nexora_tutor/features/schedule/domain/usecases/schedule_rules.dart';
+import 'package:nexora_tutor/features/schedule/domain/usecases/schedule_usecases.dart';
+import 'package:nexora_tutor/features/schedule/presentation/pages/class_day_form_page.dart';
+import 'package:nexora_tutor/features/schedule/presentation/widgets/schedule_day_tile.dart';
 
 /// Schedule: a week at a time. Tap a day, then a class to edit, cancel or
 /// undo a cancel. Days before today are read only. "+" adds an extra day.
@@ -200,7 +203,7 @@ class _SchedulePageState extends State<SchedulePage> {
                       padding: EdgeInsets.only(top: 40),
                       child: Center(child: Text('No classes on this day.', style: TextStyle(color: AppColors.muted))),
                     ),
-                  for (final d in dayList) _DayTile(day: d, onTap: () => _actions(d)),
+                  for (final d in dayList) ScheduleDayTile(day: d, onTap: () => _actions(d)),
                 ],
               ),
             ),
@@ -260,102 +263,3 @@ String _t(String hhmm) {
   return '${h % 12 == 0 ? 12 : h % 12}:$m ${h < 12 ? 'AM' : 'PM'}';
 }
 
-class _DayTile extends StatelessWidget {
-  const _DayTile({required this.day, required this.onTap});
-
-  final ClassDay day;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final cancelled = day.isCancelled;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: cancelled ? AppColors.danger.withValues(alpha: 0.3) : AppColors.border),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 70,
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  decoration: BoxDecoration(
-                    color: cancelled ? AppColors.navyLight : AppColors.navy,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(_t(day.startTime),
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: cancelled ? AppColors.muted : Colors.white)),
-                      Text(_t(day.endTime), style: TextStyle(fontSize: 11, color: cancelled ? AppColors.muted : Colors.white60)),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        day.className,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: cancelled ? AppColors.muted : AppColors.navy,
-                          decoration: cancelled ? TextDecoration.lineThrough : null,
-                        ),
-                      ),
-                      Text(
-                        [day.categoryName, if ((day.hall ?? '').isNotEmpty) day.hall!].join(' · '),
-                        style: const TextStyle(color: AppColors.muted),
-                      ),
-                      if (cancelled || day.isCompleted || day.isExtra || (day.note ?? '').isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 4,
-                          children: [
-                            if (cancelled) _Tag(day.autoCancelled ? 'No attendance' : 'Cancelled', AppColors.danger),
-                            if (day.isCompleted) const _Tag('Completed', AppColors.success),
-                            if (day.isExtra) const _Tag('Extra day', AppColors.cyanDark),
-                            if ((day.note ?? '').isNotEmpty && !day.autoCancelled) _Tag(day.note!, AppColors.muted),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                Icon(day.editable ? Icons.more_vert : Icons.lock_outline, color: AppColors.muted, size: 20),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Tag extends StatelessWidget {
-  const _Tag(this.text, this.color);
-
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
-      child: Text(text, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color)),
-    );
-  }
-}

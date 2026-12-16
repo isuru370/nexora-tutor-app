@@ -1,9 +1,9 @@
-import '../../../../core/error/failure.dart';
-import '../../../../core/utils/uuid.dart';
-import '../../../classes/domain/entities/tutor_class.dart';
-import '../../../students/domain/entities/student.dart';
-import '../entities/enrollment.dart';
-import '../repositories/enrollment_repository.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/core/utils/uuid.dart';
+import 'package:nexora_tutor/features/classes/data/models/tutor_class.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
+import 'package:nexora_tutor/features/enrollments/data/models/enrollment.dart';
+import 'package:nexora_tutor/features/enrollments/domain/repositories/enrollment_repository.dart';
 
 /// Add a student to one category of a class.
 /// Free card: no fee option. Otherwise a fee option of that category.

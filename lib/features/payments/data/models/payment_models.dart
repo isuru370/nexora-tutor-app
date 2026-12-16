@@ -1,5 +1,5 @@
-import '../../domain/entities/admission.dart';
-import '../../domain/entities/receipt.dart';
+import 'package:nexora_tutor/features/payments/data/models/admission.dart';
+import 'package:nexora_tutor/features/payments/data/models/receipt.dart';
 
 /// JSON <-> admissions and receipts (server answers and the offline copies).
 class AdmissionModel {
