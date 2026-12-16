@@ -103,6 +103,8 @@ class DashboardData {
     required this.feeDueStudents,
     required this.unpaidAdmissions,
     required this.birthdays,
+    this.smsApproved = false,
+    this.smsBalance = 0,
     this.offline = false,
   });
 
@@ -134,6 +136,10 @@ class DashboardData {
 
   final int unpaidAdmissions;
   final List<DashPerson> birthdays;
+
+  /// SMS left (shown only with an approved sender ID)
+  final bool smsApproved;
+  final int smsBalance;
 }
 
 // The server's JSON -> the models
@@ -202,5 +208,7 @@ DashboardData parseDashboard(Map<String, dynamic> j, {bool offline = false}) {
     feeDueStudents: [for (final s in _list(due['students'])) _person(s)],
     unpaidAdmissions: _i(j['unpaid_admissions']),
     birthdays: [for (final s in _list(j['birthdays'])) _person(s)],
+    smsApproved: (j['sms'] as Map?)?['approved'] == true,
+    smsBalance: _i((j['sms'] as Map?)?['balance']),
   );
 }

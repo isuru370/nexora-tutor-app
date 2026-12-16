@@ -95,7 +95,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField), '1000');
     await tester.pump();
-    expect(find.text('ලැබෙන SMS: 1,428'), findsOneWidget);
+    expect(find.text('SMS you get: 1,428'), findsOneWidget);
 
     await tester.dragUntilVisible(find.text('Receipt SMS · RCE-01482'), find.byType(ListView), const Offset(0, -300));
     expect(find.text('Receipt SMS · RCE-01482'), findsOneWidget);

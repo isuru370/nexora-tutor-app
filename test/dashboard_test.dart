@@ -62,6 +62,7 @@ class DashApi implements ApiClient {
           ],
         },
         'unpaid_admissions': 2,
+        'sms': {'approved': true, 'balance': 1399},
         'birthdays': [
           {'id': 31, 'name': 'B. Dias', 'card_number': 'SA031'}
         ],
@@ -146,6 +147,8 @@ void main() {
       expect(d.birthdays.single.name, 'B. Dias');
       expect(d.latest.single.kinds, ['class_fee']);
       expect(d.unpaidAdmissions, 2);
+      expect(d.smsApproved, isTrue);
+      expect(d.smsBalance, 1399);
     });
 
     test('offline: the last copy, marked offline', () async {

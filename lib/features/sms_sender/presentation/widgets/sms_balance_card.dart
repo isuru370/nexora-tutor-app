@@ -19,21 +19,21 @@ class SmsBalanceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('SMS ඉතුරුයි', style: TextStyle(color: Colors.white70, fontSize: 13)),
+          const Text('SMS left', style: TextStyle(color: Colors.white70, fontSize: 13)),
           const SizedBox(height: 4),
           Text(NumberFormat('#,##0').format(sms.balance),
               style: const TextStyle(color: Colors.white, fontSize: 44, fontWeight: FontWeight.w800)),
-          Text('එක SMS එකක් රු. ${sms.rate.toStringAsFixed(2)}', style: const TextStyle(color: Colors.white70)),
+          Text('One SMS: Rs. ${sms.rate.toStringAsFixed(2)}', style: const TextStyle(color: Colors.white70)),
           if (sms.balance == 0)
             const Padding(
               padding: EdgeInsets.only(top: 8),
-              child: Text('ශේෂය 0 යි: දැන් SMS යන්නේ නැහැ. Top up කරන්න.',
+              child: Text('No SMS left: SMS are not sent now. Please top up.',
                   style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
             )
           else if (sms.low)
             const Padding(
               padding: EdgeInsets.only(top: 8),
-              child: Text('SMS අඩුයි. ඉක්මනින් top up කරන්න.', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+              child: Text('SMS running low. Please top up soon.', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
             ),
         ],
       ),
