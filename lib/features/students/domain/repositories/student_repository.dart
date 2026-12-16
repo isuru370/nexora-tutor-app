@@ -1,4 +1,4 @@
-import '../entities/student.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
 
 class StudentList {
   const StudentList({required this.students, required this.isOffline});

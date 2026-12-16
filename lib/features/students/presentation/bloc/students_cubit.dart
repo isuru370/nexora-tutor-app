@@ -1,9 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/error/failure.dart';
-import '../../domain/entities/student.dart';
-import '../../domain/usecases/student_usecases.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
+import 'package:nexora_tutor/features/students/domain/usecases/student_usecases.dart';
 
 class StudentsState extends Equatable {
   const StudentsState({

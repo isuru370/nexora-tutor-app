@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_theme.dart';
-import 'class_report_page.dart';
-import 'web_report_page.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/features/reports/presentation/pages/class_report_page.dart';
+import 'package:nexora_tutor/features/reports/presentation/pages/web_report_page.dart';
 
 /// Drawer "Reports": the class sheet on the phone, the rest from the web.
 class ReportsPage extends StatelessWidget {

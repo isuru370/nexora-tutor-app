@@ -1,5 +1,5 @@
-import '../../../students/domain/entities/student.dart';
-import '../entities/enrollment.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
+import 'package:nexora_tutor/features/enrollments/data/models/enrollment.dart';
 
 abstract class EnrollmentRepository {
   /// Save it (offline: on the phone, sent later)

@@ -1,9 +1,9 @@
-import '../../../../core/error/failure.dart';
-import '../../../../core/network/api_client.dart';
-import '../../../students/domain/entities/student.dart';
-import '../../domain/entities/enrollment.dart';
-import '../../domain/repositories/enrollment_repository.dart';
-import '../datasources/enrollment_data_sources.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/core/network/api_client.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
+import 'package:nexora_tutor/features/enrollments/data/models/enrollment.dart';
+import 'package:nexora_tutor/features/enrollments/domain/repositories/enrollment_repository.dart';
+import 'package:nexora_tutor/features/enrollments/data/datasources/enrollment_data_sources.dart';
 
 /// Online first; without internet it waits on the phone.
 class EnrollmentRepositoryImpl implements EnrollmentRepository {

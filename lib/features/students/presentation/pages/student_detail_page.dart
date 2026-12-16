@@ -1,18 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../fees/presentation/pages/class_fees_page.dart';
+import 'package:nexora_tutor/features/fees/presentation/pages/class_fees_page.dart';
 
-import '../../../../core/di/injection.dart';
-import '../../../../core/error/failure.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/phone.dart';
-import '../../../cards/presentation/pages/replace_card_page.dart';
-import '../../../enrollments/presentation/pages/add_to_class_page.dart';
-import '../../../payments/presentation/pages/receipt_page.dart';
-import '../../../payments/presentation/widgets/admission_popup.dart';
-import '../../domain/entities/student.dart';
-import '../../domain/usecases/student_usecases.dart';
-import '../widgets/student_avatar.dart';
+import 'package:nexora_tutor/core/di/injection.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/core/utils/phone.dart';
+import 'package:nexora_tutor/features/cards/presentation/pages/replace_card_page.dart';
+import 'package:nexora_tutor/features/enrollments/presentation/pages/add_to_class_page.dart';
+import 'package:nexora_tutor/features/payments/presentation/pages/receipt_page.dart';
+import 'package:nexora_tutor/features/payments/presentation/widgets/admission_popup.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
+import 'package:nexora_tutor/features/students/domain/usecases/student_usecases.dart';
+import 'package:nexora_tutor/features/students/presentation/widgets/student_avatar.dart';
 
 /// A student, with "Replace card" for a lost card.
 /// Returns the changed Student (or null when nothing changed).

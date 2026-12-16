@@ -1,16 +1,17 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/di/injection.dart';
-import '../../../../core/error/failure.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/brand_header.dart';
-import '../../../payments/domain/entities/admission.dart';
-import '../../../payments/domain/usecases/payment_usecases.dart';
-import '../../../payments/presentation/pages/receipt_page.dart';
-import '../../../students/domain/entities/student.dart';
-import '../../../students/presentation/pages/card_scanner_page.dart';
-import '../../domain/card_replace.dart';
+import 'package:nexora_tutor/core/di/injection.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/core/widgets/brand_header.dart';
+import 'package:nexora_tutor/features/payments/data/models/admission.dart';
+import 'package:nexora_tutor/features/payments/domain/usecases/payment_usecases.dart';
+import 'package:nexora_tutor/features/payments/presentation/pages/receipt_page.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
+import 'package:nexora_tutor/features/students/presentation/pages/card_scanner_page.dart';
+import 'package:nexora_tutor/features/cards/data/models/card_replace.dart';
+import 'package:nexora_tutor/features/cards/domain/usecases/card_replace_usecases.dart';
 
 final _rs = NumberFormat('#,##0.00');
 

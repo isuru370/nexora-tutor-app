@@ -1,8 +1,8 @@
-import '../../../../core/error/failure.dart';
-import '../../../students/domain/entities/student.dart';
-import '../entities/admission.dart';
-import '../entities/receipt.dart';
-import '../repositories/payment_repository.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
+import 'package:nexora_tutor/features/payments/data/models/admission.dart';
+import 'package:nexora_tutor/features/payments/data/models/receipt.dart';
+import 'package:nexora_tutor/features/payments/domain/repositories/payment_repository.dart';
 
 class GetAdmissions {
   const GetAdmissions(this._repository);

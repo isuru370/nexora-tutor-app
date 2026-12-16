@@ -2,11 +2,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/di/injection.dart';
-import '../../../../core/error/failure.dart';
-import '../../../../core/widgets/brand_header.dart';
-import '../../../auth/domain/usecases/auth_usecases.dart';
-import '../../../auth/presentation/bloc/auth_cubit.dart';
+import 'package:nexora_tutor/features/profile/domain/usecases/profile_usecases.dart';
+import 'package:nexora_tutor/core/di/injection.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/core/widgets/brand_header.dart';
+import 'package:nexora_tutor/features/auth/presentation/bloc/auth_cubit.dart';
 
 /// Send a 6-digit code to the tutor's email and check it.
 class EmailVerifyPage extends StatefulWidget {

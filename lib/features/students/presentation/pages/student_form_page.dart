@@ -4,16 +4,17 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/di/injection.dart';
-import '../../../../core/error/failure.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/uuid.dart';
-import '../../../../core/widgets/brand_header.dart';
-import '../../../enrollments/presentation/pages/add_to_class_page.dart';
-import '../../../payments/presentation/widgets/admission_popup.dart';
-import '../../domain/entities/student.dart';
-import '../../domain/usecases/student_usecases.dart';
-import 'card_scanner_page.dart';
+import 'package:nexora_tutor/features/students/presentation/widgets/student_photo_picker.dart';
+import 'package:nexora_tutor/core/di/injection.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/core/utils/uuid.dart';
+import 'package:nexora_tutor/core/widgets/brand_header.dart';
+import 'package:nexora_tutor/features/enrollments/presentation/pages/add_to_class_page.dart';
+import 'package:nexora_tutor/features/payments/presentation/widgets/admission_popup.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
+import 'package:nexora_tutor/features/students/domain/usecases/student_usecases.dart';
+import 'package:nexora_tutor/features/students/presentation/pages/card_scanner_page.dart';
 
 /// Quick add on the phone: card, name, photo (optional), grade, gender,
 /// parent mobile. Every other detail is added on the web.
@@ -186,34 +187,7 @@ class _StudentFormPageState extends State<StudentFormPage> {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: [
           // Photo (optional)
-          Center(
-            child: GestureDetector(
-              onTap: _pickPhoto,
-              child: Stack(
-                children: [
-                  ClipOval(
-                    child: Container(
-                      width: 112,
-                      height: 112,
-                      color: AppColors.cyanLight,
-                      child: _photo == null
-                          ? const Icon(Icons.person_outline, size: 56, color: AppColors.cyanDark)
-                          : Image.memory(base64Decode(_photo!), fit: BoxFit.cover),
-                    ),
-                  ),
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: const BoxDecoration(color: AppColors.navy, shape: BoxShape.circle),
-                      child: const Icon(Icons.photo_camera, size: 18, color: Colors.white),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          StudentPhotoPicker(photo: _photo, onTap: _pickPhoto),
           const SizedBox(height: 6),
           const Center(child: Text('Photo (optional)', style: TextStyle(color: AppColors.muted, fontSize: 12))),
           const SizedBox(height: 20),

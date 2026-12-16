@@ -1,4 +1,4 @@
-import '../../domain/entities/tutor_class.dart';
+import 'package:nexora_tutor/features/classes/data/models/tutor_class.dart';
 
 /// JSON <-> TutorClass.
 ///

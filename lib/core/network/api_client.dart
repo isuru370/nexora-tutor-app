@@ -4,8 +4,8 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
-import '../config/api_config.dart';
-import '../storage/token_storage.dart';
+import 'package:nexora_tutor/core/config/api_config.dart';
+import 'package:nexora_tutor/core/storage/token_storage.dart';
 
 /// An error the screens can show as it is.
 class ApiException implements Exception {

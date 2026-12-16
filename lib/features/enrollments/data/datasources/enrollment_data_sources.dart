@@ -1,7 +1,7 @@
-import '../../../../core/network/api_client.dart';
-import '../../../../core/storage/local_cache.dart';
-import '../../domain/entities/enrollment.dart';
-import '../models/enrollment_model.dart';
+import 'package:nexora_tutor/core/network/api_client.dart';
+import 'package:nexora_tutor/core/storage/local_cache.dart';
+import 'package:nexora_tutor/features/enrollments/data/models/enrollment.dart';
+import 'package:nexora_tutor/features/enrollments/data/models/enrollment_model.dart';
 
 /// /api/v1/enrollments (server: EnrollmentController). Throws ApiException.
 class EnrollmentRemoteDataSource {

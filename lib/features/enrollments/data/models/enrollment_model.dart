@@ -1,4 +1,4 @@
-import '../../domain/entities/enrollment.dart';
+import 'package:nexora_tutor/features/enrollments/data/models/enrollment.dart';
 
 class EnrollmentModel {
   EnrollmentModel._();

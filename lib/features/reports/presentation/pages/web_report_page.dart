@@ -4,11 +4,11 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-import '../../../../core/config/api_config.dart';
-import '../../../../core/files/report_files.dart';
-import '../../../../core/di/injection.dart';
-import '../../../../core/network/api_client.dart';
-import '../../../../core/theme/app_theme.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/features/reports/domain/usecases/reports_usecases.dart';
+import 'package:nexora_tutor/core/files/report_files.dart';
+import 'package:nexora_tutor/core/di/injection.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
 
 /// A web report inside the app. The server gives a link that logs in once
 /// (POST /web-link); the page opens without the web sidebar. Needs internet.
@@ -40,8 +40,7 @@ class _WebReportPageState extends State<WebReportPage> {
   Future<void> _open() async {
     setState(() => (_error = null, _web = null));
     try {
-      final json = await sl<ApiClient>().post('/web-link', {'to': widget.path});
-      final url = '${ApiConfig.baseUrl}${json['path']}';
+      final url = await sl<GetWebReportUrl>()(widget.path);
       final web = WebViewController()
         ..setJavaScriptMode(JavaScriptMode.unrestricted)
         ..setBackgroundColor(AppColors.background)
@@ -55,10 +54,8 @@ class _WebReportPageState extends State<WebReportPage> {
         ))
         ..loadRequest(Uri.parse(url));
       if (mounted) setState(() => _web = web);
-    } on ApiException catch (e) {
-      if (mounted) {
-        setState(() => _error = e.statusCode == null ? 'Reports need the internet. Connect and try again.' : e.message);
-      }
+    } on Failure catch (e) {
+      if (mounted) setState(() => _error = e.message);
     }
   }
 
@@ -89,15 +86,12 @@ class _WebReportPageState extends State<WebReportPage> {
         step = 'Making the PDF';
         _stepTo('$step…');
       }
-      final f = await sl<ApiClient>().download('/reports/file?format=$format&to=${Uri.encodeQueryComponent(page)}');
-      debugPrint('REPORT FILE: got ${f.bytes.length} bytes');
-
       // The server sends the finished file (PDF made there with Chrome)
+      final f = await sl<GetReportFile>()(page, format, fallbackName: safeFileName(widget.title));
+      debugPrint('REPORT FILE: got ${f.bytes.length} bytes');
       final bytes = f.bytes;
-      final name = RegExp(r'filename="?([^";]+)"?').firstMatch(f.headers['content-disposition'] ?? '')?.group(1) ??
-          f.headers['x-file-name'] ??
-          '${safeFileName(widget.title)}.$format';
-      final mime = format == 'xlsx' ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'application/pdf';
+      final name = f.name;
+      final mime = f.mime;
 
       step = action == 'save' ? 'Opening print' : 'Opening share';
       _stepTo('$step…');
@@ -108,8 +102,8 @@ class _WebReportPageState extends State<WebReportPage> {
       } else {
         await shareFile(bytes, name, mime, text: widget.title);
       }
-    } on ApiException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.statusCode == null ? 'Needs the internet. ${e.message}' : e.message)));
+    } on Failure catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
     } on TimeoutException {
       messenger.showSnackBar(SnackBar(content: Text('$step took too long. Please try again.')));
     } catch (e) {

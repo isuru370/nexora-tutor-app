@@ -6,7 +6,7 @@ import 'package:nexora_tutor/features/students/data/datasources/student_local_da
 import 'package:nexora_tutor/features/students/data/datasources/student_remote_data_source.dart';
 import 'package:nexora_tutor/features/students/data/models/student_model.dart';
 import 'package:nexora_tutor/features/students/data/repositories/student_repository_impl.dart';
-import 'package:nexora_tutor/features/students/domain/entities/student.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
 import 'package:nexora_tutor/features/students/domain/usecases/student_usecases.dart';
 import 'package:nexora_tutor/features/students/presentation/bloc/students_cubit.dart';
 

@@ -1,13 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/di/injection.dart';
-import '../../../../core/error/failure.dart';
-import '../../../../core/utils/phone.dart';
-import '../../../../core/widgets/brand_header.dart';
-import '../../../auth/domain/entities/session.dart';
-import '../../../auth/domain/usecases/auth_usecases.dart';
-import '../../../auth/presentation/bloc/auth_cubit.dart';
+import 'package:nexora_tutor/core/di/injection.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/core/utils/phone.dart';
+import 'package:nexora_tutor/core/widgets/brand_header.dart';
+import 'package:nexora_tutor/features/auth/data/models/session.dart';
+import 'package:nexora_tutor/features/auth/domain/usecases/auth_usecases.dart';
+import 'package:nexora_tutor/features/auth/presentation/bloc/auth_cubit.dart';
 
 /// First login: the phone is verified, now the name.
 class RegisterPage extends StatefulWidget {

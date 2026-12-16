@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nexora_tutor/core/error/failure.dart';
 import 'package:nexora_tutor/core/network/api_client.dart';
-import 'package:nexora_tutor/features/classes/domain/entities/tutor_class.dart';
+import 'package:nexora_tutor/features/classes/data/models/tutor_class.dart';
 import 'package:nexora_tutor/features/enrollments/data/datasources/enrollment_data_sources.dart';
 import 'package:nexora_tutor/features/enrollments/data/models/enrollment_model.dart';
 import 'package:nexora_tutor/features/enrollments/data/repositories/enrollment_repository_impl.dart';
-import 'package:nexora_tutor/features/enrollments/domain/entities/enrollment.dart';
+import 'package:nexora_tutor/features/enrollments/data/models/enrollment.dart';
 import 'package:nexora_tutor/features/enrollments/domain/usecases/enrollment_usecases.dart';
-import 'package:nexora_tutor/features/students/domain/entities/student.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
 
 class FakeRemote implements EnrollmentRemoteDataSource {
   bool online = true;

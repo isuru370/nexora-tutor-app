@@ -1,8 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nexora_tutor/features/profile/domain/usecases/profile_usecases.dart';
+import 'package:nexora_tutor/features/profile/domain/repositories/profile_repository.dart';
+import 'package:nexora_tutor/features/sms_sender/domain/usecases/sms_sender_usecases.dart';
+import 'package:nexora_tutor/features/sms_sender/domain/repositories/sms_sender_repository.dart';
+import 'package:nexora_tutor/features/settings/domain/usecases/settings_usecases.dart';
+import 'package:nexora_tutor/features/settings/domain/repositories/settings_repository.dart';
 import 'package:nexora_tutor/core/error/failure.dart';
-import 'package:nexora_tutor/features/auth/domain/entities/otp_sent.dart';
-import 'package:nexora_tutor/features/auth/domain/entities/profile_form.dart';
-import 'package:nexora_tutor/features/auth/domain/entities/session.dart';
+import 'package:nexora_tutor/features/auth/data/models/otp_sent.dart';
+import 'package:nexora_tutor/features/profile/data/models/profile_form.dart';
+import 'package:nexora_tutor/features/auth/data/models/session.dart';
 import 'package:nexora_tutor/features/auth/domain/repositories/auth_repository.dart';
 import 'package:nexora_tutor/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:nexora_tutor/features/auth/presentation/bloc/auth_cubit.dart';
@@ -16,7 +22,7 @@ const _session = Session(
 
 const _offline = Failure('No internet connection.', type: FailureType.network);
 
-class FakeAuthRepository implements AuthRepository {
+class FakeAuthRepository implements AuthRepository, ProfileRepository, SmsSenderRepository, SettingsRepository {
   bool token = false;
   Session? saved;
   Failure? meError;

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_theme.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
 
 /// Logo + title + subtitle at the top of the login / onboarding screens.
 class BrandHeader extends StatelessWidget {

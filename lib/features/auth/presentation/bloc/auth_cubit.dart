@@ -1,9 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/error/failure.dart';
-import '../../domain/entities/session.dart';
-import '../../domain/usecases/auth_usecases.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/features/auth/data/models/session.dart';
+import 'package:nexora_tutor/features/auth/domain/usecases/auth_usecases.dart';
 
 enum AuthStatus {
   /// Checking the saved login (splash)

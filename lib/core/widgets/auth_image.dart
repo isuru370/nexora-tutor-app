@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../di/injection.dart';
-import '../storage/token_storage.dart';
+import 'package:nexora_tutor/core/di/injection.dart';
+import 'package:nexora_tutor/core/storage/token_storage.dart';
 
 /// An image from our server (needs the login token), a fresh pick from the
 /// phone (base64), or [placeholder] when there is none.

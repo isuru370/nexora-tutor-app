@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nexora_tutor/core/error/failure.dart';
-import 'package:nexora_tutor/features/schedule/data/schedule_repository_impl.dart';
-import 'package:nexora_tutor/features/schedule/domain/schedule.dart';
+import 'package:nexora_tutor/features/schedule/data/models/class_day.dart';
+import 'package:nexora_tutor/features/schedule/domain/repositories/schedule_repository.dart';
+import 'package:nexora_tutor/features/schedule/domain/usecases/schedule_rules.dart';
+import 'package:nexora_tutor/features/schedule/domain/usecases/schedule_usecases.dart';
 
 void main() {
   final today = DateTime(2026, 12, 14, 15);
@@ -20,7 +22,7 @@ void main() {
   });
 
   test('reads a class day from the server', () {
-    final day = ScheduleRepositoryImpl.fromJson({
+    final day = ClassDayModel.fromJson({
       'id': 3, 'class_id': 1, 'class_name': 'Grade 11 Maths', 'category_id': 2, 'category_name': 'Theory',
       'date': '2027-01-09', 'start_time': '08:00', 'end_time': '10:00', 'hall': 'Hall B',
       'status': 'cancelled', 'note': 'Poya day', 'is_extra': false, 'editable': true,

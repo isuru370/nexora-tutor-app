@@ -1,9 +1,9 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_theme.dart';
-import '../../../fees/domain/fees.dart';
-import '../../domain/entities/receipt.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/features/fees/data/models/student_fees.dart';
+import 'package:nexora_tutor/features/payments/data/models/receipt.dart';
 
 final _rs = NumberFormat('#,##0.00');
 

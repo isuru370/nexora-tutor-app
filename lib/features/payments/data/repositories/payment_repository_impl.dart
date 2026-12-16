@@ -1,12 +1,12 @@
-import '../../../../core/error/failure.dart';
-import '../../../../core/network/api_client.dart';
-import '../../../../core/utils/uuid.dart';
-import '../../../students/domain/entities/student.dart';
-import '../../domain/entities/admission.dart';
-import '../../domain/entities/receipt.dart';
-import '../../domain/repositories/payment_repository.dart';
-import '../datasources/payment_local_data_source.dart';
-import '../datasources/payment_remote_data_source.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/core/network/api_client.dart';
+import 'package:nexora_tutor/core/utils/uuid.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
+import 'package:nexora_tutor/features/payments/data/models/admission.dart';
+import 'package:nexora_tutor/features/payments/data/models/receipt.dart';
+import 'package:nexora_tutor/features/payments/domain/repositories/payment_repository.dart';
+import 'package:nexora_tutor/features/payments/data/datasources/payment_local_data_source.dart';
+import 'package:nexora_tutor/features/payments/data/datasources/payment_remote_data_source.dart';
 
 /// Online first; without internet the admissions come from the phone and
 /// a receipt gets an OFF number until the server gives it an RCE number.

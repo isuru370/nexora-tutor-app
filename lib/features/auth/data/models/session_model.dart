@@ -1,4 +1,4 @@
-import '../../domain/entities/session.dart';
+import 'package:nexora_tutor/features/auth/data/models/session.dart';
 
 /// JSON <-> [Session] (server responses and the offline copy on the phone).
 class SessionModel extends Session {

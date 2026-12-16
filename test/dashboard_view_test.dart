@@ -1,15 +1,17 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nexora_tutor/features/dashboard/data/datasources/dashboard_remote_data_source.dart';
+import 'package:nexora_tutor/features/dashboard/data/datasources/dashboard_local_data_source.dart';
 import 'package:nexora_tutor/core/di/injection.dart';
 import 'package:nexora_tutor/core/theme/app_theme.dart';
-import 'package:nexora_tutor/features/auth/domain/entities/session.dart';
+import 'package:nexora_tutor/features/auth/data/models/session.dart';
 import 'package:nexora_tutor/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:nexora_tutor/features/auth/presentation/bloc/auth_cubit.dart';
 import 'package:nexora_tutor/features/classes/domain/usecases/class_usecases.dart';
 import 'package:nexora_tutor/features/classes/presentation/bloc/classes_cubit.dart';
-import 'package:nexora_tutor/features/dashboard/data/dashboard_repository_impl.dart';
-import 'package:nexora_tutor/features/dashboard/domain/dashboard.dart';
+import 'package:nexora_tutor/features/dashboard/data/repositories/dashboard_repository_impl.dart';
+import 'package:nexora_tutor/features/dashboard/domain/usecases/dashboard_usecases.dart';
 import 'package:nexora_tutor/features/dashboard/presentation/pages/dashboard_view.dart';
 import 'package:nexora_tutor/features/students/domain/usecases/student_usecases.dart';
 import 'package:nexora_tutor/features/students/presentation/bloc/students_cubit.dart';
@@ -49,7 +51,7 @@ const _session = Session(
 void main() {
   testWidgets('dashboard with the server numbers fits on a phone (no overflow)', (tester) async {
     await sl.reset();
-    sl.registerLazySingleton(() => GetDashboard(DashboardRepositoryImpl(api: DashApi(), cache: MemoryCache())));
+    sl.registerLazySingleton(() => GetDashboard(DashboardRepositoryImpl(remote: DashboardRemoteDataSource(DashApi()), local: DashboardLocalDataSource(MemoryCache()))));
     tester.view.physicalSize = const Size(390 * 3, 2600 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);

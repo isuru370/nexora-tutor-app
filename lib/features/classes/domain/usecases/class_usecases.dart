@@ -1,7 +1,7 @@
-import '../../../../core/error/failure.dart';
-import '../entities/category_type.dart';
-import '../entities/tutor_class.dart';
-import '../repositories/class_repository.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/features/classes/data/models/category_type.dart';
+import 'package:nexora_tutor/features/classes/data/models/tutor_class.dart';
+import 'package:nexora_tutor/features/classes/domain/repositories/class_repository.dart';
 
 class GetClasses {
   const GetClasses(this._repository);

@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nexora_tutor/features/dashboard/presentation/widgets/dashboard_today.dart';
+import 'package:nexora_tutor/features/dashboard/data/datasources/dashboard_remote_data_source.dart';
+import 'package:nexora_tutor/features/dashboard/data/datasources/dashboard_local_data_source.dart';
 import 'package:nexora_tutor/core/error/failure.dart';
 import 'package:nexora_tutor/core/network/api_client.dart';
-import 'package:nexora_tutor/features/classes/domain/entities/tutor_class.dart';
-import 'package:nexora_tutor/features/dashboard/data/dashboard_repository_impl.dart';
-import 'package:nexora_tutor/features/dashboard/domain/dashboard.dart';
-import 'package:nexora_tutor/features/dashboard/presentation/pages/dashboard_view.dart';
+import 'package:nexora_tutor/features/classes/data/models/tutor_class.dart';
+import 'package:nexora_tutor/features/dashboard/data/repositories/dashboard_repository_impl.dart';
+import 'package:nexora_tutor/features/dashboard/domain/usecases/dashboard_usecases.dart';
 import 'attendance_test.dart' show MemoryCache;
 
 class DashApi implements ApiClient {
@@ -126,7 +128,7 @@ void main() {
 
     setUp(() {
       api = DashApi();
-      repo = DashboardRepositoryImpl(api: api, cache: MemoryCache());
+      repo = DashboardRepositoryImpl(remote: DashboardRemoteDataSource(api), local: DashboardLocalDataSource(MemoryCache()));
     });
 
     test('online: the web numbers', () async {

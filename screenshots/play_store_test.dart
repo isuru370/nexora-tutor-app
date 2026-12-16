@@ -17,7 +17,7 @@ import 'package:nexora_tutor/core/storage/local_cache.dart';
 import 'package:nexora_tutor/core/theme/app_theme.dart';
 import 'package:nexora_tutor/features/attendance/presentation/pages/attendance_page.dart';
 import 'package:nexora_tutor/features/auth/data/models/session_model.dart';
-import 'package:nexora_tutor/features/auth/domain/entities/session.dart';
+import 'package:nexora_tutor/features/auth/data/models/session.dart';
 import 'package:nexora_tutor/features/auth/presentation/bloc/auth_cubit.dart';
 import 'package:nexora_tutor/features/classes/presentation/bloc/classes_cubit.dart';
 import 'package:nexora_tutor/features/students/presentation/bloc/students_cubit.dart';

@@ -1,6 +1,6 @@
-import '../../../../core/network/api_client.dart';
-import '../../domain/entities/student.dart';
-import '../models/student_model.dart';
+import 'package:nexora_tutor/core/network/api_client.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
+import 'package:nexora_tutor/features/students/data/models/student_model.dart';
 
 /// /api/v1/students (server: Api\V1\StudentController). Throws ApiException.
 class StudentRemoteDataSource {

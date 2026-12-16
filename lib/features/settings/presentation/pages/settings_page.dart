@@ -1,14 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/di/injection.dart';
-import '../../../../core/error/failure.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/voice/attendance_voice.dart';
-import '../../../auth/domain/entities/session.dart';
-import '../../../auth/domain/usecases/auth_usecases.dart';
-import '../../../auth/presentation/bloc/auth_cubit.dart';
-import '../../../sms_sender/presentation/pages/sms_sender_page.dart';
+import 'package:nexora_tutor/features/settings/domain/usecases/settings_usecases.dart';
+import 'package:nexora_tutor/core/di/injection.dart';
+import 'package:nexora_tutor/core/error/failure.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/core/voice/attendance_voice.dart';
+import 'package:nexora_tutor/features/auth/data/models/session.dart';
+import 'package:nexora_tutor/features/auth/presentation/bloc/auth_cubit.dart';
+import 'package:nexora_tutor/features/sms_sender/presentation/pages/sms_sender_page.dart';
+import 'package:nexora_tutor/features/settings/presentation/widgets/settings_widgets.dart';
 
 /// Tutor settings (same as the old system):
 ///   Attendance time, Voice (this phone), SMS to parents, Print receipts.
@@ -106,7 +107,7 @@ class _SettingsPageState extends State<SettingsPage> {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
           // ---------------- Attendance ----------------
-          const _Heading('Attendance'),
+          const SettingsHeading('Attendance'),
           Card(
             child: Column(
               children: [
@@ -143,11 +144,11 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
           if (!s.attendanceNoTimeLimit)
-            _Hint('Example: a 4:00 PM - 6:00 PM class opens at '
+            SettingsHint('Example: a 4:00 PM - 6:00 PM class opens at '
                 '${_exampleOpen(s)} and closes at ${_exampleClose(s)}.'),
 
           // ---------------- Students ----------------
-          const _Heading('Students'),
+          const SettingsHeading('Students'),
           Card(
             child: SwitchListTile(
               value: s.autoInactive,
@@ -160,7 +161,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
 
           // ---------------- Voice ----------------
-          const _Heading('Voice'),
+          const SettingsHeading('Voice'),
           Card(
             child: Column(
               children: [
@@ -217,10 +218,10 @@ class _SettingsPageState extends State<SettingsPage> {
               ],
             ),
           ),
-          const _Hint('Voice settings are for this phone only.'),
+          const SettingsHint('Voice settings are for this phone only.'),
 
           // ---------------- SMS ----------------
-          const _Heading('SMS to parents'),
+          const SettingsHeading('SMS to parents'),
           Card(
             child: Column(
               children: [
@@ -249,12 +250,12 @@ class _SettingsPageState extends State<SettingsPage> {
               ],
             ),
           ),
-          _Hint(hasSender
+          SettingsHint(hasSender
               ? 'Sent in your name: ${tenant.smsSenderName}'
               : 'Locked: you need an approved SMS Sender ID.'),
 
           // ---------------- Print ----------------
-          const _Heading('Receipts'),
+          const SettingsHeading('Receipts'),
           Card(
             child: SwitchListTile(
               value: s.printReceipts,
@@ -264,7 +265,7 @@ class _SettingsPageState extends State<SettingsPage> {
               subtitle: const Text('ON: every receipt prints on the Bluetooth printer.'),
             ),
           ),
-          const _Hint('Changing these settings (except voice) needs internet.'),
+          const SettingsHint('Changing these settings (except voice) needs internet.'),
         ],
       ),
     );
@@ -297,26 +298,3 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 }
 
-class _Heading extends StatelessWidget {
-  const _Heading(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 16, bottom: 8),
-        child: Text(text, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy)),
-      );
-}
-
-class _Hint extends StatelessWidget {
-  const _Hint(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 6),
-        child: Text(text, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-      );
-}

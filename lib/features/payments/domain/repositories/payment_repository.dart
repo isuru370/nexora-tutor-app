@@ -1,6 +1,6 @@
-import '../../../students/domain/entities/student.dart';
-import '../entities/admission.dart';
-import '../entities/receipt.dart';
+import 'package:nexora_tutor/features/students/data/models/student.dart';
+import 'package:nexora_tutor/features/payments/data/models/admission.dart';
+import 'package:nexora_tutor/features/payments/data/models/receipt.dart';
 
 abstract class PaymentRepository {
   /// All admission items (offline: the last copy)

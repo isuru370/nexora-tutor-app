@@ -5,8 +5,8 @@ import 'package:nexora_tutor/features/classes/data/datasources/class_local_data_
 import 'package:nexora_tutor/features/classes/data/datasources/class_remote_data_source.dart';
 import 'package:nexora_tutor/features/classes/data/models/tutor_class_model.dart';
 import 'package:nexora_tutor/features/classes/data/repositories/class_repository_impl.dart';
-import 'package:nexora_tutor/features/classes/domain/entities/category_type.dart';
-import 'package:nexora_tutor/features/classes/domain/entities/tutor_class.dart';
+import 'package:nexora_tutor/features/classes/data/models/category_type.dart';
+import 'package:nexora_tutor/features/classes/data/models/tutor_class.dart';
 import 'package:nexora_tutor/features/classes/domain/usecases/class_usecases.dart';
 import 'package:nexora_tutor/features/classes/presentation/bloc/classes_cubit.dart';
 

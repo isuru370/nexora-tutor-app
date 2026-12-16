@@ -1,8 +1,8 @@
-import '../../../../core/storage/app_preferences.dart';
-import '../../../../core/storage/local_cache.dart';
-import '../../domain/entities/admission.dart';
-import '../../domain/entities/receipt.dart';
-import '../models/payment_models.dart';
+import 'package:nexora_tutor/core/storage/app_preferences.dart';
+import 'package:nexora_tutor/core/storage/local_cache.dart';
+import 'package:nexora_tutor/features/payments/data/models/admission.dart';
+import 'package:nexora_tutor/features/payments/data/models/receipt.dart';
+import 'package:nexora_tutor/features/payments/data/models/payment_models.dart';
 
 /// On the phone:
 ///  - admissions_cache   last admission list (for the popup offline)

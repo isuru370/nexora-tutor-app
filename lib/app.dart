@@ -1,16 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'core/theme/app_theme.dart';
-import 'core/widgets/brand_header.dart';
-import 'features/auth/presentation/bloc/auth_cubit.dart';
-import 'features/auth/presentation/pages/login_page.dart';
-import 'features/home/presentation/pages/home_page.dart';
-import 'features/intro/presentation/bloc/intro_cubit.dart';
-import 'features/intro/presentation/pages/intro_page.dart';
-import 'features/profile/presentation/pages/profile_page.dart';
-import 'features/profile/presentation/pages/register_page.dart';
-import 'features/profile/presentation/pages/waiting_page.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/core/widgets/brand_header.dart';
+import 'package:nexora_tutor/features/auth/presentation/bloc/auth_cubit.dart';
+import 'package:nexora_tutor/features/auth/presentation/pages/login_page.dart';
+import 'package:nexora_tutor/features/home/presentation/pages/home_page.dart';
+import 'package:nexora_tutor/features/intro/presentation/bloc/intro_cubit.dart';
+import 'package:nexora_tutor/features/intro/presentation/pages/intro_page.dart';
+import 'package:nexora_tutor/features/profile/presentation/pages/profile_page.dart';
+import 'package:nexora_tutor/features/profile/presentation/pages/register_page.dart';
+import 'package:nexora_tutor/features/profile/presentation/pages/waiting_page.dart';
 
 class NexoraTutorApp extends StatelessWidget {
   const NexoraTutorApp({super.key, required this.authCubit, required this.introCubit});

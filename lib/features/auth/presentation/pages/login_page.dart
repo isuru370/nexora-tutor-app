@@ -2,12 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/di/injection.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/phone.dart';
-import '../../../../core/widgets/brand_header.dart';
-import '../bloc/auth_cubit.dart';
-import '../bloc/login_cubit.dart';
+import 'package:nexora_tutor/core/di/injection.dart';
+import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/core/utils/phone.dart';
+import 'package:nexora_tutor/core/widgets/brand_header.dart';
+import 'package:nexora_tutor/features/auth/presentation/bloc/auth_cubit.dart';
+import 'package:nexora_tutor/features/auth/presentation/bloc/login_cubit.dart';
 
 /// Step 1: mobile number. Step 2: the code from the SMS.
 class LoginPage extends StatelessWidget {
