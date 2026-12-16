@@ -26,6 +26,7 @@ import 'package:nexora_tutor/features/fees/presentation/pages/class_fees_page.da
 import 'package:nexora_tutor/features/home/presentation/pages/home_page.dart';
 import 'package:nexora_tutor/features/reports/presentation/pages/class_report_page.dart';
 import 'package:nexora_tutor/features/schedule/presentation/pages/schedule_page.dart';
+import 'package:nexora_tutor/features/sms_sender/presentation/pages/sms_balance_page.dart';
 import 'package:nexora_tutor/features/students/data/models/student_model.dart';
 import 'package:nexora_tutor/features/students/presentation/pages/student_detail_page.dart';
 
@@ -43,6 +44,7 @@ class DemoApi implements ApiClient {
     final p = path.split('?').first;
     return switch (p) {
       '/me' => 'me',
+      '/me/sms' => 'sms',
       '/dashboard' => 'dashboard',
       '/classes' => 'classes',
       '/students' => 'students',
@@ -196,6 +198,7 @@ Future<void> start(WidgetTester tester, Widget Function() home) async {
   sl.registerLazySingleton<ApiClient>(() => DemoApi());
   sl.registerLazySingleton<LocalCache>(() => MemoryCache());
   session = SessionModel.fromJson(data('me'));
+  sl<AuthCubit>().loggedIn(session);
 
   await tester.pumpWidget(MultiBlocProvider(
     providers: [
@@ -291,5 +294,11 @@ void main() {
   testWidgets('schedule', (tester) async {
     await start(tester, () => const SchedulePage());
     await save(tester, '8-schedule');
+  });
+
+  testWidgets('sms balance', (tester) async {
+    await start(tester, () => const SmsBalancePage());
+    await tester.enterText(find.byType(TextField), '1000');
+    await save(tester, '9-sms-balance');
   });
 }

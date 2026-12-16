@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nexora_tutor/features/sms_sender/data/models/sms_balance.dart';
 import 'package:nexora_tutor/features/profile/domain/usecases/profile_usecases.dart';
 import 'package:nexora_tutor/features/profile/domain/repositories/profile_repository.dart';
 import 'package:nexora_tutor/features/sms_sender/domain/usecases/sms_sender_usecases.dart';
@@ -97,6 +98,12 @@ class FakeAuthRepository implements AuthRepository, ProfileRepository, SmsSender
 
   @override
   Future<Session> uploadSmsReceipt(String base64) async => _session;
+
+  @override
+  Future<SmsBalance> balance() => throw UnimplementedError();
+
+  @override
+  Future<SmsBalance> topUp(double amount, String base64) => throw UnimplementedError();
 
   @override
   Future<Session> saveSettings(Map<String, Object> changes) async => _session;
