@@ -2,6 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:nexora_tutor/features/dashboard/presentation/widgets/dashboard_sms.dart';
+import 'package:nexora_tutor/features/sms_sender/presentation/pages/sms_balance_page.dart';
 import 'package:nexora_tutor/core/di/injection.dart';
 import 'package:nexora_tutor/core/error/failure.dart';
 
@@ -97,6 +99,12 @@ class _DashboardViewState extends State<DashboardView> {
     }
     await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ClassFeesPage(student: student, pickUnpaid: true)));
     await _load();
+  }
+
+  Future<void> _topUp() async {
+    await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SmsBalancePage()));
+    // Back: the balance may have changed
+    if (mounted) _load();
   }
 
   @override
@@ -212,6 +220,13 @@ class _DashboardViewState extends State<DashboardView> {
             for (var i = 0; i < today.length; i++) DashTodayTile(item: today[i], isLast: i == today.length - 1, now: now),
 
           if (d != null) ...[
+            if (d.smsApproved) ...[
+              const SizedBox(height: 16),
+              DashSmsCard(
+                balance: d.smsBalance,
+                onTopUp: widget.session.user.isOwner ? _topUp : null,
+              ),
+            ],
             const SizedBox(height: 16),
             DashAttendanceCard(data: d),
             const SizedBox(height: 12),

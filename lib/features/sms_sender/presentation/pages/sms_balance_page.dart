@@ -65,7 +65,7 @@ class _SmsBalancePageState extends State<SmsBalancePage> {
       setState(() => (_sms = sms, _receipt = null));
       _amount.clear();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('රිසිට්පත Nexora ට යැව්වා. පරීක්ෂා කළාම SMS එකතු වෙනවා.')),
+        const SnackBar(content: Text('Receipt sent to Nexora. The SMS are added when it is checked.')),
       );
     } on Failure catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -101,7 +101,7 @@ class _SmsBalancePageState extends State<SmsBalancePage> {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(color: AppColors.navyLight, borderRadius: BorderRadius.circular(14)),
-                    child: const Text('Nexora ඔබේ රිසිට්පත පරීක්ෂා කරනවා. අනුමත කළාම SMS ශේෂයට එකතු වෙනවා.',
+                    child: const Text('Nexora is checking your receipt. The SMS are added when it is approved.',
                         style: TextStyle(color: AppColors.navy, fontWeight: FontWeight.w600)),
                   )
                 else

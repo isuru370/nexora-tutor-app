@@ -40,7 +40,7 @@ class SmsTopupForm extends StatelessWidget {
           children: [
             const Text('Top up', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.navy)),
             const SizedBox(height: 4),
-            const Text('1. පහත ගිණුමට ගෙවන්න. 2. ගෙවූ මුදල සහ රිසිට්පත යවන්න. Nexora පරීක්ෂා කළාම SMS එකතු වෙනවා.',
+            const Text('1. Pay to the account below. 2. Send the amount and the receipt. The SMS are added when Nexora checks it.',
                 style: TextStyle(fontSize: 13, color: AppColors.muted)),
             if ((bank.accountNumber ?? '').isNotEmpty) ...[
               const SizedBox(height: 12),
@@ -58,7 +58,7 @@ class SmsTopupForm extends StatelessWidget {
               controller: amount,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-              decoration: InputDecoration(labelText: 'ගෙවූ මුදල (රු.)', hintText: sms.min.toStringAsFixed(0), prefixText: 'Rs. '),
+              decoration: InputDecoration(labelText: 'Amount paid', hintText: sms.min.toStringAsFixed(0), prefixText: 'Rs. '),
             ),
             const SizedBox(height: 10),
             ValueListenableBuilder<TextEditingValue>(
@@ -72,7 +72,7 @@ class SmsTopupForm extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'ලැබෙන SMS: ${NumberFormat('#,##0').format(sms.smsFor(double.tryParse(value.text) ?? 0))}',
+                        'SMS you get: ${NumberFormat('#,##0').format(sms.smsFor(double.tryParse(value.text) ?? 0))}',
                         style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.success, fontSize: 16),
                       ),
                     ),
@@ -84,7 +84,7 @@ class SmsTopupForm extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: busy ? null : onPickReceipt,
               icon: Icon(receipt == null ? Icons.add_a_photo_outlined : Icons.check_circle, color: receipt == null ? null : AppColors.success),
-              label: Text(receipt == null ? 'රිසිට්පතේ ඡායාරූපය' : 'රිසිට්පත තෝරලා ✓ (වෙනස් කරන්න)'),
+              label: Text(receipt == null ? 'Receipt photo' : 'Receipt added ✓ (change)'),
             ),
             if (receipt != null) ...[
               const SizedBox(height: 8),
@@ -94,7 +94,7 @@ class SmsTopupForm extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 12),
-            LoadingButton(label: 'රිසිට්පත යවන්න', loading: busy, onPressed: onSend),
+            LoadingButton(label: 'Send the receipt', loading: busy, onPressed: onSend),
           ],
         ),
       ),

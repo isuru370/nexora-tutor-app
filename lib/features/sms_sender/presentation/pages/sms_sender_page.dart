@@ -106,7 +106,7 @@ class _SmsSenderPageState extends State<SmsSenderPage> {
             FilledButton.icon(
               onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SmsBalancePage())),
               icon: const Icon(Icons.account_balance_wallet_outlined),
-              label: Text('SMS ${tenant.smsBalance} ක් ඉතුරුයි · Top up'),
+              label: Text('SMS left: ${tenant.smsBalance} · Top up'),
             ),
           ],
           if (_error != null) ...[

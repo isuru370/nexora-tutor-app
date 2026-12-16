@@ -19,7 +19,7 @@ class SmsHistoryList extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (sms.topups.isNotEmpty) ...[
-          const Text('ඔබේ top-ups', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.navy)),
+          const Text('Your top-ups', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.navy)),
           for (final t in sms.topups)
             ListTile(
               contentPadding: EdgeInsets.zero,

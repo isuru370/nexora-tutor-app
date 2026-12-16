@@ -97,6 +97,9 @@ void main() {
     expect(find.text('2 admissions not paid'), findsOneWidget);
     expect(find.text('Birthday today 🎉'), findsOneWidget);
     expect(find.text('Latest receipts'), findsOneWidget);
+    expect(find.text('SMS left'), findsOneWidget);
+    expect(find.text('1,399'), findsOneWidget);
+    expect(find.text('Top up →'), findsOneWidget);
     await sl.reset();
   });
 }
