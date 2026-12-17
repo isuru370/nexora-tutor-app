@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nexora_tutor/core/di/injection.dart';
 import 'package:nexora_tutor/core/theme/app_theme.dart';
-import 'package:nexora_tutor/features/students/data/models/student.dart';
 import 'package:nexora_tutor/features/students/data/repositories/student_repository_impl.dart';
 import 'package:nexora_tutor/features/students/domain/usecases/student_usecases.dart';
 import 'package:nexora_tutor/features/students/presentation/pages/student_detail_page.dart';
