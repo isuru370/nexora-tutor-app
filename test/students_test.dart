@@ -7,6 +7,7 @@ import 'package:nexora_tutor/features/students/data/datasources/student_remote_d
 import 'package:nexora_tutor/features/students/data/models/student_model.dart';
 import 'package:nexora_tutor/features/students/data/repositories/student_repository_impl.dart';
 import 'package:nexora_tutor/features/students/data/models/student.dart';
+import 'package:nexora_tutor/features/students/data/models/student_edit.dart';
 import 'package:nexora_tutor/features/students/domain/usecases/student_usecases.dart';
 import 'package:nexora_tutor/features/students/presentation/bloc/students_cubit.dart';
 
@@ -43,6 +44,16 @@ class FakeRemote implements StudentRemoteDataSource {
       inactiveReason: active ? null : 'manual', inactiveAt: active ? null : DateTime(2027, 1, 1),
     );
     return saved[i];
+  }
+
+  @override
+  Future<Student> update(int studentId, Map<String, dynamic> body) async {
+    if (offline) throw ApiException('No internet connection.');
+    sentBodies.add(body);
+    final i = saved.indexWhere((s) => s.id == studentId);
+    final updated = StudentModel.fromJson({...StudentModel.toJson(saved[i]), ...body, 'is_synced': true});
+    saved[i] = updated;
+    return updated;
   }
 
   @override
@@ -215,5 +226,51 @@ void main() {
     final json = StudentModel.toJson(off);
     expect(StudentModel.fromJson(json).isActive, isFalse);
     expect(StudentModel.fromJson({'id': 1, 'card_number': 'ST1', 'initial_name': 'A', 'guardian_mobile': '94771111111'}).isActive, isTrue);
+  });
+
+  test('edit a student: checked on the phone, saved on the server, needs internet', () async {
+    final remote = FakeRemote();
+    final local = FakeLocal();
+    final repo = StudentRepositoryImpl(remote: remote, local: local);
+    final update = UpdateStudent(repo);
+    final student = await AddStudent(repo)(draft());
+
+    StudentEdit edit({String name = 'S. K. Perera', String mobile = '0712223333', String? wa}) => StudentEdit(
+          initialName: name,
+          gender: Gender.male,
+          guardianMobile: mobile,
+          fullName: ' Sandun Kumara Perera ',
+          grade: '10',
+          school: '',
+          whatsappMobile: wa,
+          birthday: DateTime(2011, 5, 4),
+          address: 'Mirigama',
+        );
+
+    await expectLater(update(student, edit(name: ' ')), throwsA(isA<Failure>()));
+    await expectLater(update(student, edit(mobile: '123')), throwsA(isA<Failure>()));
+    await expectLater(update(student, edit(wa: '99')), throwsA(isA<Failure>()));
+    await expectLater(update(draft(card: 'X'), edit()), throwsA(isA<Failure>())); // not sent yet
+
+    final saved = await update(student, edit(wa: '077 444 5555'));
+    final body = remote.sentBodies.last;
+    expect(body['guardian_mobile'], '94712223333');
+    expect(body['whatsapp_mobile'], '94774445555');
+    expect(body['full_name'], 'Sandun Kumara Perera');
+    expect(body['school'], isNull);
+    expect(body['birthday'], '2011-05-04');
+    expect(body.containsKey('card_number'), isFalse);
+    expect(saved.cardNumber, student.cardNumber);
+    expect(saved.initialName, 'S. K. Perera');
+    expect(saved.gender, Gender.male);
+    expect(saved.birthday, DateTime(2011, 5, 4));
+    expect(saved.address, 'Mirigama');
+    expect(local.cache.first.initialName, 'S. K. Perera');
+
+    remote.offline = true;
+    await expectLater(
+      update(saved, edit()),
+      throwsA(isA<Failure>().having((f) => f.type, 'type', FailureType.network)),
+    );
   });
 }

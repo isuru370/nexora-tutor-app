@@ -12,6 +12,7 @@ import 'package:nexora_tutor/features/payments/presentation/pages/receipt_page.d
 import 'package:nexora_tutor/features/payments/presentation/widgets/admission_popup.dart';
 import 'package:nexora_tutor/features/students/data/models/student.dart';
 import 'package:nexora_tutor/features/students/domain/usecases/student_usecases.dart';
+import 'package:nexora_tutor/features/students/presentation/pages/student_edit_page.dart';
 import 'package:nexora_tutor/features/students/presentation/widgets/student_avatar.dart';
 
 /// A student, with "Replace card" for a lost card.
@@ -41,6 +42,16 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
       _student = updated;
       _changed = true;
     });
+  }
+
+  /// Edit the details (needs internet)
+  Future<void> _edit() async {
+    final saved = await Navigator.push<Student>(
+      context,
+      MaterialPageRoute(builder: (_) => StudentEditPage(student: _student)),
+    );
+    if (saved == null || !mounted) return;
+    setState(() => (_student = saved, _changed = true));
   }
 
   /// Make active / inactive (never deleted)
@@ -84,7 +95,18 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
         if (!didPop) Navigator.pop(context, _changed ? _student : null);
       },
       child: Scaffold(
-        appBar: AppBar(title: const Text('Student')),
+        appBar: AppBar(
+          title: const Text('Student'),
+          actions: [
+            if (s.isSynced && s.id != null)
+              IconButton(
+                key: const Key('edit-student'),
+                tooltip: 'Edit',
+                onPressed: _busy ? null : _edit,
+                icon: const Icon(Icons.edit_outlined),
+              ),
+          ],
+        ),
         body: ListView(
           padding: const EdgeInsets.all(20),
           children: [
@@ -132,6 +154,9 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
             _Row('Parent mobile', Phone.display(s.guardianMobile)),
             if (s.fullName != null && s.fullName!.isNotEmpty) _Row('Full name', s.fullName!),
             if (s.school != null && s.school!.isNotEmpty) _Row('School', s.school!),
+            if (s.whatsappMobile != null && s.whatsappMobile!.isNotEmpty) _Row('WhatsApp', Phone.display(s.whatsappMobile!)),
+            if (s.birthday != null) _Row('Birthday', s.birthday!.toIso8601String().substring(0, 10)),
+            if (s.address != null && s.address!.isNotEmpty) _Row('Address', s.address!),
             if (!s.isSynced) ...[
               const SizedBox(height: 12),
               const Text(
@@ -193,12 +218,6 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                 style: TextButton.styleFrom(foregroundColor: AppColors.muted),
               ),
             ],
-            const SizedBox(height: 8),
-            const Text(
-              'Other details are changed on the web.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: AppColors.muted),
-            ),
           ],
         ),
       ),
