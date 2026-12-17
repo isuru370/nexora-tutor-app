@@ -22,6 +22,9 @@ class StudentModel {
         isActive: json['is_active'] != false,
         inactiveAt: DateTime.tryParse((json['inactive_at'] ?? '').toString())?.toLocal(),
         inactiveReason: json['inactive_reason'] as String?,
+        birthday: DateTime.tryParse((json['birthday'] ?? '').toString()),
+        whatsappMobile: json['whatsapp_mobile'] as String?,
+        address: json['address'] as String?,
       );
 
   static Map<String, dynamic> toJson(Student s) => {
@@ -40,6 +43,9 @@ class StudentModel {
         'is_active': s.isActive,
         'inactive_at': s.inactiveAt?.toUtc().toIso8601String(),
         'inactive_reason': s.inactiveReason,
+        'birthday': s.birthday?.toIso8601String().substring(0, 10),
+        'whatsapp_mobile': s.whatsappMobile,
+        'address': s.address,
       };
 
   static Map<String, dynamic> toRequestJson(Student s) => {

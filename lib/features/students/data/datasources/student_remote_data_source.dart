@@ -21,6 +21,12 @@ class StudentRemoteDataSource {
     return StudentModel.fromJson(json['data'] as Map<String, dynamic>);
   }
 
+  /// PUT /students/{id}: the changed details (needs internet)
+  Future<Student> update(int studentId, Map<String, dynamic> body) async {
+    final json = await _api.put('/students/$studentId', body);
+    return StudentModel.fromJson(json['data'] as Map<String, dynamic>);
+  }
+
   Future<Student> setActive(int studentId, bool active) async {
     final json = await _api.post('/students/$studentId/active', {'active': active});
     return StudentModel.fromJson(json['data'] as Map<String, dynamic>);

@@ -159,6 +159,7 @@ void initDependencies() {
   );
   sl.registerLazySingleton(() => GetClasses(sl()));
   sl.registerLazySingleton(() => CreateClass(sl()));
+  sl.registerLazySingleton(() => UpdateClass(sl()));
   sl.registerLazySingleton(() => SyncPendingClasses(sl()));
   sl.registerLazySingleton(() => GetCategoryTypes(sl()));
   sl.registerLazySingleton(() => AddCategoryType(sl()));
@@ -176,6 +177,7 @@ void initDependencies() {
   sl.registerLazySingleton(() => SyncPendingStudents(sl()));
   sl.registerLazySingleton(() => ReplaceCard(sl()));
   sl.registerLazySingleton(() => SetStudentActive(sl()));
+  sl.registerLazySingleton(() => UpdateStudent(sl()));
   sl.registerFactory(() => StudentsCubit(getStudents: sl(), syncPending: sl()));
 
   // Admissions and receipts

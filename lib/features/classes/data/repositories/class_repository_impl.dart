@@ -46,6 +46,20 @@ class ClassRepositoryImpl implements ClassRepository {
   }
 
   @override
+  Future<TutorClass> updateClass(TutorClass edited) async {
+    try {
+      final saved = await remote.update(edited);
+      await local.replaceInCache(saved);
+      return saved;
+    } on ApiException catch (e) {
+      if (_isNetwork(e)) {
+        throw const Failure('Connect to the internet to edit a class.', type: FailureType.network);
+      }
+      throw _failure(e);
+    }
+  }
+
+  @override
   Future<int> syncPending() async {
     // Category names first (the classes may use them)
     final names = await local.getPendingTypeNames();

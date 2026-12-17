@@ -1,3 +1,4 @@
+import 'package:nexora_tutor/features/students/data/models/student_edit.dart';
 import 'package:nexora_tutor/core/error/failure.dart';
 import 'package:nexora_tutor/core/utils/card_number.dart';
 import 'package:nexora_tutor/core/utils/phone.dart';
@@ -76,6 +77,44 @@ class ReplaceCard {
 }
 
 /// Make a student active / inactive (never deleted)
+/// Checks the edit on the phone, then saves it on the server
+class UpdateStudent {
+  const UpdateStudent(this._repository);
+
+  final StudentRepository _repository;
+
+  Future<Student> call(Student student, StudentEdit edit) async {
+    if (edit.initialName.trim().isEmpty) {
+      throw const Failure('Enter the name with initials.', type: FailureType.validation);
+    }
+    final mobile = Phone.normalize(edit.guardianMobile);
+    if (mobile == null) {
+      throw const Failure('Enter a valid parent mobile number, like 0771234567.', type: FailureType.validation);
+    }
+    final whatsapp = (edit.whatsappMobile ?? '').trim();
+    final wa = whatsapp.isEmpty ? null : Phone.normalize(whatsapp);
+    if (whatsapp.isNotEmpty && wa == null) {
+      throw const Failure('Enter a valid WhatsApp number, or leave it empty.', type: FailureType.validation);
+    }
+    return _repository.updateStudent(
+      student,
+      StudentEdit(
+        initialName: edit.initialName,
+        gender: edit.gender,
+        guardianMobile: mobile,
+        fullName: edit.fullName,
+        grade: edit.grade,
+        school: edit.school,
+        whatsappMobile: wa,
+        birthday: edit.birthday,
+        address: edit.address,
+        photo: edit.photo,
+        removePhoto: edit.removePhoto,
+      ),
+    );
+  }
+}
+
 class SetStudentActive {
   const SetStudentActive(this._repository);
 

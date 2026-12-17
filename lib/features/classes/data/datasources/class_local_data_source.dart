@@ -45,6 +45,12 @@ class ClassLocalDataSource {
     await saveCached([saved, ...cached]);
   }
 
+  /// An edited class replaces the old one in the copy
+  Future<void> replaceInCache(TutorClass saved) async {
+    final cached = await getCached();
+    await saveCached([for (final c in cached) c.id == saved.id ? saved : c]);
+  }
+
   Future<void> _savePending(List<TutorClass> pending) =>
       _cache.writeList(_pendingKey, pending.map(TutorClassModel.toJson).toList());
 

@@ -15,11 +15,15 @@ import 'package:nexora_tutor/features/classes/presentation/widgets/class_form_dr
 
 /// The whole class on one page: class, categories, schedule, fee options.
 /// Returns the saved TutorClass (isSynced = false when saved offline).
+/// With [existing]: edits that class (needs internet).
 class ClassFormPage extends StatefulWidget {
-  const ClassFormPage({super.key, this.subject});
+  const ClassFormPage({super.key, this.subject, this.existing});
 
   /// Teacher's subject, filled in for them
   final String? subject;
+
+  /// The class to edit (null: a new class)
+  final TutorClass? existing;
 
   @override
   State<ClassFormPage> createState() => _ClassFormPageState();
@@ -29,9 +33,9 @@ class _ClassFormPageState extends State<ClassFormPage> {
   /// The teacher's own category names (from the server / phone)
   List<CategoryType> _types = CategoryType.defaults;
 
-  final _name = TextEditingController();
-  final _grade = TextEditingController();
-  late final _subject = TextEditingController(text: widget.subject);
+  late final _name = TextEditingController(text: widget.existing?.name);
+  late final _grade = TextEditingController(text: widget.existing?.grade);
+  late final _subject = TextEditingController(text: widget.existing?.subject ?? widget.subject);
   final List<ClassFormCategoryDraft> _categories = [];
 
   bool _saving = false;
@@ -40,7 +44,12 @@ class _ClassFormPageState extends State<ClassFormPage> {
   @override
   void initState() {
     super.initState();
-    _categories.add(_newCategory(_types.first.name));
+    final existing = widget.existing;
+    if (existing != null) {
+      _categories.addAll(existing.categories.map(ClassFormCategoryDraft.from));
+    } else {
+      _categories.add(_newCategory(_types.first.name));
+    }
     _loadTypes();
   }
 
@@ -143,40 +152,13 @@ class _ClassFormPageState extends State<ClassFormPage> {
     o.dispose();
   }
 
-  static String _hhmm(TimeOfDay t) =>
-      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
-
   TutorClass _build() => TutorClass(
-        clientUuid: newUuid(),
+        id: widget.existing?.id,
+        clientUuid: widget.existing?.clientUuid ?? newUuid(),
         name: _name.text.trim(),
         grade: _grade.text.trim(),
         subject: _subject.text.trim(),
-        categories: [
-          for (final c in _categories)
-            ClassCategory(
-              name: c.name.text.trim(),
-              feeType: c.feeType,
-              startMonth: c.startMonth,
-              endMonth: c.endMonth,
-              schedules: [
-                for (final d in c.days)
-                  ClassSchedule(
-                    dayOfWeek: d.day,
-                    startTime: _hhmm(d.start),
-                    endTime: _hhmm(d.end),
-                    hall: d.hall.text.trim(),
-                  ),
-              ],
-              feeOptions: [
-                for (final o in c.options)
-                  FeeOption(
-                    name: o.name.text.trim(),
-                    amount: double.tryParse(o.amount.text.trim()) ?? -1,
-                    isDefault: o.isDefault,
-                  ),
-              ],
-            ),
-        ],
+        categories: [for (final c in _categories) c.toCategory()],
       );
 
   Future<void> _save() async {
@@ -198,7 +180,7 @@ class _ClassFormPageState extends State<ClassFormPage> {
     });
 
     try {
-      final saved = await sl<CreateClass>()(_build());
+      final saved = widget.existing == null ? await sl<CreateClass>()(_build()) : await sl<UpdateClass>()(_build());
       if (!mounted) return;
       Navigator.pop(context, saved);
     } on Failure catch (f) {
@@ -213,7 +195,7 @@ class _ClassFormPageState extends State<ClassFormPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('New class')),
+      appBar: AppBar(title: Text(widget.existing == null ? 'New class' : 'Edit class')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
@@ -247,6 +229,15 @@ class _ClassFormPageState extends State<ClassFormPage> {
               ),
             ],
           ),
+          if (widget.existing != null)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8),
+              child: Text(
+                'A new fee counts from now. Changed days start from today: days already held stay. '
+                'A removed category is hidden; its payments and attendance stay.',
+                style: TextStyle(fontSize: 12, color: AppColors.muted),
+              ),
+            ),
           for (var i = 0; i < _categories.length; i++)
             ClassCategoryCard(
               category: _categories[i],
@@ -282,7 +273,7 @@ class _ClassFormPageState extends State<ClassFormPage> {
                 ErrorBox(_error!),
                 const SizedBox(height: 8),
               ],
-              LoadingButton(label: 'Save class', loading: _saving, onPressed: _save),
+              LoadingButton(label: widget.existing == null ? 'Save class' : 'Save changes', loading: _saving, onPressed: _save),
             ],
           ),
         ),

@@ -8,17 +8,21 @@ import 'package:nexora_tutor/features/students/domain/usecases/student_usecases.
 import 'package:nexora_tutor/features/students/presentation/pages/card_scanner_page.dart';
 import 'package:nexora_tutor/features/students/presentation/widgets/student_avatar.dart';
 
-import 'package:nexora_tutor/features/fees/presentation/pages/class_fees_page.dart';
+/// Drawer "Class fees" / "Add to class": find the student (scan the card
+/// or search), then open [open] for that student.
+class StudentPickerPage extends StatefulWidget {
+  const StudentPickerPage({super.key, required this.title, required this.open});
 
-/// Drawer "Class fees": find the student (search or scan), then pay.
-class FeeStudentPickerPage extends StatefulWidget {
-  const FeeStudentPickerPage({super.key});
+  final String title;
+
+  /// The next page for the picked student
+  final Widget Function(Student student) open;
 
   @override
-  State<FeeStudentPickerPage> createState() => _FeeStudentPickerPageState();
+  State<StudentPickerPage> createState() => _StudentPickerPageState();
 }
 
-class _FeeStudentPickerPageState extends State<FeeStudentPickerPage> {
+class _StudentPickerPageState extends State<StudentPickerPage> {
   List<Student> _all = const [];
   String _query = '';
   bool _loading = true;
@@ -29,7 +33,7 @@ class _FeeStudentPickerPageState extends State<FeeStudentPickerPage> {
   void initState() {
     super.initState();
     _loaded = _load();
-    // Payments start with the camera: scan the card first, search only if needed
+    // Starts with the camera: scan the card first, search only if needed
     WidgetsBinding.instance.addPostFrameCallback((_) => _scan());
   }
 
@@ -67,14 +71,14 @@ class _FeeStudentPickerPageState extends State<FeeStudentPickerPage> {
     _open(found);
   }
 
-  void _open(Student s) => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ClassFeesPage(student: s)));
+  void _open(Student s) => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => widget.open(s)));
 
   @override
   Widget build(BuildContext context) {
     final list = _shown;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Class fees'),
+        title: Text(widget.title),
         actions: [IconButton(tooltip: 'Scan the card', onPressed: _scan, icon: const Icon(Icons.qr_code_scanner))],
       ),
       body: Column(

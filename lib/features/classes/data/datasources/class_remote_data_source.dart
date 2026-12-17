@@ -24,6 +24,12 @@ class ClassRemoteDataSource {
     return TutorClassModel.fromJson(json['data'] as Map<String, dynamic>);
   }
 
+  /// PUT /classes/{id}: the whole class with ids (needs internet)
+  Future<TutorClass> update(TutorClass c) async {
+    final json = await _api.put('/classes/${c.id}', TutorClassModel.toRequestJson(c, withIds: true));
+    return TutorClassModel.fromJson(json['data'] as Map<String, dynamic>);
+  }
+
   Future<List<CategoryType>> categoryTypes() async {
     final json = await _api.get('/category-types');
     return [

@@ -1,3 +1,4 @@
+import 'package:nexora_tutor/features/students/data/models/student_edit.dart';
 import 'package:nexora_tutor/features/students/data/models/student.dart';
 
 class StudentList {
@@ -28,4 +29,7 @@ abstract class StudentRepository {
 
   /// Make active / inactive (needs internet). Never deleted.
   Future<Student> setActive(Student student, bool active);
+
+  /// Edit the details on the server (needs internet)
+  Future<Student> updateStudent(Student student, StudentEdit edit);
 }

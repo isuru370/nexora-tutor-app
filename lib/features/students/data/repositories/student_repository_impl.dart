@@ -1,3 +1,4 @@
+import 'package:nexora_tutor/features/students/data/models/student_edit.dart';
 import 'package:nexora_tutor/core/error/failure.dart';
 import 'package:nexora_tutor/core/network/api_client.dart';
 import 'package:nexora_tutor/features/students/data/models/student.dart';
@@ -105,6 +106,23 @@ class StudentRepositoryImpl implements StudentRepository {
     } on ApiException catch (e) {
       if (_isNetwork(e)) {
         throw const Failure('Connect to the internet to change this.', type: FailureType.network);
+      }
+      throw _failure(e);
+    }
+  }
+
+  @override
+  Future<Student> updateStudent(Student student, StudentEdit edit) async {
+    if (student.id == null) {
+      throw const Failure('This student is not sent to the server yet.', type: FailureType.validation);
+    }
+    try {
+      final saved = await remote.update(student.id!, edit.toJson());
+      await local.addToCache(saved);
+      return saved;
+    } on ApiException catch (e) {
+      if (_isNetwork(e)) {
+        throw const Failure('Connect to the internet to edit a student.', type: FailureType.network);
       }
       throw _failure(e);
     }

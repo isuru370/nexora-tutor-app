@@ -1,6 +1,9 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:nexora_tutor/features/classes/presentation/pages/class_form_page.dart';
+import 'package:nexora_tutor/features/classes/presentation/bloc/classes_cubit.dart';
 import 'package:nexora_tutor/core/theme/app_theme.dart';
 import 'package:nexora_tutor/features/classes/data/models/tutor_class.dart';
 
@@ -22,7 +25,27 @@ class ClassDetailPage extends StatelessWidget {
     ].join(' · ');
 
     return Scaffold(
-      appBar: AppBar(title: Text(c.name)),
+      appBar: AppBar(
+        title: Text(c.name),
+        actions: [
+          // Edit (saved classes; needs internet)
+          if (c.isSynced && c.id != null)
+            IconButton(
+              tooltip: 'Edit class',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () async {
+                final saved = await Navigator.push<TutorClass>(
+                  context,
+                  MaterialPageRoute(builder: (_) => ClassFormPage(existing: c)),
+                );
+                if (saved != null && context.mounted) {
+                  context.read<ClassesCubit>().load();
+                  Navigator.pushReplacement(context, MaterialPageRoute<void>(builder: (_) => ClassDetailPage(tutorClass: saved)));
+                }
+              },
+            ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [

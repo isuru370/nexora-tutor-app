@@ -1,7 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:nexora_tutor/features/fees/presentation/pages/fee_student_picker_page.dart';
+import 'package:nexora_tutor/features/enrollments/presentation/pages/add_to_class_page.dart';
+import 'package:nexora_tutor/features/fees/presentation/pages/class_fees_page.dart';
+import 'package:nexora_tutor/features/students/presentation/pages/student_picker_page.dart';
 import 'package:nexora_tutor/core/di/injection.dart';
 import 'package:nexora_tutor/core/sync/auto_sync.dart';
 import 'package:nexora_tutor/core/theme/app_theme.dart';
@@ -112,7 +114,8 @@ class _HomeShellState extends State<_HomeShell> {
         onReports: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const ReportsPage())),
         onSchedule: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SchedulePage())),
         onAttendance: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const AttendancePage())),
-        onClassFees: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const FeeStudentPickerPage())),
+        onClassFees: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => StudentPickerPage(title: 'Class fees', open: (s) => ClassFeesPage(student: s)))),
+        onAddToClass: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => StudentPickerPage(title: 'Add to class', open: (s) => AddToClassPage(student: s)))),
         onReplaceCard: () async {
           final students = context.read<StudentsCubit>();
           final updated = await Navigator.push<Student>(
@@ -174,7 +177,7 @@ class _HomeShellState extends State<_HomeShell> {
                   onOpenStudents: () => setState(() => _tab = 2),
                   onOpenSchedule: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SchedulePage())),
                   onAttendance: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const AttendancePage())),
-                  onClassFees: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const FeeStudentPickerPage())),
+                  onClassFees: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => StudentPickerPage(title: 'Class fees', open: (s) => ClassFeesPage(student: s)))),
                   onUnpaid: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const UnpaidAdmissionsPage())),
                   banners: [
                     // SMS sender ID until it is approved

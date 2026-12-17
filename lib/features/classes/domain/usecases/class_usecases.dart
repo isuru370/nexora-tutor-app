@@ -20,6 +20,24 @@ class SyncPendingClasses {
 }
 
 /// Checks the whole class on the phone (same rules as the server), then saves.
+/// Same checks as a new class, then saved on the server
+class UpdateClass {
+  const UpdateClass(this._repository);
+
+  final ClassRepository _repository;
+
+  Future<TutorClass> call(TutorClass edited) async {
+    if (edited.id == null) {
+      throw const Failure('This class is not on the server yet. Connect to the internet first.', type: FailureType.validation);
+    }
+    final problem = CreateClass.validate(edited);
+    if (problem != null) {
+      throw Failure(problem, type: FailureType.validation);
+    }
+    return _repository.updateClass(edited);
+  }
+}
+
 class CreateClass {
   const CreateClass(this._repository);
 
