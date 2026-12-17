@@ -22,6 +22,9 @@ abstract class ClassRepository {
   /// Sends category names and classes saved offline. Returns how many classes were sent.
   Future<int> syncPending();
 
+  /// Edit a class on the server (needs internet)
+  Future<TutorClass> updateClass(TutorClass edited);
+
   /// The teacher's category names (from the phone when offline).
   Future<List<CategoryType>> getCategoryTypes();
 

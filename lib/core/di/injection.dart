@@ -159,6 +159,7 @@ void initDependencies() {
   );
   sl.registerLazySingleton(() => GetClasses(sl()));
   sl.registerLazySingleton(() => CreateClass(sl()));
+  sl.registerLazySingleton(() => UpdateClass(sl()));
   sl.registerLazySingleton(() => SyncPendingClasses(sl()));
   sl.registerLazySingleton(() => GetCategoryTypes(sl()));
   sl.registerLazySingleton(() => AddCategoryType(sl()));

@@ -42,6 +42,16 @@ TutorClass draft({
 class FakeRemote implements ClassRemoteDataSource {
   bool offline = false;
   final created = <TutorClass>[];
+  TutorClass? updated;
+
+  @override
+  Future<TutorClass> update(TutorClass c) async {
+    if (offline) throw ApiException('No internet connection.');
+    if (c.categories.any((cat) => cat.feeOptions.isEmpty)) {
+      throw ApiException('A fee students pay cannot be removed.', statusCode: 422);
+    }
+    return updated = TutorClass(id: c.id, clientUuid: c.clientUuid, name: c.name, categories: c.categories);
+  }
   final types = <CategoryType>[
     const CategoryType(id: 1, name: 'Theory'),
     const CategoryType(id: 2, name: 'Revision'),
@@ -87,6 +97,9 @@ class FakeRemote implements ClassRemoteDataSource {
 
 class FakeLocal implements ClassLocalDataSource {
   List<TutorClass> cache = [];
+
+  @override
+  Future<void> replaceInCache(TutorClass saved) async => cache = [for (final c in cache) c.id == saved.id ? saved : c];
   List<TutorClass> pending = [];
   List<CategoryType> typeCache = [];
   List<String> pendingTypes = [];
@@ -300,6 +313,56 @@ void main() {
         throwsA(isA<Failure>().having((f) => f.type, 'type', FailureType.validation)),
       );
       expect(local.pending, isEmpty);
+    });
+  });
+
+  group('edit a class', () {
+    late FakeRemote remote;
+    late FakeLocal local;
+    late UpdateClass update;
+    final saved = TutorClass(
+      id: 7,
+      clientUuid: 'u-7',
+      name: 'Grade 11 Maths',
+      categories: [
+        ClassCategory(
+          id: 1,
+          name: 'Theory',
+          feeType: FeeType.monthly,
+          startMonth: DateTime(2027),
+          endMonth: DateTime(2027, 12),
+          schedules: const [ClassSchedule(id: 3, dayOfWeek: 6, startTime: '08:00', endTime: '10:00')],
+          feeOptions: const [FeeOption(id: 5, name: 'Normal', amount: 2000, isDefault: true)],
+        ),
+      ],
+    );
+
+    setUp(() {
+      remote = FakeRemote();
+      local = FakeLocal()..cache = [saved];
+      update = UpdateClass(ClassRepositoryImpl(remote: remote, local: local));
+    });
+
+    test('sends the ids and keeps the new copy', () async {
+      final edited = TutorClass(id: 7, clientUuid: 'u-7', name: 'Grade 11 Maths (2027)', categories: saved.categories);
+      final result = await update(edited);
+      expect(result.name, 'Grade 11 Maths (2027)');
+      expect(local.cache.single.name, 'Grade 11 Maths (2027)');
+      final json = TutorClassModel.toRequestJson(edited, withIds: true);
+      final cat = (json['categories'] as List).single as Map;
+      expect(cat['id'], 1);
+      expect(((cat['schedules'] as List).single as Map)['id'], 3);
+      expect(((cat['fee_options'] as List).single as Map)['id'], 5);
+      // A new class has no ids
+      expect((TutorClassModel.toRequestJson(edited)['categories'] as List).single, isNot(contains('id')));
+    });
+
+    test('needs internet, a saved class and the same checks as a new class', () async {
+      remote.offline = true;
+      expect(() => update(saved), throwsA(isA<Failure>().having((f) => f.type, 'type', FailureType.network)));
+      remote.offline = false;
+      expect(() => update(TutorClass(clientUuid: 'x', name: 'A', categories: saved.categories)), throwsA(isA<Failure>()));
+      expect(() => update(TutorClass(id: 7, clientUuid: 'u-7', name: '', categories: saved.categories)), throwsA(isA<Failure>()));
     });
   });
 }

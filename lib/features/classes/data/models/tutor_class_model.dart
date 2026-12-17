@@ -66,12 +66,13 @@ class TutorClassModel {
         'categories': [for (final cat in c.categories) _categoryJson(cat, withIds: true)],
       };
 
-  static Map<String, dynamic> toRequestJson(TutorClass c) => {
+  /// [withIds]: an edit (PUT): what already exists keeps its id, new parts have none
+  static Map<String, dynamic> toRequestJson(TutorClass c, {bool withIds = false}) => {
         'client_uuid': c.clientUuid,
         'name': c.name.trim(),
         if (_filled(c.grade)) 'grade': c.grade!.trim(),
         if (_filled(c.subject)) 'subject': c.subject!.trim(),
-        'categories': [for (final cat in c.categories) _categoryJson(cat, withIds: false)],
+        'categories': [for (final cat in c.categories) _categoryJson(cat, withIds: withIds)],
       };
 
   static Map<String, dynamic> _categoryJson(ClassCategory c, {required bool withIds}) => {
