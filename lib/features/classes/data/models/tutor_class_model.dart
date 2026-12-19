@@ -16,6 +16,7 @@ class TutorClassModel {
         sessionsCount: (json['sessions_count'] as num?)?.toInt() ?? 0,
         nextSessionDate: DateTime.tryParse((json['next_session_date'] ?? '').toString()),
         isSynced: json['is_synced'] != false,
+        tutorPercent: (json['tutor_percent'] as num?)?.toDouble() ?? 100,
         categories: [
           for (final c in (json['categories'] as List? ?? const []))
             if (c is Map<String, dynamic>) _category(c),
@@ -63,6 +64,7 @@ class TutorClassModel {
         'sessions_count': c.sessionsCount,
         'next_session_date': c.nextSessionDate?.toIso8601String().substring(0, 10),
         'is_synced': c.isSynced,
+        'tutor_percent': c.tutorPercent,
         'categories': [for (final cat in c.categories) _categoryJson(cat, withIds: true)],
       };
 
@@ -72,6 +74,7 @@ class TutorClassModel {
         'name': c.name.trim(),
         if (_filled(c.grade)) 'grade': c.grade!.trim(),
         if (_filled(c.subject)) 'subject': c.subject!.trim(),
+        'tutor_percent': c.tutorPercent,
         'categories': [for (final cat in c.categories) _categoryJson(cat, withIds: withIds)],
       };
 

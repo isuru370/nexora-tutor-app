@@ -57,6 +57,9 @@ class CreateClass {
   static String? validate(TutorClass draft) {
     if (draft.name.trim().isEmpty) return 'Enter the class name.';
     if (draft.categories.isEmpty) return 'Add at least one category.';
+    if (draft.tutorPercent < 1 || draft.tutorPercent > 100) {
+      return 'Your share must be between 1% and 100%.';
+    }
 
     for (final c in draft.categories) {
       final label = c.name.trim().isEmpty ? 'A category' : c.name.trim();

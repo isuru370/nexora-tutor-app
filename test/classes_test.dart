@@ -365,6 +365,18 @@ void main() {
       expect(() => update(TutorClass(id: 7, clientUuid: 'u-7', name: '', categories: saved.categories)), throwsA(isA<Failure>()));
     });
   });
+
+  test('a class at an institute: your share % is sent, read back, and checked', () {
+    final atInstitute = TutorClass(clientUuid: 'u-8', name: 'Institute Maths', categories: draft().categories, tutorPercent: 80);
+    expect(TutorClassModel.toRequestJson(atInstitute)['tutor_percent'], 80);
+    expect(TutorClassModel.fromJson(TutorClassModel.toJson(atInstitute)).tutorPercent, 80);
+    expect(atInstitute.tutorPercentLabel, '80%');
+    // An older server or copy without it = 100% the tutor's
+    expect(TutorClassModel.fromJson({'id': 1, 'name': 'A', 'categories': []}).tutorPercent, 100);
+    expect(CreateClass.validate(draft()), isNull);
+    final bad = TutorClass(clientUuid: 'u-9', name: 'A', categories: draft().categories, tutorPercent: 0);
+    expect(CreateClass.validate(bad), contains('share'));
+  });
 }
 
 class _CountingRemote extends FakeRemote {

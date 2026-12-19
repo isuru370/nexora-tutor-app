@@ -27,6 +27,7 @@ class TutorClass extends Equatable {
     this.sessionsCount = 0,
     this.nextSessionDate,
     this.isSynced = true,
+    this.tutorPercent = 100,
   });
 
   /// null until the server has it (saved offline)
@@ -42,9 +43,16 @@ class TutorClass extends Equatable {
   /// false = saved on this phone, waiting for internet
   final bool isSynced;
 
+  /// The tutor's share of class fees (an institute keeps the rest). 100 = all.
+  final double tutorPercent;
+
+  /// "80%" (no ".0")
+  String get tutorPercentLabel =>
+      '${tutorPercent == tutorPercent.roundToDouble() ? tutorPercent.toInt() : tutorPercent}%';
+
   @override
   List<Object?> get props =>
-      [id, clientUuid, name, grade, subject, categories, sessionsCount, nextSessionDate, isSynced];
+      [id, clientUuid, name, grade, subject, categories, sessionsCount, nextSessionDate, isSynced, tutorPercent];
 }
 
 /// Theory / Revision / Paper class ... with its months, days and fees.

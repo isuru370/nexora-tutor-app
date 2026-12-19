@@ -127,6 +127,7 @@ Future<Uint8List> buildClassReportPdf(ClassReport r, {String? tutor, DateTime? n
         stat('${r.counts[ReportStatus.free] ?? 0}', 'Free card'),
         stat('${r.alerts}', 'Present, not paid', color: _red),
         stat('Rs. ${_rs.format(r.collected)}', 'Collected', color: _green),
+        if (r.institute > 0) stat('Rs. ${_rs.format(r.yourShare)}', 'Your share (institute Rs. ${_rs.format(r.institute)})', color: _green),
       ]),
       pw.SizedBox(height: 10),
       if (r.rows.isEmpty)
