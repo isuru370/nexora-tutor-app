@@ -13,7 +13,7 @@ class ClassShareField extends StatelessWidget {
   /// The typed % (empty or bad = 100)
   static double parse(String text) {
     final v = double.tryParse(text.trim());
-    return v == null ? 100 : v;
+    return v ?? 100;
   }
 
   /// The field text for a class (100 = empty)
