@@ -80,6 +80,8 @@ class ClassReport {
     required this.collected,
     required this.months,
     this.offline = false,
+    this.institute = 0,
+    this.tutorShare,
   });
 
   final String className;
@@ -100,6 +102,12 @@ class ClassReport {
   /// Came, but not paid
   final int alerts;
   final double collected;
+
+  /// Kept by the institute (a class at an institute); the rest is the tutor's
+  final double institute;
+  final double? tutorShare;
+
+  double get yourShare => tutorShare ?? collected - institute;
 
   /// Months to choose from: (2026-12, December 2026)
   final List<(String, String)> months;
@@ -162,6 +170,8 @@ ClassReport parseClassReport(Map<String, dynamic> j, {bool offline = false}) {
     counts: counts,
     alerts: _i(j['alerts']),
     collected: _d(j['collected']),
+    institute: _d(j['institute']),
+    tutorShare: (j['tutor_share'] as num?)?.toDouble(),
     months: [
       for (final m in (j['months'] as List? ?? const []))
         if (m is Map) ((m['value'] ?? '').toString(), (m['label'] ?? '').toString()),

@@ -21,6 +21,7 @@ class ClassDetailPage extends StatelessWidget {
     final subtitle = [
       if (c.grade != null && c.grade!.isNotEmpty) 'Grade ${c.grade}',
       if (c.subject != null && c.subject!.isNotEmpty) c.subject!,
+      if (c.tutorPercent < 100) 'Your share ${c.tutorPercentLabel}',
       if (c.isSynced) '${c.sessionsCount} class days',
     ].join(' · ');
 

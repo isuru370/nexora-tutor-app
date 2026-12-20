@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:nexora_tutor/features/classes/presentation/widgets/class_share_field.dart';
 import 'package:nexora_tutor/features/classes/presentation/widgets/class_category_card.dart';
 import 'package:nexora_tutor/core/di/injection.dart';
 import 'package:nexora_tutor/core/error/failure.dart';
@@ -36,6 +37,7 @@ class _ClassFormPageState extends State<ClassFormPage> {
   late final _name = TextEditingController(text: widget.existing?.name);
   late final _grade = TextEditingController(text: widget.existing?.grade);
   late final _subject = TextEditingController(text: widget.existing?.subject ?? widget.subject);
+  late final _share = TextEditingController(text: ClassShareField.text(widget.existing?.tutorPercent ?? 100));
   final List<ClassFormCategoryDraft> _categories = [];
 
   bool _saving = false;
@@ -118,6 +120,7 @@ class _ClassFormPageState extends State<ClassFormPage> {
     _name.dispose();
     _grade.dispose();
     _subject.dispose();
+    _share.dispose();
     for (final c in _categories) {
       c.dispose();
     }
@@ -158,6 +161,7 @@ class _ClassFormPageState extends State<ClassFormPage> {
         name: _name.text.trim(),
         grade: _grade.text.trim(),
         subject: _subject.text.trim(),
+        tutorPercent: ClassShareField.parse(_share.text),
         categories: [for (final c in _categories) c.toCategory()],
       );
 
@@ -227,13 +231,15 @@ class _ClassFormPageState extends State<ClassFormPage> {
                   ),
                 ],
               ),
+              const SizedBox(height: 12),
+              ClassShareField(controller: _share),
             ],
           ),
           if (widget.existing != null)
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text(
-                'A new fee counts from now. Changed days start from today: days already held stay. '
+                'A new fee or share counts from now. Changed days start from today: days already held stay. '
                 'A removed category is hidden; its payments and attendance stay.',
                 style: TextStyle(fontSize: 12, color: AppColors.muted),
               ),

@@ -46,6 +46,9 @@ class ReportSummary extends StatelessWidget {
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Text('Rs. ${_rs.format(r.collected)}', style: const TextStyle(color: AppColors.cyan, fontSize: 18, fontWeight: FontWeight.w800)),
               const Text('Collected', style: TextStyle(color: Colors.white70, fontSize: 12)),
+              if (r.institute > 0)
+                Text('You Rs. ${_rs.format(r.yourShare)} · Institute Rs. ${_rs.format(r.institute)}',
+                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
             ]),
           ]),
           const SizedBox(height: 12),
