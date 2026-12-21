@@ -24,3 +24,23 @@ class SettingsHint extends StatelessWidget {
         child: Text(text, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
       );
 }
+
+/// Students: "Inactive after 60 days"
+class AutoInactiveCard extends StatelessWidget {
+  const AutoInactiveCard({super.key, required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        child: SwitchListTile(
+          value: value,
+          onChanged: onChanged,
+          secondary: const Icon(Icons.person_off_outlined),
+          title: const Text('Inactive after 60 days'),
+          subtitle: const Text('A student who does not come for 60 days becomes inactive (not deleted). '
+              'Scanning the card makes them active again.'),
+        ),
+      );
+}

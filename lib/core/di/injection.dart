@@ -1,5 +1,10 @@
 import 'package:get_it/get_it.dart';
 
+import 'package:nexora_tutor/features/reminders/domain/usecases/reminder_usecases.dart';
+import 'package:nexora_tutor/features/reminders/domain/repositories/reminder_repository.dart';
+import 'package:nexora_tutor/features/reminders/data/repositories/reminder_repository_impl.dart';
+import 'package:nexora_tutor/features/reminders/data/datasources/reminder_settings.dart';
+import 'package:nexora_tutor/features/reminders/data/datasources/reminder_notifications.dart';
 import 'package:nexora_tutor/features/intro/data/datasources/intro_local_data_source.dart';
 import 'package:nexora_tutor/features/intro/data/repositories/intro_repository_impl.dart';
 import 'package:nexora_tutor/features/intro/domain/repositories/intro_repository.dart';
@@ -251,6 +256,14 @@ void initDependencies() {
   sl.registerLazySingleton(() => GetDayAttendance(sl()));
   sl.registerLazySingleton(() => GetClassAttendance(sl()));
   sl.registerLazySingleton(() => GetDayCollection(sl()));
+
+  // Reminders (7:00 AM on class days, this phone)
+  sl.registerLazySingleton(() => ReminderNotifications());
+  sl.registerLazySingleton(() => ReminderSettings());
+  sl.registerLazySingleton<ReminderRepository>(() => ReminderRepositoryImpl(notifications: sl(), settings: sl()));
+  sl.registerLazySingleton(() => PlanClassReminders(sl(), sl()));
+  sl.registerLazySingleton(() => SetClassReminders(sl(), sl()));
+  sl.registerLazySingleton(() => GetClassRemindersOn(sl()));
 
   // Students in classes
   sl.registerLazySingleton(() => EnrollmentRemoteDataSource(sl()));

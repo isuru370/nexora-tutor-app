@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:nexora_tutor/features/reminders/domain/usecases/reminder_usecases.dart';
 import 'package:nexora_tutor/features/enrollments/presentation/pages/add_to_class_page.dart';
 import 'package:nexora_tutor/features/fees/presentation/pages/class_fees_page.dart';
 import 'package:nexora_tutor/features/students/presentation/widgets/find_student_button.dart';
@@ -69,6 +70,7 @@ class HomePage extends StatelessWidget {
               await sl<SyncPendingAttendance>()();
               // Class fees paid offline (after attendance: per class days need it)
               await sl<SyncPendingFees>()();
+              await sl<PlanClassReminders>()(); // 7:00 AM notifications (at most once an hour)
             } on Failure catch (_) {
               // tried again next time; nothing is lost
             }

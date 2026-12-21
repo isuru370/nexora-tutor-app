@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:nexora_tutor/features/reminders/presentation/widgets/class_reminder_switch.dart';
 import 'package:nexora_tutor/features/settings/domain/usecases/settings_usecases.dart';
 import 'package:nexora_tutor/core/di/injection.dart';
 import 'package:nexora_tutor/core/error/failure.dart';
@@ -149,16 +150,11 @@ class _SettingsPageState extends State<SettingsPage> {
 
           // ---------------- Students ----------------
           const SettingsHeading('Students'),
-          Card(
-            child: SwitchListTile(
-              value: s.autoInactive,
-              onChanged: _busy ? null : (on) => _save({'auto_inactive': on}),
-              secondary: const Icon(Icons.person_off_outlined),
-              title: const Text('Inactive after 60 days'),
-              subtitle: const Text('A student who does not come for 60 days becomes inactive (not deleted). '
-                  'Scanning the card makes them active again.'),
-            ),
-          ),
+          AutoInactiveCard(value: s.autoInactive, onChanged: _busy ? null : (on) => _save({'auto_inactive': on})),
+
+          // ---------------- Reminders (this phone) ----------------
+          const SettingsHeading('Reminders'),
+          const Card(child: ClassReminderSwitch()),
 
           // ---------------- Voice ----------------
           const SettingsHeading('Voice'),
