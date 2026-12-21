@@ -17,6 +17,7 @@ class EnrollmentModel {
         amount: (json['amount'] is num) ? (json['amount'] as num).toDouble() : double.tryParse('${json['amount']}') ?? 0,
         freeCard: json['free_card'] == true,
         isSynced: json['is_synced'] is bool ? json['is_synced'] as bool : isSynced,
+        feeFrom: DateTime.tryParse('${json['fee_from'] ?? ''}'),
       );
 
   static Map<String, dynamic> toJson(Enrollment e) => {
@@ -33,6 +34,7 @@ class EnrollmentModel {
         'amount': e.amount,
         'free_card': e.freeCard,
         'is_synced': e.isSynced,
+        'fee_from': e.feeFrom?.toIso8601String().substring(0, 10),
       };
 
   static Map<String, dynamic> toRequestJson(Enrollment e) => {

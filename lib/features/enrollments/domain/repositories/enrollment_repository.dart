@@ -10,4 +10,7 @@ abstract class EnrollmentRepository {
 
   /// Send the offline ones. Returns how many were sent.
   Future<int> syncPending();
+
+  /// Change the fee from today (needs internet)
+  Future<Enrollment> changeFee(Enrollment enrollment, {int? feeOptionId, required bool freeCard});
 }

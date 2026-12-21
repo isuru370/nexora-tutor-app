@@ -17,6 +17,7 @@ class Enrollment extends Equatable {
     this.amount = 0,
     this.freeCard = false,
     this.isSynced = true,
+    this.feeFrom,
   });
 
   final int? id;
@@ -35,9 +36,12 @@ class Enrollment extends Equatable {
   /// false = on this phone, waiting for internet
   final bool isSynced;
 
+  /// The day the fee was last changed (null = never)
+  final DateTime? feeFrom;
+
   @override
   List<Object?> get props => [
         id, clientUuid, studentId, studentClientUuid, classId, className, categoryId, categoryName,
-        feeOptionId, feeOptionName, amount, freeCard, isSynced,
+        feeOptionId, feeOptionName, amount, freeCard, isSynced, feeFrom,
       ];
 }

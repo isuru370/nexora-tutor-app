@@ -14,6 +14,15 @@ class EnrollmentRemoteDataSource {
     return EnrollmentModel.fromJson(json['data'] as Map<String, dynamic>);
   }
 
+  /// PUT /enrollments/{id}: another fee option, or free card on / off
+  Future<Enrollment> changeFee(int enrollmentId, {int? feeOptionId, required bool freeCard}) async {
+    final json = await _api.put('/enrollments/$enrollmentId', {
+      if (feeOptionId != null) 'fee_option_id': feeOptionId,
+      'free_card': freeCard,
+    });
+    return EnrollmentModel.fromJson(json['data'] as Map<String, dynamic>);
+  }
+
   Future<List<Enrollment>> forStudent(int studentId) async {
     final json = await _api.get('/students/$studentId/enrollments');
     return [

@@ -20,10 +20,28 @@ class FakeRemote implements EnrollmentRemoteDataSource {
     return EnrollmentModel.fromJson({...EnrollmentModel.toJson(e), 'id': sent.length, 'is_synced': true});
   }
 
+  final feeChanges = <(int, int?, bool)>[];
+
+  @override
+  Future<Enrollment> changeFee(int enrollmentId, {int? feeOptionId, required bool freeCard}) async {
+    if (!online) throw ApiException('No internet');
+    feeChanges.add((enrollmentId, feeOptionId, freeCard));
+    final i = sent.indexWhere((e) => sent.indexOf(e) + 1 == enrollmentId);
+    final old = EnrollmentModel.toJson(sent[i]);
+    return EnrollmentModel.fromJson({
+      ...old, 'id': enrollmentId, 'fee_option_id': feeOptionId ?? old['fee_option_id'], 'free_card': freeCard,
+      'fee_option_name': freeCard ? null : (feeOptionId == 12 ? 'Half' : 'Normal'), 'fee_from': '2027-02-10',
+    });
+  }
+
   @override
   Future<List<Enrollment>> forStudent(int studentId) async {
     if (!online) throw ApiException('No internet');
-    return sent.where((e) => e.studentId == studentId).toList();
+    return [
+      for (var i = 0; i < sent.length; i++)
+        if (sent[i].studentId == studentId)
+          EnrollmentModel.fromJson({...EnrollmentModel.toJson(sent[i]), 'id': i + 1, 'is_synced': true}),
+    ];
   }
 }
 
@@ -98,5 +116,28 @@ void main() {
     expect(await EnrollmentRepositoryImpl(remote: remote, local: local).syncPending(), 1);
     expect(local.pending, isEmpty);
     expect(remote.sent.single.categoryId, 1);
+  });
+
+  test('change the fee: free card, another option, needs internet', () async {
+    final saved = await enroll(student: student, tutorClass: maths, category: theory, feeOption: normal, freeCard: false);
+    final change = ChangeEnrollmentFee(EnrollmentRepositoryImpl(remote: remote, local: local));
+
+    final free = await change(saved, freeCard: true);
+    expect(remote.feeChanges.last, (1, null, true));
+    expect(free.freeCard, isTrue);
+    expect(free.feeFrom, DateTime(2027, 2, 10));
+
+    await change(saved, feeOption: theory.feeOptions[1], freeCard: false);
+    expect(remote.feeChanges.last, (1, 12, false));
+
+    // Nothing to send
+    await expectLater(change(saved, feeOption: normal, freeCard: false), throwsA(isA<Failure>()));
+    await expectLater(change(saved, freeCard: false), throwsA(isA<Failure>())); // no option chosen
+
+    remote.online = false;
+    await expectLater(
+      change(saved, freeCard: true),
+      throwsA(isA<Failure>().having((f) => f.type, 'type', FailureType.network)),
+    );
   });
 }

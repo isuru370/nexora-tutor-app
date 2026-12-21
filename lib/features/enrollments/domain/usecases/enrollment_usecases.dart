@@ -49,6 +49,24 @@ class EnrollStudent {
   }
 }
 
+/// Change a student's fee in a class: another fee option, or free card on /
+/// off. Counts from today (old months / days keep the old setting).
+class ChangeEnrollmentFee {
+  const ChangeEnrollmentFee(this._repository);
+
+  final EnrollmentRepository _repository;
+
+  Future<Enrollment> call(Enrollment enrollment, {FeeOption? feeOption, required bool freeCard}) async {
+    if (!freeCard && (feeOption == null || feeOption.id == null)) {
+      throw const Failure('Choose the fee option (or turn on Free card).', type: FailureType.validation);
+    }
+    if (freeCard == enrollment.freeCard && (freeCard || feeOption!.id == enrollment.feeOptionId)) {
+      throw const Failure('Nothing changed.', type: FailureType.validation);
+    }
+    return _repository.changeFee(enrollment, feeOptionId: freeCard ? null : feeOption!.id, freeCard: freeCard);
+  }
+}
+
 class GetStudentEnrollments {
   const GetStudentEnrollments(this._repository);
 

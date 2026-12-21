@@ -10,6 +10,7 @@ import 'package:nexora_tutor/features/cards/presentation/pages/replace_card_page
 import 'package:nexora_tutor/features/enrollments/presentation/pages/add_to_class_page.dart';
 import 'package:nexora_tutor/features/payments/presentation/pages/receipt_page.dart';
 import 'package:nexora_tutor/features/payments/presentation/widgets/admission_popup.dart';
+import 'package:nexora_tutor/features/enrollments/presentation/widgets/student_classes_section.dart';
 import 'package:nexora_tutor/features/students/data/models/student.dart';
 import 'package:nexora_tutor/features/students/domain/usecases/student_usecases.dart';
 import 'package:nexora_tutor/features/students/presentation/pages/student_edit_page.dart';
@@ -31,6 +32,8 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
   late Student _student = widget.student;
   bool _changed = false;
   bool _busy = false;
+  /// Made bigger after "Add to class": the class list loads again
+  int _classesVersion = 0;
 
   /// The Replace card page: reason + fee (or free)
   Future<void> _replaceCard() async {
@@ -166,10 +169,15 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
               ),
             ],
             const SizedBox(height: 24),
+            StudentClassesSection(key: ValueKey('classes-$_classesVersion'), student: s),
+            const SizedBox(height: 12),
             StudentHistorySection(key: ValueKey(s.id), student: s),
             const SizedBox(height: 16),
             FilledButton.icon(
-              onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AddToClassPage(student: s))),
+              onPressed: () async {
+                await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AddToClassPage(student: s)));
+                if (mounted) setState(() => _classesVersion++);
+              },
               icon: const Icon(Icons.class_outlined),
               label: const Text('Add to class'),
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),

@@ -82,6 +82,21 @@ class EnrollmentRepositoryImpl implements EnrollmentRepository {
     return sent;
   }
 
+  @override
+  Future<Enrollment> changeFee(Enrollment enrollment, {int? feeOptionId, required bool freeCard}) async {
+    if (enrollment.id == null) {
+      throw const Failure('This is not sent to the server yet. Connect to the internet first.', type: FailureType.network);
+    }
+    try {
+      return await remote.changeFee(enrollment.id!, feeOptionId: feeOptionId, freeCard: freeCard);
+    } on ApiException catch (e) {
+      if (_isNetwork(e)) {
+        throw const Failure('Connect to the internet to change the fee.', type: FailureType.network);
+      }
+      throw _failure(e);
+    }
+  }
+
   static bool _isNetwork(ApiException e) =>
       e.statusCode == null || e.statusCode == 502 || e.statusCode == 503 || e.statusCode == 504;
 

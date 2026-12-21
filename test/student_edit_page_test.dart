@@ -1,11 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nexora_tutor/features/classes/domain/usecases/class_usecases.dart';
+import 'package:nexora_tutor/features/classes/data/repositories/class_repository_impl.dart';
+import 'package:nexora_tutor/features/enrollments/domain/usecases/enrollment_usecases.dart';
+import 'package:nexora_tutor/features/enrollments/data/repositories/enrollment_repository_impl.dart';
 import 'package:nexora_tutor/core/di/injection.dart';
 import 'package:nexora_tutor/core/theme/app_theme.dart';
 import 'package:nexora_tutor/features/students/data/repositories/student_repository_impl.dart';
 import 'package:nexora_tutor/features/students/domain/usecases/student_usecases.dart';
 import 'package:nexora_tutor/features/students/presentation/pages/student_detail_page.dart';
 
+import 'classes_test.dart' as classes;
+import 'enrollments_test.dart' as enrollments;
 import 'students_test.dart' show FakeRemote, FakeLocal, draft;
 
 void main() {
@@ -16,6 +22,9 @@ void main() {
     await sl.reset();
     sl.registerLazySingleton(() => UpdateStudent(repo));
     sl.registerLazySingleton(() => GetStudentHistory(repo));
+    sl.registerLazySingleton(
+        () => GetStudentEnrollments(EnrollmentRepositoryImpl(remote: enrollments.FakeRemote(), local: enrollments.FakeLocal())));
+    sl.registerLazySingleton(() => GetClasses(ClassRepositoryImpl(remote: classes.FakeRemote(), local: classes.FakeLocal())));
 
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.75;

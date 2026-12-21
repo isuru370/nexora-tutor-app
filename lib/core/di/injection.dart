@@ -255,6 +255,7 @@ void initDependencies() {
   sl.registerLazySingleton<EnrollmentRepository>(() => EnrollmentRepositoryImpl(remote: sl(), local: sl()));
   sl.registerLazySingleton(() => EnrollStudent(sl()));
   sl.registerLazySingleton(() => GetStudentEnrollments(sl()));
+  sl.registerLazySingleton(() => ChangeEnrollmentFee(sl()));
   sl.registerLazySingleton(() => SyncPendingEnrollments(sl()));
 
   // A logged-in call answered 401 -> back to login
