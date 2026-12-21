@@ -105,8 +105,8 @@ void main() {
     await tester.scrollUntilVisible(find.text('MONEY'), 200);
     expect(find.text('ATTENDANCE'), findsOneWidget);
     expect(find.text('MONEY'), findsOneWidget);
+    expect(find.text('Monthly income'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('STUDENTS'), 200);
     expect(find.text('STUDENTS'), findsOneWidget);
-    expect(find.text('Monthly income'), findsOneWidget);
   });
 }
