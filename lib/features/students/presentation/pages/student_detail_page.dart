@@ -13,6 +13,7 @@ import 'package:nexora_tutor/features/payments/presentation/widgets/admission_po
 import 'package:nexora_tutor/features/students/data/models/student.dart';
 import 'package:nexora_tutor/features/students/domain/usecases/student_usecases.dart';
 import 'package:nexora_tutor/features/students/presentation/pages/student_edit_page.dart';
+import 'package:nexora_tutor/features/students/presentation/widgets/student_history_section.dart';
 import 'package:nexora_tutor/features/students/presentation/widgets/student_avatar.dart';
 
 /// A student, with "Replace card" for a lost card.
@@ -164,7 +165,9 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                 style: TextStyle(color: AppColors.muted),
               ),
             ],
-            const SizedBox(height: 28),
+            const SizedBox(height: 24),
+            StudentHistorySection(key: ValueKey(s.id), student: s),
+            const SizedBox(height: 16),
             FilledButton.icon(
               onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AddToClassPage(student: s))),
               icon: const Icon(Icons.class_outlined),

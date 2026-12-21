@@ -1,3 +1,5 @@
+import 'package:nexora_tutor/core/network/api_guard.dart';
+import 'package:nexora_tutor/features/students/data/models/student_history.dart';
 import 'package:nexora_tutor/features/students/data/models/student_edit.dart';
 import 'package:nexora_tutor/core/error/failure.dart';
 import 'package:nexora_tutor/core/network/api_client.dart';
@@ -109,6 +111,14 @@ class StudentRepositoryImpl implements StudentRepository {
       }
       throw _failure(e);
     }
+  }
+
+  @override
+  Future<StudentHistory> history(Student student, String month) {
+    if (student.id == null) {
+      throw const Failure('This student is not sent to the server yet.', type: FailureType.validation);
+    }
+    return guardApi(() => remote.history(student.id!, month));
   }
 
   @override

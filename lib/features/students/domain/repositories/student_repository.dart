@@ -1,3 +1,4 @@
+import 'package:nexora_tutor/features/students/data/models/student_history.dart';
 import 'package:nexora_tutor/features/students/data/models/student_edit.dart';
 import 'package:nexora_tutor/features/students/data/models/student.dart';
 
@@ -29,6 +30,9 @@ abstract class StudentRepository {
 
   /// Make active / inactive (needs internet). Never deleted.
   Future<Student> setActive(Student student, bool active);
+
+  /// The month's attendance per class and payments (needs internet)
+  Future<StudentHistory> history(Student student, String month);
 
   /// Edit the details on the server (needs internet)
   Future<Student> updateStudent(Student student, StudentEdit edit);

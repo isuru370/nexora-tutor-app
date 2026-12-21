@@ -15,11 +15,18 @@ void main() {
     final student = await AddStudent(repo)(draft());
     await sl.reset();
     sl.registerLazySingleton(() => UpdateStudent(repo));
+    sl.registerLazySingleton(() => GetStudentHistory(repo));
 
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(theme: AppTheme.light(), home: StudentDetailPage(student: student)));
+    await tester.pumpAndSettle();
+    expect(find.text('Attendance & payments'), findsOneWidget);
+    expect(find.text('40%'), findsWidgets);
+    expect(find.text('Present 2 · Absent 3 · 5 class days'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
     await tester.tap(find.byKey(const Key('edit-student')));
     await tester.pumpAndSettle();
     expect(find.text('Edit student'), findsOneWidget);

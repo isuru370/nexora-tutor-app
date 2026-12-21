@@ -1,3 +1,4 @@
+import 'package:nexora_tutor/features/students/data/models/student_history.dart';
 import 'package:nexora_tutor/features/students/data/models/student_edit.dart';
 import 'package:nexora_tutor/core/error/failure.dart';
 import 'package:nexora_tutor/core/utils/card_number.dart';
@@ -113,6 +114,17 @@ class UpdateStudent {
       ),
     );
   }
+}
+
+/// The month's attendance and payments for the student page
+class GetStudentHistory {
+  const GetStudentHistory(this._repository);
+
+  final StudentRepository _repository;
+
+  /// [month] any day in the month
+  Future<StudentHistory> call(Student student, DateTime month) async =>
+      _repository.history(student, '${month.year}-${month.month.toString().padLeft(2, '0')}');
 }
 
 class SetStudentActive {

@@ -8,6 +8,7 @@ import 'package:nexora_tutor/features/students/data/models/student_model.dart';
 import 'package:nexora_tutor/features/students/data/repositories/student_repository_impl.dart';
 import 'package:nexora_tutor/features/students/data/models/student.dart';
 import 'package:nexora_tutor/features/students/data/models/student_edit.dart';
+import 'package:nexora_tutor/features/students/data/models/student_history.dart';
 import 'package:nexora_tutor/features/students/domain/usecases/student_usecases.dart';
 import 'package:nexora_tutor/features/students/presentation/bloc/students_cubit.dart';
 
@@ -55,6 +56,15 @@ class FakeRemote implements StudentRemoteDataSource {
     saved[i] = updated;
     return updated;
   }
+
+  @override
+  Future<StudentHistory> history(int studentId, String month) async {
+    if (offline) throw ApiException('No internet connection.');
+    historyMonths.add(month);
+    return StudentHistory.fromJson(historyJson);
+  }
+
+  final historyMonths = <String>[];
 
   @override
   Future<Student> replaceCard(int studentId, String cardNumber) async {
@@ -273,4 +283,66 @@ void main() {
       throwsA(isA<Failure>().having((f) => f.type, 'type', FailureType.network)),
     );
   });
+
+  test('student history: parsed, month sent as YYYY-MM, needs internet', () async {
+    final remote = FakeRemote();
+    final repo = StudentRepositoryImpl(remote: remote, local: FakeLocal());
+    final student = await AddStudent(repo)(draft());
+
+    final h = await GetStudentHistory(repo)(student, DateTime(2027, 1, 20));
+    expect(remote.historyMonths.last, '2027-01');
+    expect(h.monthLabel, 'January 2027');
+    expect(h.held, 5);
+    expect(h.present, 2);
+    expect(h.percent, 40);
+    expect(h.classes.single.absent, 3);
+    expect(h.classes.single.days[1], HistoryDay(DateTime(2027, 1, 9), true));
+    expect(h.payments.single.items.single, ('Grade 11 Maths · January 2027', 2000.0));
+    expect(h.paid, 2000);
+
+    remote.offline = true;
+    await expectLater(
+      GetStudentHistory(repo)(student, DateTime(2027, 1)),
+      throwsA(isA<Failure>().having((f) => f.type, 'type', FailureType.network)),
+    );
+  });
 }
+
+/// The server's answer for January 2027 (same as the server test)
+final historyJson = <String, dynamic>{
+  'month': '2027-01',
+  'month_label': 'January 2027',
+  'classes': [
+    {
+      'category_id': 1,
+      'class_name': 'Grade 11 Maths',
+      'category_name': 'Theory',
+      'free_card': false,
+      'held': 5,
+      'present': 2,
+      'absent': 3,
+      'percent': 40,
+      'days': [
+        {'date': '2027-01-02', 'present': false},
+        {'date': '2027-01-09', 'present': true},
+        {'date': '2027-01-16', 'present': false},
+        {'date': '2027-01-23', 'present': true},
+        {'date': '2027-01-30', 'present': false},
+      ],
+    },
+  ],
+  'payments': [
+    {
+      'id': 1,
+      'receipt_no': 'R-000001',
+      'paid_at': '2027-01-01T09:00:00+05:30',
+      'total': 2000,
+      'payment_method': 'cash',
+      'cancelled': false,
+      'items': [
+        {'description': 'Grade 11 Maths · January 2027', 'amount': 2000},
+      ],
+    },
+  ],
+  'paid': 2000,
+};

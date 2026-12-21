@@ -1,3 +1,4 @@
+import 'package:nexora_tutor/features/students/data/models/student_history.dart';
 import 'package:nexora_tutor/core/network/api_client.dart';
 import 'package:nexora_tutor/features/students/data/models/student.dart';
 import 'package:nexora_tutor/features/students/data/models/student_model.dart';
@@ -25,6 +26,12 @@ class StudentRemoteDataSource {
   Future<Student> update(int studentId, Map<String, dynamic> body) async {
     final json = await _api.put('/students/$studentId', body);
     return StudentModel.fromJson(json['data'] as Map<String, dynamic>);
+  }
+
+  /// GET /students/{id}/history?month=2026-12 (needs internet)
+  Future<StudentHistory> history(int studentId, String month) async {
+    final json = await _api.get('/students/$studentId/history?month=$month');
+    return StudentHistory.fromJson(json['data'] as Map<String, dynamic>);
   }
 
   Future<Student> setActive(int studentId, bool active) async {
