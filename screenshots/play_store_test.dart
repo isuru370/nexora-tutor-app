@@ -101,8 +101,14 @@ Future<void> loadFonts() async {
   await _font('Ahem', roboto);
   await _font('DejaVuSans', ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf']);
   await _font('MaterialIcons', ['$_fonts/MaterialIcons-Regular.otf']);
-  await _font(
-      'packages/cupertino_icons/CupertinoIcons', ['/root/.pub-cache/hosted/pub.dev/cupertino_icons-1.0.9/assets/CupertinoIcons.ttf']);
+  // Whichever cupertino_icons version pub got
+  final cupertino = Directory('${Platform.environment['HOME']}/.pub-cache/hosted/pub.dev')
+      .listSync()
+      .whereType<Directory>()
+      .where((d) => d.path.contains('cupertino_icons-'))
+      .map((d) => '${d.path}/assets/CupertinoIcons.ttf')
+      .where((f) => File(f).existsSync());
+  if (cupertino.isNotEmpty) await _font('packages/cupertino_icons/CupertinoIcons', [cupertino.first]);
   await _font(
       'monospace', ['/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf']);
 }

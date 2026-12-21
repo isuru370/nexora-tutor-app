@@ -1,3 +1,4 @@
+import 'package:nexora_tutor/features/reports/data/models/phone_reports.dart';
 import 'package:nexora_tutor/core/network/api_client.dart';
 
 /// GET /reports/class (throws [ApiException])
@@ -15,4 +16,16 @@ class ReportsRemoteDataSource {
   /// GET /reports/file: the report as a PDF / Excel file
   Future<({List<int> bytes, Map<String, String> headers})> file(String page, String format) =>
       _api.download('/reports/file?format=$format&to=${Uri.encodeQueryComponent(page)}');
+
+  static String _day(DateTime d) => d.toIso8601String().substring(0, 10);
+
+  Future<DayAttendance> dayAttendance(DateTime date) async =>
+      DayAttendance.fromJson((await _api.get('/reports/day-attendance?date=${_day(date)}'))['data'] as Map<String, dynamic>);
+
+  Future<ClassAttendance> classAttendance(int categoryId, DateTime from, DateTime to) async => ClassAttendance.fromJson(
+      (await _api.get('/reports/class-attendance?category=$categoryId&from=${_day(from)}&to=${_day(to)}'))['data']
+          as Map<String, dynamic>);
+
+  Future<DayCollection> dayCollection(DateTime date) async =>
+      DayCollection.fromJson((await _api.get('/reports/day-collection?date=${_day(date)}'))['data'] as Map<String, dynamic>);
 }

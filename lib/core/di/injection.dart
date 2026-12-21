@@ -248,6 +248,9 @@ void initDependencies() {
   sl.registerLazySingleton(() => GetWebReportUrl(sl()));
   sl.registerLazySingleton(() => GetReportFile(sl()));
   sl.registerLazySingleton(() => GetClassReport(sl()));
+  sl.registerLazySingleton(() => GetDayAttendance(sl()));
+  sl.registerLazySingleton(() => GetClassAttendance(sl()));
+  sl.registerLazySingleton(() => GetDayCollection(sl()));
 
   // Students in classes
   sl.registerLazySingleton(() => EnrollmentRemoteDataSource(sl()));

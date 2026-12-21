@@ -1,3 +1,4 @@
+import 'package:nexora_tutor/features/reports/data/models/phone_reports.dart';
 import 'package:nexora_tutor/core/config/api_config.dart';
 import 'package:nexora_tutor/core/network/api_guard.dart';
 import 'package:nexora_tutor/features/reports/data/models/report_file.dart';
@@ -54,4 +55,14 @@ class ReportsRepositoryImpl implements ReportsRepository {
       throw Failure(e.message, type: failureTypeOf(e));
     }
   }
+
+  @override
+  Future<DayAttendance> dayAttendance(DateTime date) => guardApi(() => remote.dayAttendance(date));
+
+  @override
+  Future<ClassAttendance> classAttendance(int categoryId, DateTime from, DateTime to) =>
+      guardApi(() => remote.classAttendance(categoryId, from, to));
+
+  @override
+  Future<DayCollection> dayCollection(DateTime date) => guardApi(() => remote.dayCollection(date));
 }

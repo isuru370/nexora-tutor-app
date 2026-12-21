@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:nexora_tutor/core/theme/app_theme.dart';
+import 'package:nexora_tutor/features/reports/presentation/pages/class_attendance_page.dart';
 import 'package:nexora_tutor/features/reports/presentation/pages/class_report_page.dart';
+import 'package:nexora_tutor/features/reports/presentation/pages/day_attendance_page.dart';
+import 'package:nexora_tutor/features/reports/presentation/pages/day_collection_page.dart';
 import 'package:nexora_tutor/features/reports/presentation/pages/web_report_page.dart';
 
 /// Drawer "Reports": the class sheet on the phone, the rest from the web.
@@ -10,7 +13,7 @@ class ReportsPage extends StatelessWidget {
 
   static const _web = [
     ('ATTENDANCE', Icons.summarize_outlined, 'Class summary', 'Every class this month', '/reports/summary'),
-    ('ATTENDANCE', Icons.event_available_outlined, 'Daily attendance', 'Class days in a date range', '/reports/daily-attendance'),
+    ('ATTENDANCE', Icons.event_available_outlined, 'Attendance sheet', 'Class days in a date range', '/reports/daily-attendance'),
     ('MONEY', Icons.account_balance_wallet_outlined, 'Monthly income', 'Income, expenses and profit', '/reports/income'),
     ('MONEY', Icons.today_outlined, 'Daily income', 'Money day by day', '/reports/daily-income'),
     ('MONEY', Icons.money_off_outlined, 'Fee dues', 'Who has not paid', '/reports/dues'),
@@ -32,6 +35,32 @@ class ReportsPage extends StatelessWidget {
             subtitle: 'Each student: days present, paid or not · PDF · works offline',
             primary: true,
             onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const ClassReportPage())),
+          ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(4, 18, 4, 6),
+            child: Text('QUICK · NEEDS INTERNET',
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1, color: AppColors.muted)),
+          ),
+          _Tile(
+            key: const Key('report-day-attendance'),
+            icon: Icons.how_to_reg_outlined,
+            title: 'Daily attendance',
+            subtitle: 'One day: each class, present and absent',
+            onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const DayAttendancePage())),
+          ),
+          _Tile(
+            key: const Key('report-class-attendance'),
+            icon: Icons.leaderboard_outlined,
+            title: 'Class attendance',
+            subtitle: 'A month or dates: most present first',
+            onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const ClassAttendancePage())),
+          ),
+          _Tile(
+            key: const Key('report-day-collection'),
+            icon: Icons.point_of_sale_outlined,
+            title: 'Daily collection',
+            subtitle: 'One day: money taken and receipts',
+            onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const DayCollectionPage())),
           ),
           for (var i = 0; i < _web.length; i++) ...[
             // A heading where the group changes
@@ -64,7 +93,7 @@ class ReportsPage extends StatelessWidget {
 }
 
 class _Tile extends StatelessWidget {
-  const _Tile({required this.icon, required this.title, required this.subtitle, required this.onTap, this.primary = false, this.trailing});
+  const _Tile({super.key, required this.icon, required this.title, required this.subtitle, required this.onTap, this.primary = false, this.trailing});
 
   final IconData icon;
   final String title;
