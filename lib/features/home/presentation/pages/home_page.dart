@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:nexora_tutor/features/enrollments/presentation/pages/add_to_class_page.dart';
 import 'package:nexora_tutor/features/fees/presentation/pages/class_fees_page.dart';
+import 'package:nexora_tutor/features/students/presentation/widgets/find_student_button.dart';
 import 'package:nexora_tutor/features/students/presentation/pages/student_picker_page.dart';
 import 'package:nexora_tutor/core/di/injection.dart';
 import 'package:nexora_tutor/core/sync/auto_sync.dart';
@@ -101,6 +102,7 @@ class _HomeShellState extends State<_HomeShell> {
           2 => 'Students',
           _ => 'Dashboard',
         }),
+        actions: const [FindStudentButton()],
       ),
       drawer: AppDrawer(
         session: widget.session,

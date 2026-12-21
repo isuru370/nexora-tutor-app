@@ -6,6 +6,7 @@ import 'package:nexora_tutor/core/theme/app_theme.dart';
 import 'package:nexora_tutor/features/students/data/models/student.dart';
 import 'package:nexora_tutor/features/students/data/models/student_history.dart';
 import 'package:nexora_tutor/features/students/domain/usecases/student_usecases.dart';
+import 'package:nexora_tutor/features/students/presentation/pages/student_report_share_page.dart';
 import 'package:nexora_tutor/features/students/presentation/widgets/student_history_tiles.dart';
 
 /// On the student page: this month's attendance per class and payments,
@@ -69,6 +70,20 @@ class _StudentHistorySectionState extends State<StudentHistorySection> {
               child: Text('Attendance & payments',
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.navy)),
             ),
+            if (_data != null)
+              IconButton(
+                key: const Key('history-share'),
+                tooltip: 'Share as a picture',
+                onPressed: _loading
+                    ? null
+                    : () => Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => StudentReportSharePage(student: widget.student, history: _data!),
+                          ),
+                        ),
+                icon: const Icon(Icons.share_outlined, color: AppColors.cyanDark),
+              ),
             IconButton(
               key: const Key('history-prev'),
               tooltip: 'Previous month',

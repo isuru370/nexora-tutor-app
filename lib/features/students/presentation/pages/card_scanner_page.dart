@@ -46,6 +46,38 @@ class _CardScannerPageState extends State<CardScannerPage> {
     }
   }
 
+  /// No QR (damaged card): type the number on it
+  Future<void> _type() async {
+    final controller = TextEditingController();
+    final number = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Card number'),
+        content: TextField(
+          key: const Key('card-number'),
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.characters,
+          decoration: const InputDecoration(hintText: 'e.g. SA016'),
+          onSubmitted: (v) => Navigator.pop(context, v),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          FilledButton(
+            style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: const Text('Open'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    final card = CardNumber.normalize(number);
+    if (card == null || !mounted || _done) return;
+    _done = true;
+    Navigator.pop(context, card);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -55,6 +87,12 @@ class _CardScannerPageState extends State<CardScannerPage> {
         foregroundColor: Colors.white,
         title: const Text('Scan the ID card'),
         actions: [
+          IconButton(
+            key: const Key('type-card'),
+            tooltip: 'Type the card number',
+            onPressed: _type,
+            icon: const Icon(Icons.keyboard_outlined),
+          ),
           IconButton(
             tooltip: 'Torch',
             onPressed: () => _controller.toggleTorch(),
@@ -78,7 +116,8 @@ class _CardScannerPageState extends State<CardScannerPage> {
           const Positioned(
             bottom: 48,
             child: Text(
-              'Hold the QR code inside the frame',
+              'Hold the QR code inside the frame\nor tap ⌨ to type the number',
+              textAlign: TextAlign.center,
               style: TextStyle(color: Colors.white, fontSize: 16),
             ),
           ),
