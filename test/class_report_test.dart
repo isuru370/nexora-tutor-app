@@ -95,9 +95,14 @@ void main() {
     expect(bytes.length, greaterThan(1000));
   });
 
-  testWidgets('reports menu: the class sheet first, web reports in groups', (tester) async {
+  testWidgets('reports menu: the class sheet first, quick reports, web reports in groups', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: ReportsPage()));
     expect(find.text('Class attendance & fees'), findsOneWidget);
+    // The quick phone reports next
+    expect(find.text('QUICK · NEEDS INTERNET'), findsOneWidget);
+    expect(find.text('Daily attendance'), findsOneWidget);
+    expect(find.text('Daily collection'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('MONEY'), 200);
     expect(find.text('ATTENDANCE'), findsOneWidget);
     expect(find.text('MONEY'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('STUDENTS'), 200);
