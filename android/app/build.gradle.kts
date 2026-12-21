@@ -15,7 +15,9 @@ val keyProperties = Properties().apply {
 
 android {
     namespace = "lk.nexorait.nexora_tutor"
-    compileSdk = flutter.compileSdkVersion
+    // 37: flutter_local_notifications and androidx.core 1.19 need it.
+    // Only what the app is built with; targetSdk (how it runs) is unchanged.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
