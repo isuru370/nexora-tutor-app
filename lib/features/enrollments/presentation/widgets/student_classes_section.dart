@@ -16,9 +16,13 @@ final _rs = NumberFormat('#,##0.00');
 /// On the student page: the student's classes and fee, with "Change"
 /// (another fee option or a free card, from today).
 class StudentClassesSection extends StatefulWidget {
-  const StudentClassesSection({super.key, required this.student});
+  const StudentClassesSection({super.key, required this.student, this.emptyText, this.title = 'Classes'});
 
   final Student student;
+
+  /// Shown when the student is in no class (null = show nothing)
+  final String? emptyText;
+  final String title;
 
   @override
   State<StudentClassesSection> createState() => _StudentClassesSectionState();
@@ -65,14 +69,20 @@ class _StudentClassesSectionState extends State<StudentClassesSection> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading || _list.isEmpty) return const SizedBox.shrink();
+    if (_loading || (_list.isEmpty && widget.emptyText == null)) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Padding(
-          padding: EdgeInsets.fromLTRB(4, 14, 4, 10),
-          child: Text('Classes', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.navy)),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 14, 4, 10),
+          child: Text(widget.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.navy)),
         ),
+        if (_list.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: AppColors.navyLight, borderRadius: BorderRadius.circular(14)),
+            child: Text(widget.emptyText!, style: const TextStyle(color: AppColors.muted)),
+          ),
         for (final e in _list)
           Container(
             margin: const EdgeInsets.only(bottom: 8),

@@ -10,12 +10,14 @@ import 'package:nexora_tutor/features/classes/domain/usecases/class_usecases.dar
 import 'package:nexora_tutor/features/students/data/models/student.dart';
 import 'package:nexora_tutor/features/enrollments/data/models/enrollment.dart';
 import 'package:nexora_tutor/features/enrollments/domain/usecases/enrollment_usecases.dart';
+import 'package:nexora_tutor/features/enrollments/presentation/widgets/class_pick_widgets.dart';
+import 'package:nexora_tutor/features/enrollments/presentation/widgets/student_classes_section.dart';
 
 final _rs = NumberFormat('#,##0.00');
 
-/// Add a student to a class:
-///   Grade -> Class -> Category -> Fee option (or Free card) -> Submit
-/// One category at a time; then "Add another category" or Done.
+/// The student's classes:
+///   top: the classes now, "Change" for the fee or a free card
+///   below: add to a new class: Grade + Class -> Category -> Fee (or Free card)
 class AddToClassPage extends StatefulWidget {
   const AddToClassPage({super.key, required this.student});
 
@@ -130,119 +132,129 @@ class _AddToClassPageState extends State<AddToClassPage> {
   @override
   Widget build(BuildContext context) {
     final grades = _gradesOf(_classes);
-    final addedHere = _enrolled.where((e) => _class != null && e.classId == _class!.id).toList();
     final allDone = _class != null && _categories.isEmpty;
 
     return Scaffold(
-      appBar: AppBar(title: Text('Add ${widget.student.initialName} to a class')),
+      appBar: AppBar(title: const Text('Classes')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
               children: [
-                if (_classes.isEmpty)
-                  const Text('No classes yet. Make a class first (with internet).', style: TextStyle(color: AppColors.muted))
-                else ...[
-                  // 1. Grade
-                  DropdownButtonFormField<String>(
-                    initialValue: _grade,
-                    decoration: const InputDecoration(labelText: 'Grade'),
-                    items: [for (final g in grades) DropdownMenuItem(value: g, child: Text(g == _noGrade ? 'No grade' : 'Grade $g'))],
-                    onChanged: (g) {
-                      setState(() {
-                        _grade = g;
-                        _class = null;
-                        _category = null;
-                        _fee = null;
-                      });
-                      _autoPick();
-                    },
+                StudentStrip(student: widget.student),
+
+                // The classes now: Change = another fee option or a free card
+                StudentClassesSection(
+                  key: ValueKey('now-${_enrolled.length}'),
+                  student: widget.student,
+                  title: 'In these classes',
+                  emptyText: 'Not in a class yet.',
+                ),
+
+                const SizedBox(height: 22),
+                const Text('Add to a new class',
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.navy)),
+                const SizedBox(height: 10),
+                Material(
+                  color: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    side: const BorderSide(color: AppColors.border),
                   ),
-                  const SizedBox(height: 14),
-
-                  // 2. Class
-                  DropdownButtonFormField<TutorClass>(
-                    key: ValueKey('class-$_grade'),
-                    initialValue: _class,
-                    decoration: const InputDecoration(labelText: 'Class'),
-                    items: [for (final c in _classesInGrade) DropdownMenuItem(value: c, child: Text(c.name))],
-                    onChanged: _grade == null
-                        ? null
-                        : (c) {
-                            setState(() {
-                              _class = c;
-                              _category = null;
-                              _fee = null;
-                            });
-                            _autoPick();
-                          },
+                  child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 4, 14, 16),
+                  child: _classes.isEmpty
+                      ? const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 12),
+                          child: Text('No classes yet. Make a class first (with internet).',
+                              style: TextStyle(color: AppColors.muted)),
+                        )
+                      : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          const StepLabel(1, 'Class'),
+                          Row(children: [
+                            Expanded(
+                              flex: 2,
+                              child: DropdownButtonFormField<String>(
+                                initialValue: _grade,
+                                isExpanded: true,
+                                decoration: const InputDecoration(labelText: 'Grade'),
+                                items: [
+                                  for (final g in grades)
+                                    DropdownMenuItem(value: g, child: Text(g == _noGrade ? 'None' : g)),
+                                ],
+                                onChanged: (g) {
+                                  setState(() => (_grade = g, _class = null, _category = null, _fee = null));
+                                  _autoPick();
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              flex: 5,
+                              child: DropdownButtonFormField<TutorClass>(
+                                key: ValueKey('class-$_grade'),
+                                initialValue: _class,
+                                isExpanded: true,
+                                decoration: const InputDecoration(labelText: 'Class'),
+                                items: [
+                                  for (final c in _classesInGrade)
+                                    DropdownMenuItem(value: c, child: Text(c.name, overflow: TextOverflow.ellipsis)),
+                                ],
+                                onChanged: _grade == null
+                                    ? null
+                                    : (c) {
+                                        setState(() => (_class = c, _category = null, _fee = null));
+                                        _autoPick();
+                                      },
+                              ),
+                            ),
+                          ]),
+                          if (allDone)
+                            const Padding(
+                              padding: EdgeInsets.only(top: 14),
+                              child: Text('Already in every category of this class. Use "Change" above for the fee.',
+                                  style: TextStyle(color: AppColors.muted)),
+                            )
+                          else if (_class != null) ...[
+                            const StepLabel(2, 'Category'),
+                            for (final c in _categories)
+                              PickTile(
+                                key: Key('category-${c.id}'),
+                                title: c.name,
+                                subtitle: c.feeType == FeeType.monthly ? 'Monthly fee' : 'Fee per class day',
+                                selected: _category == c,
+                                onTap: () {
+                                  setState(() => (_category = c, _fee = null));
+                                  _autoPick();
+                                },
+                              ),
+                            if (_category != null) ...[
+                              const StepLabel(3, 'Fee'),
+                              SwitchListTile(
+                                key: const Key('add-free-card'),
+                                value: _freeCard,
+                                onChanged: (on) => setState(() => _freeCard = on),
+                                contentPadding: EdgeInsets.zero,
+                                title: const Text('Free card', style: TextStyle(fontWeight: FontWeight.w600)),
+                                subtitle: const Text('Nothing to pay for this category'),
+                              ),
+                              if (!_freeCard)
+                                for (final o in _category!.feeOptions)
+                                  PickTile(
+                                    key: Key('fee-${o.id}'),
+                                    title: o.name,
+                                    trailing: 'Rs. ${_rs.format(o.amount)}',
+                                    selected: _fee == o,
+                                    onTap: () => setState(() => _fee = o),
+                                  ),
+                            ],
+                            const SizedBox(height: 12),
+                            if (_error != null) ...[ErrorBox(_error!), const SizedBox(height: 12)],
+                            LoadingButton(label: 'Add to this class', loading: _saving, onPressed: _submit),
+                          ],
+                        ]),
                   ),
-                  const SizedBox(height: 14),
-
-                  // 3. Category (only this class's, not the ones already joined)
-                  if (allDone)
-                    const Text('The student is in every category of this class.', style: TextStyle(color: AppColors.muted))
-                  else ...[
-                    DropdownButtonFormField<ClassCategory>(
-                      key: ValueKey('category-${_class?.id}-${_enrolled.length}'),
-                      initialValue: _category,
-                      decoration: const InputDecoration(labelText: 'Category'),
-                      items: [for (final c in _categories) DropdownMenuItem(value: c, child: Text(c.name))],
-                      onChanged: _class == null
-                          ? null
-                          : (c) {
-                              setState(() {
-                                _category = c;
-                                _fee = null;
-                              });
-                              _autoPick();
-                            },
-                    ),
-                    const SizedBox(height: 14),
-
-                    // 4. Fee option (hidden with a free card)
-                    if (!_freeCard) ...[
-                      DropdownButtonFormField<FeeOption>(
-                        key: ValueKey('fee-${_category?.id}-${_enrolled.length}'),
-                        initialValue: _fee,
-                        decoration: const InputDecoration(labelText: 'Fee option'),
-                        items: [
-                          for (final o in _category?.feeOptions ?? const <FeeOption>[])
-                            DropdownMenuItem(value: o, child: Text('${o.name} · Rs. ${_rs.format(o.amount)}')),
-                        ],
-                        onChanged: _category == null ? null : (o) => setState(() => _fee = o),
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-
-                    // 5. Free card
-                    SwitchListTile(
-                      value: _freeCard,
-                      onChanged: (on) => setState(() => _freeCard = on),
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Free card'),
-                      subtitle: const Text('The student does not pay for this category'),
-                    ),
-                    const SizedBox(height: 8),
-                    if (_error != null) ...[ErrorBox(_error!), const SizedBox(height: 12)],
-                    LoadingButton(label: 'Submit', loading: _saving, onPressed: _submit),
-                  ],
-                ],
-
-                // Already added in this class
-                if (addedHere.isNotEmpty) ...[
-                  const SizedBox(height: 24),
-                  Text('In ${_class!.name}', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy)),
-                  const SizedBox(height: 8),
-                  for (final e in addedHere)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(e.isSynced ? Icons.check_circle : Icons.cloud_upload_outlined, color: AppColors.success),
-                      title: Text(e.categoryName),
-                      subtitle: Text(e.freeCard ? 'Free card' : '${e.feeOptionName ?? ''} · Rs. ${_rs.format(e.amount)}'),
-                    ),
-                ],
-
+                ),
                 const SizedBox(height: 16),
                 OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Done')),
               ],
