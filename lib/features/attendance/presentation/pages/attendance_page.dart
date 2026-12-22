@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import 'package:nexora_tutor/core/widgets/card_number_dialog.dart';
 import 'package:nexora_tutor/core/di/injection.dart';
 import 'package:nexora_tutor/core/error/failure.dart';
 import 'package:nexora_tutor/core/theme/app_theme.dart';
@@ -142,25 +143,7 @@ class _AttendancePageState extends State<AttendancePage> {
   }
 
   Future<void> _typeCard() async {
-    final controller = TextEditingController();
-    final card = await showDialog<String>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('Type the card number'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          textCapitalization: TextCapitalization.characters,
-          decoration: const InputDecoration(hintText: 'ST001'),
-          onSubmitted: (v) => Navigator.pop(context, v),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: const Text('Check')),
-        ],
-      ),
-    );
-    final number = CardNumber.normalize(card);
+    final number = await askCardNumber(context, title: 'Type the card number', button: 'Check');
     if (number != null) {
       _lastCard = number;
       _lastAt = DateTime.now();

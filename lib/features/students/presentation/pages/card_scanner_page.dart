@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import 'package:nexora_tutor/core/widgets/card_number_dialog.dart';
 import 'package:nexora_tutor/core/theme/app_theme.dart';
 import 'package:nexora_tutor/core/utils/card_number.dart';
 
@@ -48,31 +49,7 @@ class _CardScannerPageState extends State<CardScannerPage> {
 
   /// No QR (damaged card): type the number on it
   Future<void> _type() async {
-    final controller = TextEditingController();
-    final number = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Card number'),
-        content: TextField(
-          key: const Key('card-number'),
-          controller: controller,
-          autofocus: true,
-          textCapitalization: TextCapitalization.characters,
-          decoration: const InputDecoration(hintText: 'e.g. SA016'),
-          onSubmitted: (v) => Navigator.pop(context, v),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
-            onPressed: () => Navigator.pop(context, controller.text),
-            child: const Text('Open'),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
-    final card = CardNumber.normalize(number);
+    final card = await askCardNumber(context);
     if (card == null || !mounted || _done) return;
     _done = true;
     Navigator.pop(context, card);
