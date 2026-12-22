@@ -69,8 +69,10 @@ class _StudentClassesSectionState extends State<StudentClassesSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('Classes', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.navy)),
-        const SizedBox(height: 8),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(4, 14, 4, 10),
+          child: Text('Classes', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.navy)),
+        ),
         for (final e in _list)
           Container(
             margin: const EdgeInsets.only(bottom: 8),

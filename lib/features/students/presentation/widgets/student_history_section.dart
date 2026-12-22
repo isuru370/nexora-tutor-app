@@ -68,12 +68,11 @@ class _StudentHistorySectionState extends State<StudentHistorySection> {
           children: [
             const Expanded(
               child: Text('Attendance & payments',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.navy)),
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.navy)),
             ),
             if (_data != null)
-              IconButton(
+              TextButton.icon(
                 key: const Key('history-share'),
-                tooltip: 'Share as a picture',
                 onPressed: _loading
                     ? null
                     : () => Navigator.push(
@@ -82,22 +81,40 @@ class _StudentHistorySectionState extends State<StudentHistorySection> {
                             builder: (_) => StudentReportSharePage(student: widget.student, history: _data!),
                           ),
                         ),
-                icon: const Icon(Icons.share_outlined, color: AppColors.cyanDark),
+                icon: const Icon(Icons.share_outlined, size: 18),
+                label: const Text('Share'),
               ),
-            IconButton(
-              key: const Key('history-prev'),
-              tooltip: 'Previous month',
-              onPressed: _loading ? null : () => _move(-1),
-              icon: const Icon(Icons.chevron_left),
-            ),
-            Text(_label(_month), style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.navy)),
-            IconButton(
-              key: const Key('history-next'),
-              tooltip: 'Next month',
-              onPressed: _loading || _isThisMonth ? null : () => _move(1),
-              icon: const Icon(Icons.chevron_right),
-            ),
           ],
+        ),
+        const SizedBox(height: 6),
+        // ‹ Dec 2026 ›
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Row(
+            children: [
+              IconButton(
+                key: const Key('history-prev'),
+                tooltip: 'Previous month',
+                onPressed: _loading ? null : () => _move(-1),
+                icon: const Icon(Icons.chevron_left),
+              ),
+              Expanded(
+                child: Text(_label(_month),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy, fontSize: 15)),
+              ),
+              IconButton(
+                key: const Key('history-next'),
+                tooltip: 'Next month',
+                onPressed: _loading || _isThisMonth ? null : () => _move(1),
+                icon: const Icon(Icons.chevron_right),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 8),
         if (_loading && d == null)
@@ -132,7 +149,7 @@ class _StudentHistorySectionState extends State<StudentHistorySection> {
     );
   }
 
-  static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  static const _months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
   static String _label(DateTime m) => '${_months[m.month - 1]} ${m.year}';
 }

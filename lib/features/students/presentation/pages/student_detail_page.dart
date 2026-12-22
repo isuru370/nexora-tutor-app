@@ -5,7 +5,6 @@ import 'package:nexora_tutor/features/fees/presentation/pages/class_fees_page.da
 import 'package:nexora_tutor/core/di/injection.dart';
 import 'package:nexora_tutor/core/error/failure.dart';
 import 'package:nexora_tutor/core/theme/app_theme.dart';
-import 'package:nexora_tutor/core/utils/phone.dart';
 import 'package:nexora_tutor/features/cards/presentation/pages/replace_card_page.dart';
 import 'package:nexora_tutor/features/enrollments/presentation/pages/add_to_class_page.dart';
 import 'package:nexora_tutor/features/payments/presentation/pages/receipt_page.dart';
@@ -15,7 +14,7 @@ import 'package:nexora_tutor/features/students/data/models/student.dart';
 import 'package:nexora_tutor/features/students/domain/usecases/student_usecases.dart';
 import 'package:nexora_tutor/features/students/presentation/pages/student_edit_page.dart';
 import 'package:nexora_tutor/features/students/presentation/widgets/student_history_section.dart';
-import 'package:nexora_tutor/features/students/presentation/widgets/student_avatar.dart';
+import 'package:nexora_tutor/features/students/presentation/widgets/student_profile_widgets.dart';
 
 /// A student, with "Replace card" for a lost card.
 /// Returns the changed Student (or null when nothing changed).
@@ -91,7 +90,6 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
   @override
   Widget build(BuildContext context) {
     final s = _student;
-    final text = Theme.of(context).textTheme;
 
     return PopScope(
       canPop: false,
@@ -112,24 +110,43 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
           ],
         ),
         body: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
           children: [
-            Center(child: StudentAvatar(student: s, size: 112)),
-            const SizedBox(height: 12),
-            Center(child: Text(s.initialName, style: text.headlineSmall)),
-            const SizedBox(height: 8),
-            Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(color: AppColors.navyLight, borderRadius: BorderRadius.circular(10)),
-                child: Text(
-                  s.cardNumber,
-                  style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.w700, color: AppColors.navy),
-                ),
+            StudentProfileHeader(student: s),
+            const SizedBox(height: 10),
+            Row(children: [
+              QuickAction(
+                key: const Key('quick-fees'),
+                icon: Icons.payments_outlined,
+                label: 'Pay fees',
+                onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ClassFeesPage(student: s))),
               ),
-            ),
+              QuickAction(
+                icon: Icons.receipt_long_outlined,
+                label: 'Admission',
+                color: AppColors.navyMid,
+                onTap: () async {
+                  final receipt = await showAdmissionPopup(context, s);
+                  if (receipt != null && context.mounted) {
+                    await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ReceiptPage(receipt: receipt)));
+                  }
+                },
+              ),
+              QuickAction(
+                icon: Icons.call_outlined,
+                label: 'Call parent',
+                color: AppColors.success,
+                onTap: () => callNumber(s.guardianMobile),
+              ),
+              QuickAction(
+                icon: Icons.chat_outlined,
+                label: 'WhatsApp',
+                color: const Color(0xFF1FA855),
+                onTap: () => openWhatsApp((s.whatsappMobile ?? '').isNotEmpty ? s.whatsappMobile! : s.guardianMobile),
+              ),
+            ]),
             if (!s.isActive) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
                 decoration: BoxDecoration(
@@ -152,83 +169,47 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                 ]),
               ),
             ],
-            const SizedBox(height: 24),
-            _Row('Gender', s.gender.label),
-            if (s.grade != null) _Row('Grade', s.grade!),
-            _Row('Parent mobile', Phone.display(s.guardianMobile)),
-            if (s.fullName != null && s.fullName!.isNotEmpty) _Row('Full name', s.fullName!),
-            if (s.school != null && s.school!.isNotEmpty) _Row('School', s.school!),
-            if (s.whatsappMobile != null && s.whatsappMobile!.isNotEmpty) _Row('WhatsApp', Phone.display(s.whatsappMobile!)),
-            if (s.birthday != null) _Row('Birthday', s.birthday!.toIso8601String().substring(0, 10)),
-            if (s.address != null && s.address!.isNotEmpty) _Row('Address', s.address!),
-            if (!s.isSynced) ...[
-              const SizedBox(height: 12),
-              const Text(
-                'Saved on this phone, waiting for internet.',
-                style: TextStyle(color: AppColors.muted),
+            if (!s.isSynced)
+              const Padding(
+                padding: EdgeInsets.only(top: 12),
+                child: Text('Saved on this phone, waiting for internet.', style: TextStyle(color: AppColors.muted)),
               ),
-            ],
-            const SizedBox(height: 24),
+            const ProfileHeading('Details'),
+            StudentInfoCard(student: s),
+            const SizedBox(height: 8),
             StudentClassesSection(key: ValueKey('classes-$_classesVersion'), student: s),
-            const SizedBox(height: 12),
-            StudentHistorySection(key: ValueKey(s.id), student: s),
-            const SizedBox(height: 16),
-            FilledButton.icon(
+            FilledButton.tonalIcon(
+              key: const Key('add-to-class'),
               onPressed: () async {
                 await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AddToClassPage(student: s)));
                 if (mounted) setState(() => _classesVersion++);
               },
-              icon: const Icon(Icons.class_outlined),
-              label: const Text('Add to class'),
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+              icon: const Icon(Icons.add),
+              label: const Text('Add to a class'),
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
             ),
-            const SizedBox(height: 10),
-            FilledButton.tonalIcon(
-              onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ClassFeesPage(student: s))),
-              icon: const Icon(Icons.payments_outlined),
-              label: const Text('Pay class fees'),
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+            const SizedBox(height: 22),
+            StudentHistorySection(key: ValueKey(s.id), student: s),
+            const ProfileHeading('More'),
+            Card(
+              margin: EdgeInsets.zero,
+              child: Column(children: [
+                ProfileActionTile(
+                  icon: Icons.credit_card,
+                  text: 'Replace card (lost card)',
+                  onTap: _busy || !s.isSynced ? null : _replaceCard,
+                ),
+                if (s.isActive && s.isSynced) ...[
+                  const Divider(height: 1),
+                  ProfileActionTile(
+                    icon: Icons.person_off_outlined,
+                    text: 'Make inactive',
+                    color: AppColors.muted,
+                    onTap: _busy ? null : () => _setActive(false),
+                  ),
+                ],
+              ]),
             ),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: () async {
-                final receipt = await showAdmissionPopup(context, s);
-                if (receipt != null && context.mounted) {
-                  await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ReceiptPage(receipt: receipt)));
-                }
-              },
-              icon: const Icon(Icons.receipt_long_outlined),
-              label: const Text('Pay admission'),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
-                foregroundColor: AppColors.navy,
-                side: const BorderSide(color: AppColors.border, width: 1.5),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              ),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: _busy || !s.isSynced ? null : _replaceCard,
-              icon: _busy
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.credit_card),
-              label: const Text('Replace card (lost card)'),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
-                foregroundColor: AppColors.navy,
-                side: const BorderSide(color: AppColors.border, width: 1.5),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              ),
-            ),
-            if (s.isActive && s.isSynced) ...[
-              const SizedBox(height: 4),
-              TextButton.icon(
-                onPressed: _busy ? null : () => _setActive(false),
-                icon: const Icon(Icons.person_off_outlined, size: 18),
-                label: const Text('Make inactive'),
-                style: TextButton.styleFrom(foregroundColor: AppColors.muted),
-              ),
-            ],
           ],
         ),
       ),
@@ -236,24 +217,3 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
   }
 }
 
-class _Row extends StatelessWidget {
-  const _Row(this.label, this.value);
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          SizedBox(width: 120, child: Text(label, style: const TextStyle(color: AppColors.muted))),
-          Expanded(
-            child: Text(value, style: const TextStyle(fontWeight: FontWeight.w500, color: AppColors.navy)),
-          ),
-        ],
-      ),
-    );
-  }
-}
