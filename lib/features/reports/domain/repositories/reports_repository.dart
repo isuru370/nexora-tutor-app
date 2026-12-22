@@ -1,3 +1,4 @@
+import 'package:nexora_tutor/features/reports/data/models/fee_summary.dart';
 import 'package:nexora_tutor/features/reports/data/models/phone_reports.dart';
 import 'package:nexora_tutor/features/reports/data/models/report_file.dart';
 import 'package:nexora_tutor/features/reports/data/models/class_report.dart';
@@ -9,6 +10,9 @@ abstract class ReportsRepository {
   Future<DayAttendance> dayAttendance(DateTime date);
   Future<ClassAttendance> classAttendance(int categoryId, DateTime from, DateTime to);
   Future<DayCollection> dayCollection(DateTime date);
+
+  /// Class fees of a month: expected / collected / due per class
+  Future<FeeSummary> feeSummary(String month);
 
   /// The address of a web report (opened in the app), e.g. /reports/summary
   Future<String> webReportUrl(String path);

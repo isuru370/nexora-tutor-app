@@ -13,11 +13,13 @@ import 'package:nexora_tutor/features/classes/presentation/bloc/classes_cubit.da
 import 'package:nexora_tutor/features/dashboard/data/repositories/dashboard_repository_impl.dart';
 import 'package:nexora_tutor/features/dashboard/domain/usecases/dashboard_usecases.dart';
 import 'package:nexora_tutor/features/dashboard/presentation/pages/dashboard_view.dart';
+import 'package:nexora_tutor/features/reports/domain/usecases/reports_usecases.dart';
 import 'package:nexora_tutor/features/students/domain/usecases/student_usecases.dart';
 import 'package:nexora_tutor/features/students/presentation/bloc/students_cubit.dart';
 
 import 'attendance_test.dart' show MemoryCache;
 import 'dashboard_test.dart' show DashApi;
+import 'phone_reports_test.dart' show FakeReports;
 
 class _Fake {
   @override
@@ -51,6 +53,7 @@ const _session = Session(
 void main() {
   testWidgets('dashboard with the server numbers fits on a phone (no overflow)', (tester) async {
     await sl.reset();
+    sl.registerLazySingleton(() => GetFeeSummary(FakeReports()));
     sl.registerLazySingleton(() => GetDashboard(DashboardRepositoryImpl(remote: DashboardRemoteDataSource(DashApi()), local: DashboardLocalDataSource(MemoryCache()))));
     tester.view.physicalSize = const Size(390 * 3, 2600 * 3);
     tester.view.devicePixelRatio = 3;

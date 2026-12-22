@@ -1,3 +1,4 @@
+import 'package:nexora_tutor/features/reports/data/models/fee_summary.dart';
 import 'package:nexora_tutor/features/reports/data/models/phone_reports.dart';
 import 'package:nexora_tutor/core/network/api_client.dart';
 
@@ -28,4 +29,7 @@ class ReportsRemoteDataSource {
 
   Future<DayCollection> dayCollection(DateTime date) async =>
       DayCollection.fromJson((await _api.get('/reports/day-collection?date=${_day(date)}'))['data'] as Map<String, dynamic>);
+
+  Future<FeeSummary> feeSummary(String month) async =>
+      FeeSummary.fromJson((await _api.get('/reports/fee-summary?month=$month'))['data'] as Map<String, dynamic>);
 }

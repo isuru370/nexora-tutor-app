@@ -1,3 +1,4 @@
+import 'package:nexora_tutor/features/reports/data/models/fee_summary.dart';
 import 'package:nexora_tutor/core/error/failure.dart';
 import 'package:nexora_tutor/features/reports/data/models/phone_reports.dart';
 import 'package:nexora_tutor/features/reports/data/models/report_file.dart';
@@ -60,4 +61,15 @@ class GetDayCollection {
   final ReportsRepository _repository;
 
   Future<DayCollection> call(DateTime date) => _repository.dayCollection(date);
+}
+
+/// Dashboard: class fees of a month (needs internet)
+class GetFeeSummary {
+  const GetFeeSummary(this._repository);
+
+  final ReportsRepository _repository;
+
+  /// [month] any day in the month
+  Future<FeeSummary> call(DateTime month) =>
+      _repository.feeSummary('${month.year}-${month.month.toString().padLeft(2, '0')}');
 }

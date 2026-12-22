@@ -1,0 +1,60 @@
+{
+ "data": {
+  "month": "2026-12",
+  "month_label": "December 2026",
+  "expected": 186500,
+  "collected": 142300,
+  "due": 44200,
+  "students": 96,
+  "classes": [
+   {
+    "category_id": 15,
+    "class_id": 5,
+    "name": "Grade 11 Maths · Theory",
+    "monthly": true,
+    "students": 32,
+    "free": 2,
+    "paid_students": 26,
+    "expected": 60000,
+    "collected": 52000,
+    "due": 8000
+   },
+   {
+    "category_id": 16,
+    "class_id": 5,
+    "name": "Grade 11 Maths · Revision",
+    "monthly": true,
+    "students": 18,
+    "free": 0,
+    "paid_students": 18,
+    "expected": 27000,
+    "collected": 27000,
+    "due": 0
+   },
+   {
+    "category_id": 17,
+    "class_id": 6,
+    "name": "Grade 10 Maths · Theory",
+    "monthly": true,
+    "students": 28,
+    "free": 1,
+    "paid_students": 17,
+    "expected": 54000,
+    "collected": 34000,
+    "due": 20000
+   },
+   {
+    "category_id": 18,
+    "class_id": 7,
+    "name": "A/L Business Studies 2028 · Theory",
+    "monthly": true,
+    "students": 18,
+    "free": 0,
+    "paid_students": 10,
+    "expected": 45500,
+    "collected": 29300,
+    "due": 16200
+   }
+  ]
+ }
+}

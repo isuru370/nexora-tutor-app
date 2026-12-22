@@ -1,3 +1,4 @@
+import 'package:nexora_tutor/features/reports/data/models/fee_summary.dart';
 import 'package:nexora_tutor/features/reports/data/models/phone_reports.dart';
 import 'package:nexora_tutor/core/config/api_config.dart';
 import 'package:nexora_tutor/core/network/api_guard.dart';
@@ -65,4 +66,7 @@ class ReportsRepositoryImpl implements ReportsRepository {
 
   @override
   Future<DayCollection> dayCollection(DateTime date) => guardApi(() => remote.dayCollection(date));
+
+  @override
+  Future<FeeSummary> feeSummary(String month) => guardApi(() => remote.feeSummary(month));
 }

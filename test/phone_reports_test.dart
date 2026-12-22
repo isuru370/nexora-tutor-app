@@ -7,10 +7,12 @@ import 'package:nexora_tutor/features/classes/data/models/tutor_class.dart';
 import 'package:nexora_tutor/features/classes/data/repositories/class_repository_impl.dart';
 import 'package:nexora_tutor/features/classes/domain/usecases/class_usecases.dart';
 import 'package:nexora_tutor/features/reports/data/models/class_report.dart';
+import 'package:nexora_tutor/features/reports/data/models/fee_summary.dart';
 import 'package:nexora_tutor/features/reports/data/models/phone_reports.dart';
 import 'package:nexora_tutor/features/reports/data/models/report_file.dart';
 import 'package:nexora_tutor/features/reports/domain/repositories/reports_repository.dart';
 import 'package:nexora_tutor/features/reports/domain/usecases/reports_usecases.dart';
+import 'package:nexora_tutor/features/dashboard/presentation/widgets/dashboard_fees.dart';
 import 'package:nexora_tutor/features/reports/presentation/pages/class_attendance_page.dart';
 import 'package:nexora_tutor/features/reports/presentation/pages/class_report_page.dart';
 import 'package:nexora_tutor/features/reports/presentation/pages/day_attendance_page.dart';
@@ -50,6 +52,16 @@ final moneyJson = <String, dynamic>{
   ],
 };
 
+final feesJson = <String, dynamic>{
+  'month': '2027-01', 'month_label': 'January 2027', 'expected': 7800, 'collected': 2600, 'due': 5200, 'students': 4,
+  'classes': [
+    {'category_id': 1, 'class_id': 5, 'name': 'Acc 2028 AL · Theory', 'monthly': true, 'students': 4, 'free': 1,
+     'paid_students': 1, 'expected': 7800, 'collected': 2600, 'due': 5200},
+    {'category_id': 2, 'class_id': 6, 'name': 'Grade 6 Maths · Theory', 'monthly': true, 'students': 2, 'free': 0,
+     'paid_students': 2, 'expected': 3000, 'collected': 3000, 'due': 0},
+  ],
+};
+
 class FakeReports implements ReportsRepository {
   bool offline = false;
   final asked = <String>[];
@@ -77,6 +89,15 @@ class FakeReports implements ReportsRepository {
     _check();
     asked.add('money $date');
     return DayCollection.fromJson(moneyJson);
+  }
+
+  FeeSummary? fees;
+
+  @override
+  Future<FeeSummary> feeSummary(String month) async {
+    _check();
+    asked.add('fees $month');
+    return fees ?? FeeSummary.fromJson(feesJson);
   }
 
   @override
@@ -184,5 +205,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('No classes yet.'), findsOneWidget);
+  });
+
+  testWidgets('dashboard class fees: totals, each class, change the month, offline note', (tester) async {
+    sl.registerLazySingleton(() => GetFeeSummary(repo));
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.light(),
+      home: const Scaffold(body: SingleChildScrollView(child: DashFeeSummary())),
+    ));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Rs. 7,800'), findsOneWidget);
+    expect(find.text('Rs. 2,600'), findsOneWidget);
+    expect(find.text('Rs. 5,200'), findsOneWidget);
+    expect(find.text('33% collected · 4 students in classes'), findsOneWidget);
+    expect(find.text('Due Rs. 5,200'), findsOneWidget);
+    expect(find.text('All paid'), findsOneWidget);
+    expect(find.text('Rs. 2,600 of 7,800 · 1/3 paid · 1 free'), findsOneWidget);
+    final now = DateTime.now();
+    expect(repo.asked.last, 'fees ${now.year}-${now.month.toString().padLeft(2, '0')}');
+
+    await tester.tap(find.byKey(const Key('fees-prev')));
+    await tester.pumpAndSettle();
+    final prev = DateTime(now.year, now.month - 1);
+    expect(repo.asked.last, 'fees ${prev.year}-${prev.month.toString().padLeft(2, '0')}');
+
+    repo.offline = true;
+    await tester.tap(find.byKey(const Key('fees-next')));
+    await tester.pumpAndSettle();
+    expect(find.text('Connect to the internet to see class fees.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

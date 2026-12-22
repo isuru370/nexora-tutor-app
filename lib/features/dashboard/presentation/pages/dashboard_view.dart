@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:nexora_tutor/features/dashboard/presentation/widgets/dashboard_fees.dart';
 import 'package:nexora_tutor/features/dashboard/presentation/widgets/dashboard_sms.dart';
 import 'package:nexora_tutor/features/sms_sender/presentation/pages/sms_balance_page.dart';
 import 'package:nexora_tutor/core/di/injection.dart';
@@ -68,6 +69,8 @@ class DashboardView extends StatefulWidget {
 class _DashboardViewState extends State<DashboardView> {
   DashboardData? _data;
   String? _error;
+  /// Pull to refresh: the class fees card loads again
+  int _refreshes = 0;
 
   @override
   void initState() {
@@ -122,6 +125,7 @@ class _DashboardViewState extends State<DashboardView> {
     return RefreshIndicator(
       color: AppColors.cyan,
       onRefresh: () async {
+        setState(() => _refreshes++);
         await Future.wait([context.read<ClassesCubit>().load(), context.read<StudentsCubit>().load(), _load()]);
       },
       child: ListView(
@@ -196,6 +200,10 @@ class _DashboardViewState extends State<DashboardView> {
             const SizedBox(height: 16),
             DashPill(icon: Icons.cloud_off, text: _error!),
           ],
+
+          // Class fees of a month: to come / collected / due, each class
+          const SizedBox(height: 24),
+          DashFeeSummary(key: ValueKey('fees-$_refreshes')),
           const SizedBox(height: 24),
 
           // Today
