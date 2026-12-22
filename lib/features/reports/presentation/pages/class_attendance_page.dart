@@ -1,11 +1,10 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:nexora_tutor/core/di/injection.dart';
 import 'package:nexora_tutor/core/error/failure.dart';
 import 'package:nexora_tutor/core/theme/app_theme.dart';
-import 'package:nexora_tutor/features/classes/presentation/bloc/classes_cubit.dart';
+import 'package:nexora_tutor/features/classes/domain/usecases/class_usecases.dart';
 import 'package:nexora_tutor/features/reports/data/models/phone_reports.dart';
 import 'package:nexora_tutor/features/reports/domain/usecases/reports_usecases.dart';
 import 'package:nexora_tutor/features/reports/presentation/widgets/phone_report_widgets.dart';
@@ -22,7 +21,8 @@ class ClassAttendancePage extends StatefulWidget {
 }
 
 class _ClassAttendancePageState extends State<ClassAttendancePage> {
-  late final List<({int id, String name})> _classes;
+  List<({int id, String name})> _classes = const [];
+  bool _classesLoading = true;
   int? _category;
   _Range _range = _Range.thisMonth;
   late DateTimeRange _dates = _month(0);
@@ -38,12 +38,26 @@ class _ClassAttendancePageState extends State<ClassAttendancePage> {
   @override
   void initState() {
     super.initState();
-    _classes = [
-      for (final c in context.read<ClassesCubit>().state.classes)
-        for (final cat in c.categories)
-          if (cat.id != null) (id: cat.id!, name: '${c.name} · ${cat.name}'),
-    ]..sort((a, b) => a.name.compareTo(b.name));
-    _category = _classes.firstOrNull?.id;
+    _loadClasses();
+  }
+
+  /// The classes from the phone (works from any page, also offline)
+  Future<void> _loadClasses() async {
+    try {
+      final list = (await sl<GetClasses>()()).classes;
+      if (!mounted) return;
+      setState(() => _classes = [
+            for (final c in list)
+              for (final cat in c.categories)
+                if (cat.id != null) (id: cat.id!, name: '${c.name} · ${cat.name}'),
+          ]..sort((a, b) => a.name.compareTo(b.name)));
+    } on Failure catch (f) {
+      if (mounted) setState(() => _error = f.message);
+    } finally {
+      if (mounted) setState(() => _classesLoading = false);
+    }
+    if (!mounted) return;
+    setState(() => _category = _classes.firstOrNull?.id);
     _load();
   }
 
@@ -92,7 +106,9 @@ class _ClassAttendancePageState extends State<ClassAttendancePage> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
           children: [
-            if (_classes.isEmpty)
+            if (_classesLoading)
+              const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
+            else if (_classes.isEmpty)
               const ReportNote(icon: Icons.class_outlined, text: 'Add a class first.')
             else ...[
               DropdownButtonFormField<int>(

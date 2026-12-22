@@ -66,10 +66,13 @@ class _ClassCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         child: InkWell(
           borderRadius: BorderRadius.circular(18),
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute<void>(builder: (_) => ClassDetailPage(tutorClass: c)),
-          ),
+          onTap: () async {
+            // The class page is a new screen (no ClassesCubit there): reload
+            // the list here when it closes, in case the class was edited
+            final cubit = context.read<ClassesCubit>();
+            await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ClassDetailPage(tutorClass: c)));
+            cubit.load();
+          },
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(

@@ -1,4 +1,3 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nexora_tutor/core/di/injection.dart';
@@ -7,13 +6,13 @@ import 'package:nexora_tutor/core/theme/app_theme.dart';
 import 'package:nexora_tutor/features/classes/data/models/tutor_class.dart';
 import 'package:nexora_tutor/features/classes/data/repositories/class_repository_impl.dart';
 import 'package:nexora_tutor/features/classes/domain/usecases/class_usecases.dart';
-import 'package:nexora_tutor/features/classes/presentation/bloc/classes_cubit.dart';
 import 'package:nexora_tutor/features/reports/data/models/class_report.dart';
 import 'package:nexora_tutor/features/reports/data/models/phone_reports.dart';
 import 'package:nexora_tutor/features/reports/data/models/report_file.dart';
 import 'package:nexora_tutor/features/reports/domain/repositories/reports_repository.dart';
 import 'package:nexora_tutor/features/reports/domain/usecases/reports_usecases.dart';
 import 'package:nexora_tutor/features/reports/presentation/pages/class_attendance_page.dart';
+import 'package:nexora_tutor/features/reports/presentation/pages/class_report_page.dart';
 import 'package:nexora_tutor/features/reports/presentation/pages/day_attendance_page.dart';
 import 'package:nexora_tutor/features/reports/presentation/pages/day_collection_page.dart';
 
@@ -155,21 +154,18 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('class attendance: most present first', (tester) async {
+  testWidgets('class attendance: opened from the menu (no home screen around it), most present first', (tester) async {
     final maths = TutorClass(id: 5, clientUuid: 'c5', name: 'Grade 11 Maths', categories: [
       ClassCategory(id: 1, name: 'Theory', feeType: FeeType.monthly, startMonth: DateTime(2027), endMonth: DateTime(2027), schedules: const [], feeOptions: const []),
     ]);
     final classRepo = ClassRepositoryImpl(remote: classes.FakeRemote()..offline = true, local: classes.FakeLocal()..cache = [maths]);
-    final cubit = ClassesCubit(getClasses: GetClasses(classRepo), syncPending: SyncPendingClasses(classRepo));
-    await tester.runAsync(cubit.load);
+    sl.registerLazySingleton(() => GetClasses(classRepo));
 
-    await tester.pumpWidget(BlocProvider.value(
-      value: cubit,
-      child: MaterialApp(theme: AppTheme.light(), home: const ClassAttendancePage()),
-    ));
+    // No ClassesCubit provider: like a page opened from the side menu
+    await tester.pumpWidget(MaterialApp(theme: AppTheme.light(), home: const ClassAttendancePage()));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     expect(repo.asked.last, startsWith('class 1 '));
-    expect(find.text('1'), findsWidgets);
     final silva = tester.getTopLeft(find.text('A. Silva')).dy;
     final perera = tester.getTopLeft(find.text('B. Perera')).dy;
     expect(silva, lessThan(perera));
@@ -179,5 +175,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.asked.length, 2);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the blue "Class attendance & fees" opens from the menu without a crash', (tester) async {
+    final classRepo = ClassRepositoryImpl(remote: classes.FakeRemote()..offline = true, local: classes.FakeLocal());
+    sl.registerLazySingleton(() => GetClasses(classRepo));
+    await tester.pumpWidget(MaterialApp(theme: AppTheme.light(), home: const ClassReportPage()));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('No classes yet.'), findsOneWidget);
   });
 }

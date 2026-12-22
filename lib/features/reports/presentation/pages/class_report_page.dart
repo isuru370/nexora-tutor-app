@@ -7,9 +7,9 @@ import 'package:nexora_tutor/core/files/report_files.dart';
 import 'package:nexora_tutor/core/error/failure.dart';
 import 'package:nexora_tutor/core/theme/app_theme.dart';
 import 'package:nexora_tutor/features/auth/presentation/bloc/auth_cubit.dart';
-import 'package:nexora_tutor/features/classes/presentation/bloc/classes_cubit.dart';
+import 'package:nexora_tutor/features/classes/domain/usecases/class_usecases.dart';
 import 'package:nexora_tutor/features/fees/presentation/pages/class_fees_page.dart';
-import 'package:nexora_tutor/features/students/presentation/bloc/students_cubit.dart';
+import 'package:nexora_tutor/features/students/domain/usecases/student_usecases.dart';
 import 'package:nexora_tutor/features/reports/data/models/class_report.dart';
 import 'package:nexora_tutor/features/reports/domain/usecases/reports_usecases.dart';
 import 'package:nexora_tutor/features/reports/presentation/widgets/class_report_pdf.dart';
@@ -33,7 +33,8 @@ class ClassReportPage extends StatefulWidget {
 }
 
 class _ClassReportPageState extends State<ClassReportPage> {
-  late final List<_Pick> _classes;
+  List<_Pick> _classes = const [];
+  bool _classesLoading = true;
   late final List<(String, String)> _months;
   int? _category;
   late String _month;
@@ -47,11 +48,6 @@ class _ClassReportPageState extends State<ClassReportPage> {
   @override
   void initState() {
     super.initState();
-    _classes = [
-      for (final c in context.read<ClassesCubit>().state.classes)
-        for (final cat in c.categories)
-          if (cat.id != null) (id: cat.id!, name: '${c.name} · ${cat.name}'),
-    ]..sort((a, b) => a.name.compareTo(b.name));
 
     // This month and the 17 before it
     final now = DateTime.now();
@@ -60,7 +56,26 @@ class _ClassReportPageState extends State<ClassReportPage> {
         (DateFormat('yyyy-MM').format(DateTime(now.year, now.month - i)), DateFormat('MMMM yyyy').format(DateTime(now.year, now.month - i))),
     ];
     _month = _months.first.$1;
-    _category = widget.categoryId ?? _classes.firstOrNull?.id;
+    _loadClasses();
+  }
+
+  /// The classes from the phone (works from any page, also offline)
+  Future<void> _loadClasses() async {
+    try {
+      final list = (await sl<GetClasses>()()).classes;
+      if (!mounted) return;
+      setState(() => _classes = [
+            for (final c in list)
+              for (final cat in c.categories)
+                if (cat.id != null) (id: cat.id!, name: '${c.name} · ${cat.name}'),
+          ]..sort((a, b) => a.name.compareTo(b.name)));
+    } on Failure catch (f) {
+      if (mounted) setState(() => _error = f.message);
+    } finally {
+      if (mounted) setState(() => _classesLoading = false);
+    }
+    if (!mounted) return;
+    setState(() => _category = widget.categoryId ?? _classes.firstOrNull?.id);
     if (_category != null) _load();
   }
 
@@ -101,7 +116,9 @@ class _ClassReportPageState extends State<ClassReportPage> {
   }
 
   Future<void> _pay(ReportRow row) async {
-    final student = context.read<StudentsCubit>().state.students.where((s) => s.id == row.studentId).firstOrNull;
+    // From the phone's copy (this page can be opened from any screen)
+    final student = (await sl<GetStudents>()()).students.where((s) => s.id == row.studentId).firstOrNull;
+    if (!mounted) return;
     if (student == null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${row.name} is not on this phone yet.')));
       return;
@@ -143,7 +160,9 @@ class _ClassReportPageState extends State<ClassReportPage> {
             ),
         ],
       ),
-      body: _classes.isEmpty
+      body: _classesLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _classes.isEmpty
           ? const Center(child: Text('No classes yet.', style: TextStyle(color: AppColors.muted)))
           : RefreshIndicator(
               onRefresh: _load,
