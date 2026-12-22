@@ -56,6 +56,7 @@ class DemoApi implements ApiClient {
       '/sessions' => 'sessions',
       '/reports/class' => 'report',
       '/reports/fee-summary' => 'fee-summary',
+      '/reports/monthly-profit' => 'monthly-profit',
       '/attendance/scan' => 'scan',
       '/students/3/fees' => 'fees3',
       _ when p.endsWith('/fees') => 'fees16',

@@ -1,3 +1,4 @@
+import 'package:nexora_tutor/features/reports/data/models/monthly_profit.dart';
 import 'package:nexora_tutor/features/reports/data/models/fee_summary.dart';
 import 'package:nexora_tutor/features/reports/data/models/phone_reports.dart';
 import 'package:nexora_tutor/features/reports/data/models/report_file.dart';
@@ -13,6 +14,11 @@ abstract class ReportsRepository {
 
   /// Class fees of a month: expected / collected / due per class
   Future<FeeSummary> feeSummary(String month);
+
+  /// Monthly profit page and its expenses (need internet)
+  Future<MonthlyProfit> monthlyProfit(String month);
+  Future<Expense> saveExpense(Expense expense);
+  Future<void> deleteExpense(int id);
 
   /// The address of a web report (opened in the app), e.g. /reports/summary
   Future<String> webReportUrl(String path);

@@ -1,3 +1,4 @@
+import 'package:nexora_tutor/features/reports/data/models/monthly_profit.dart';
 import 'package:nexora_tutor/features/reports/data/models/fee_summary.dart';
 import 'package:nexora_tutor/features/reports/data/models/phone_reports.dart';
 import 'package:nexora_tutor/core/config/api_config.dart';
@@ -69,4 +70,13 @@ class ReportsRepositoryImpl implements ReportsRepository {
 
   @override
   Future<FeeSummary> feeSummary(String month) => guardApi(() => remote.feeSummary(month));
+
+  @override
+  Future<MonthlyProfit> monthlyProfit(String month) => guardApi(() => remote.monthlyProfit(month));
+
+  @override
+  Future<Expense> saveExpense(Expense expense) => guardApi(() => remote.saveExpense(expense));
+
+  @override
+  Future<void> deleteExpense(int id) => guardApi(() => remote.deleteExpense(id));
 }

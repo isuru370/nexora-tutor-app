@@ -1,3 +1,4 @@
+import 'package:nexora_tutor/features/reports/data/models/monthly_profit.dart';
 import 'package:nexora_tutor/features/reports/data/models/fee_summary.dart';
 import 'package:nexora_tutor/core/error/failure.dart';
 import 'package:nexora_tutor/features/reports/data/models/phone_reports.dart';
@@ -72,4 +73,49 @@ class GetFeeSummary {
   /// [month] any day in the month
   Future<FeeSummary> call(DateTime month) =>
       _repository.feeSummary('${month.year}-${month.month.toString().padLeft(2, '0')}');
+}
+
+/// Monthly profit: fees per class, money, expenses (needs internet)
+class GetMonthlyProfit {
+  const GetMonthlyProfit(this._repository);
+
+  final ReportsRepository _repository;
+
+  Future<MonthlyProfit> call(DateTime month) =>
+      _repository.monthlyProfit('${month.year}-${month.month.toString().padLeft(2, '0')}');
+}
+
+/// Add or change an expense. Not more than the month's income: [canAdd] is
+/// what is still free this month (the old amount counts back when changing).
+class SaveExpense {
+  const SaveExpense(this._repository);
+
+  final ReportsRepository _repository;
+
+  Future<Expense> call(Expense e, {required double canAdd, double oldAmount = 0}) async {
+    if (e.category.trim().isEmpty) {
+      throw const Failure('Choose what the expense is for.', type: FailureType.validation);
+    }
+    if (e.amount <= 0) {
+      throw const Failure('Enter the amount.', type: FailureType.validation);
+    }
+    if (e.amount > canAdd + oldAmount + 0.009) {
+      throw Failure(
+        'Expenses cannot be more than the income of the month. You can add up to Rs. ${(canAdd + oldAmount).toStringAsFixed(2)}.',
+        type: FailureType.validation,
+      );
+    }
+    return _repository.saveExpense(e);
+  }
+}
+
+class DeleteExpense {
+  const DeleteExpense(this._repository);
+
+  final ReportsRepository _repository;
+
+  Future<void> call(Expense e) async {
+    if (e.id == null) return;
+    await _repository.deleteExpense(e.id!);
+  }
 }

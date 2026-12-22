@@ -257,6 +257,9 @@ void initDependencies() {
   sl.registerLazySingleton(() => GetClassAttendance(sl()));
   sl.registerLazySingleton(() => GetDayCollection(sl()));
   sl.registerLazySingleton(() => GetFeeSummary(sl()));
+  sl.registerLazySingleton(() => GetMonthlyProfit(sl()));
+  sl.registerLazySingleton(() => SaveExpense(sl()));
+  sl.registerLazySingleton(() => DeleteExpense(sl()));
 
   // Reminders (7:00 AM on class days, this phone)
   sl.registerLazySingleton(() => ReminderNotifications());

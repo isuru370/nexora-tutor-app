@@ -1,3 +1,4 @@
+import 'package:nexora_tutor/features/reports/data/models/monthly_profit.dart';
 import 'package:nexora_tutor/features/reports/data/models/fee_summary.dart';
 import 'package:nexora_tutor/features/reports/data/models/phone_reports.dart';
 import 'package:nexora_tutor/core/network/api_client.dart';
@@ -32,4 +33,15 @@ class ReportsRemoteDataSource {
 
   Future<FeeSummary> feeSummary(String month) async =>
       FeeSummary.fromJson((await _api.get('/reports/fee-summary?month=$month'))['data'] as Map<String, dynamic>);
+
+  Future<MonthlyProfit> monthlyProfit(String month) async =>
+      MonthlyProfit.fromJson((await _api.get('/reports/monthly-profit?month=$month'))['data'] as Map<String, dynamic>);
+
+  /// New (no id) or changed expense
+  Future<Expense> saveExpense(Expense e) async {
+    final json = e.id == null ? await _api.post('/expenses', e.toJson()) : await _api.put('/expenses/${e.id}', e.toJson());
+    return Expense.fromJson(json['data'] as Map<String, dynamic>);
+  }
+
+  Future<void> deleteExpense(int id) => _api.delete('/expenses/$id');
 }

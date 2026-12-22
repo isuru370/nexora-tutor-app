@@ -1,0 +1,83 @@
+{
+ "data": {
+  "month": "2026-12",
+  "month_label": "December 2026",
+  "classes": [
+   {
+    "category_id": 15,
+    "name": "Grade 11 Maths · Theory",
+    "students": 32,
+    "free": 2,
+    "expected": 60000,
+    "collected": 52000,
+    "percent": 86.7,
+    "tutor_percent": 100,
+    "institute": 0,
+    "tutor": 52000
+   },
+   {
+    "category_id": 17,
+    "name": "Grade 10 Maths · Theory",
+    "students": 28,
+    "free": 1,
+    "expected": 54000,
+    "collected": 34000,
+    "percent": 63,
+    "tutor_percent": 80,
+    "institute": 6800,
+    "tutor": 27200
+   },
+   {
+    "category_id": 18,
+    "name": "A/L Business Studies 2028 · Theory",
+    "students": 18,
+    "free": 0,
+    "expected": 45500,
+    "collected": 45500,
+    "percent": 100,
+    "tutor_percent": 100,
+    "institute": 0,
+    "tutor": 45500
+   }
+  ],
+  "fees": {
+   "expected": 159500,
+   "collected": 131500,
+   "percent": 82.4
+  },
+  "money": {
+   "class_fees": 131500,
+   "admissions": 6000,
+   "cards": 300,
+   "total": 137800,
+   "institute": 6800,
+   "income": 131000,
+   "expenses": 24500,
+   "profit": 106500
+  },
+  "expenses": [
+   {
+    "id": 3,
+    "date": "2026-12-20",
+    "category": "Printing & tutes",
+    "description": "Paper class",
+    "amount": 4500
+   },
+   {
+    "id": 2,
+    "date": "2026-12-05",
+    "category": "Hall rent",
+    "description": "December",
+    "amount": 20000
+   }
+  ],
+  "expense_categories": [
+   "Hall rent",
+   "Printing & tutes",
+   "Staff salary",
+   "Transport",
+   "Other"
+  ],
+  "can_add": 106500
+ }
+}

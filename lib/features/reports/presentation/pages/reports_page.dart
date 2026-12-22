@@ -5,6 +5,7 @@ import 'package:nexora_tutor/features/reports/presentation/pages/class_attendanc
 import 'package:nexora_tutor/features/reports/presentation/pages/class_report_page.dart';
 import 'package:nexora_tutor/features/reports/presentation/pages/day_attendance_page.dart';
 import 'package:nexora_tutor/features/reports/presentation/pages/day_collection_page.dart';
+import 'package:nexora_tutor/features/reports/presentation/pages/monthly_profit_page.dart';
 import 'package:nexora_tutor/features/reports/presentation/pages/web_report_page.dart';
 
 /// Drawer "Reports": the class sheet on the phone, the rest from the web.
@@ -54,6 +55,13 @@ class ReportsPage extends StatelessWidget {
             title: 'Class attendance',
             subtitle: 'A month or dates: most present first',
             onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const ClassAttendancePage())),
+          ),
+          _Tile(
+            key: const Key('report-monthly-profit'),
+            icon: Icons.account_balance_wallet_outlined,
+            title: 'Monthly profit',
+            subtitle: 'Fees paid %, institute share, expenses, profit · PDF',
+            onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const MonthlyProfitPage())),
           ),
           _Tile(
             key: const Key('report-day-collection'),
