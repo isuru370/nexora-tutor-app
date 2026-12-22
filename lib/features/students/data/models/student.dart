@@ -74,10 +74,13 @@ class Student extends Equatable {
   bool get hasPhoto => photoUrl != null || localPhoto != null;
 
   /// "S. Perera" -> "P"
+  /// For the round picture: "A. Bandaranayake" -> "AB", "H. K. Perera" -> "HP",
+  /// "Kasun" -> "K"
   String get initial {
-    final withoutInitials = initialName.replaceAll(RegExp(r'^([A-Za-z]\.\s*)+'), '').trim();
-    final source = withoutInitials.isEmpty ? initialName.trim() : withoutInitials;
-    return source.isEmpty ? '?' : source[0].toUpperCase();
+    final parts = initialName.split(RegExp(r'[\s.]+')).where((p) => p.isNotEmpty).toList();
+    if (parts.isEmpty) return '?';
+    if (parts.length == 1) return parts.first[0].toUpperCase();
+    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
 
   @override

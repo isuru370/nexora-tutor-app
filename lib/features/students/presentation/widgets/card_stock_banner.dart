@@ -20,7 +20,7 @@ class CardStockBanner extends StatelessWidget {
     final border = stock.low ? AppColors.danger.withValues(alpha: 0.35) : AppColors.border;
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
       decoration: BoxDecoration(
         color: stock.low ? AppColors.danger.withValues(alpha: 0.05) : Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -29,19 +29,17 @@ class CardStockBanner extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
-            children: [
-              Icon(Icons.badge_outlined, color: AppColors.navy, size: 20),
-              SizedBox(width: 8),
-              Text('ID cards', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.navy)),
-            ],
-          ),
-          const SizedBox(height: 10),
           Row(
             children: [
-              _Count('Issued', stock.issued),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(color: AppColors.navyLight, borderRadius: BorderRadius.circular(10)),
+                child: const Icon(Icons.badge_outlined, color: AppColors.navy, size: 18),
+              ),
+              const SizedBox(width: 6),
+              _Count('In stock', stock.free, warn: stock.low, strong: true),
               _Count('Given', stock.given),
-              _Count('In stock', stock.free, warn: stock.low),
+              _Count('Issued', stock.issued),
               _Count('Replaced', stock.replaced),
             ],
           ),
@@ -52,32 +50,25 @@ class CardStockBanner extends StatelessWidget {
   }
 }
 
+/// One small number: "17 / In stock"
 class _Count extends StatelessWidget {
-  const _Count(this.label, this.value, {this.warn = false});
+  const _Count(this.label, this.value, {this.warn = false, this.strong = false});
 
   final String label;
   final int value;
   final bool warn;
+  final bool strong;
 
   @override
   Widget build(BuildContext context) {
-    final color = warn ? AppColors.danger : AppColors.navy;
+    final color = warn ? AppColors.danger : (strong ? AppColors.cyanDark : AppColors.navy);
 
     return Expanded(
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 3),
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          color: warn ? AppColors.danger.withValues(alpha: 0.1) : AppColors.navyLight,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          children: [
-            Text('$value', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: color)),
-            const SizedBox(height: 2),
-            Text(label, style: const TextStyle(fontSize: 11, color: AppColors.muted)),
-          ],
-        ),
+      child: Column(
+        children: [
+          Text('$value', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: color)),
+          Text(label, style: const TextStyle(fontSize: 10.5, color: AppColors.muted)),
+        ],
       ),
     );
   }

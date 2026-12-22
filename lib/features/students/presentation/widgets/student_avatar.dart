@@ -7,7 +7,7 @@ import 'package:nexora_tutor/core/storage/token_storage.dart';
 import 'package:nexora_tutor/core/theme/app_theme.dart';
 import 'package:nexora_tutor/features/students/data/models/student.dart';
 
-/// Round photo, or the first letter when there is no photo.
+/// Round photo, or the initials ("AB") when there is no photo.
 /// Server photos need the login token; offline photos come from the phone.
 class StudentAvatar extends StatelessWidget {
   const StudentAvatar({super.key, required this.student, this.size = 44});
@@ -17,14 +17,14 @@ class StudentAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final letter = Center(
+    // The same soft colour for a student every time (from the name)
+    final (bg, fg) = _colors[student.initialName.codeUnits.fold(0, (a, b) => a + b) % _colors.length];
+    final letter = Container(
+      color: bg,
+      alignment: Alignment.center,
       child: Text(
         student.initial,
-        style: TextStyle(
-          fontSize: size * 0.4,
-          fontWeight: FontWeight.w700,
-          color: AppColors.cyanDark,
-        ),
+        style: TextStyle(fontSize: size * 0.36, fontWeight: FontWeight.w800, color: fg, letterSpacing: 0.5),
       ),
     );
 
@@ -45,9 +45,18 @@ class StudentAvatar extends StatelessWidget {
       child: Container(
         width: size,
         height: size,
-        color: AppColors.cyanLight,
+        color: AppColors.navyLight,
         child: image ?? letter,
       ),
     );
   }
 }
+
+const _colors = [
+  (Color(0xFFD9F4F8), Color(0xFF1D87A2)), // cyan
+  (Color(0xFFE3E9FB), Color(0xFF3B5BBA)), // blue
+  (Color(0xFFDDF3E8), Color(0xFF1F8A5B)), // green
+  (Color(0xFFFBEBD9), Color(0xFFB4630E)), // orange
+  (Color(0xFFF1E4F7), Color(0xFF8443A8)), // purple
+  (Color(0xFFF9E1E4), Color(0xFFB83A4B)), // rose
+];
