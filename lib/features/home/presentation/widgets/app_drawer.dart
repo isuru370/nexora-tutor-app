@@ -106,140 +106,41 @@ class AppDrawer extends StatelessWidget {
                   selected: selected == 0,
                   onTap: () => _go(context, 0),
                 ),
-                DrawerItem(
-                  icon: Icons.qr_code_scanner,
-                  label: 'Attendance',
-                  selected: false,
-                  onTap: () {
-                    Navigator.pop(context);
-                    onAttendance();
-                  },
-                ),
-                DrawerItem(
-                  icon: Icons.payments_outlined,
-                  label: 'Class fees',
-                  selected: false,
-                  onTap: () {
-                    Navigator.pop(context);
-                    onClassFees();
-                  },
-                ),
-                DrawerItem(
-                  icon: Icons.group_add_outlined,
-                  label: 'Add to class',
-                  selected: false,
-                  onTap: () {
-                    Navigator.pop(context);
-                    onAddToClass();
-                  },
-                ),
-                DrawerItem(
-                  icon: Icons.calendar_month_outlined,
-                  label: 'Schedule',
-                  selected: false,
-                  onTap: () {
-                    Navigator.pop(context);
-                    onSchedule();
-                  },
-                ),
-                DrawerItem(
-                  icon: Icons.bar_chart_rounded,
-                  label: 'Reports',
-                  selected: false,
-                  onTap: () {
-                    Navigator.pop(context);
-                    onReports();
-                  },
-                ),
-                DrawerItem(
-                  icon: Icons.class_outlined,
-                  label: 'Classes',
-                  selected: selected == 1,
-                  onTap: () => _go(context, 1),
-                ),
-                DrawerItem(
-                  icon: Icons.groups_outlined,
-                  label: 'Students',
-                  selected: selected == 2,
-                  onTap: () => _go(context, 2),
-                ),
-                DrawerItem(
-                  icon: Icons.pending_actions_outlined,
-                  label: 'Unpaid admissions',
-                  selected: false,
-                  onTap: () {
-                    Navigator.pop(context);
-                    onUnpaid();
-                  },
-                ),
-                DrawerItem(
-                  icon: Icons.credit_card,
-                  label: 'Replace card',
-                  selected: false,
-                  onTap: () {
-                    Navigator.pop(context);
-                    onReplaceCard();
-                  },
-                ),
 
-                const SizedBox(height: 8),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(28, 8, 20, 4),
-                  child: Text('ACCOUNT', style: TextStyle(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1)),
-                ),
-                DrawerItem(
-                  icon: Icons.manage_accounts_outlined,
-                  label: 'My profile',
-                  selected: false,
-                  badge: session.user.needsEmailCheck,
-                  onTap: () {
-                    Navigator.pop(context);
-                    onProfile();
-                  },
-                ),
-                if (session.user.isOwner)
-                  DrawerItem(
-                    icon: Icons.receipt_long_outlined,
-                    label: 'Admissions',
-                    selected: false,
-                    onTap: () {
-                      Navigator.pop(context);
-                      onAdmissions();
-                    },
-                  ),
-                if (session.user.isOwner)
-                  DrawerItem(
-                    icon: Icons.settings_outlined,
-                    label: 'Settings',
-                    selected: false,
-                    onTap: () {
-                      Navigator.pop(context);
-                      onSettings();
-                    },
-                  ),
-                if (session.user.isOwner)
-                  DrawerItem(
-                    icon: Icons.sms_outlined,
-                    label: 'SMS Sender ID',
-                    selected: false,
-                    badge: session.tenant.smsSenderStatus == 'payment',
-                    onTap: () {
-                      Navigator.pop(context);
-                      onSmsSender();
-                    },
-                  ),
+                // Every class day
+                const DrawerSection('Class day'),
+                _open(context, Icons.qr_code_scanner, 'Attendance', onAttendance),
+                _open(context, Icons.payments_outlined, 'Class fees', onClassFees),
+                _open(context, Icons.calendar_month_outlined, 'Schedule', onSchedule),
+
+                // Students and classes
+                const DrawerSection('Students & classes'),
+                DrawerItem(icon: Icons.groups_outlined, label: 'Students', selected: selected == 2, onTap: () => _go(context, 2)),
+                DrawerItem(icon: Icons.class_outlined, label: 'Classes', selected: selected == 1, onTap: () => _go(context, 1)),
+                _open(context, Icons.group_add_outlined, 'Add to class', onAddToClass),
+                _open(context, Icons.credit_card, 'Replace card', onReplaceCard),
+
+                // Money
+                const DrawerSection('Money & reports'),
+                _open(context, Icons.bar_chart_rounded, 'Reports', onReports),
+                _open(context, Icons.pending_actions_outlined, 'Unpaid admissions', onUnpaid),
+                if (session.user.isOwner) _open(context, Icons.receipt_long_outlined, 'Admissions', onAdmissions),
                 if (session.tenant.smsSenderStatus == 'approved')
-                  DrawerItem(
-                    icon: Icons.account_balance_wallet_outlined,
-                    label: 'SMS balance · ${session.tenant.smsBalance}',
-                    selected: false,
+                  _open(
+                    context,
+                    Icons.account_balance_wallet_outlined,
+                    'SMS balance · ${session.tenant.smsBalance}',
+                    () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SmsBalancePage())),
                     badge: session.tenant.smsBalance < 50,
-                    onTap: () {
-                      Navigator.pop(context);
-                      Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SmsBalancePage()));
-                    },
                   ),
 
+                // Account
+                const DrawerSection('Account'),
+                _open(context, Icons.manage_accounts_outlined, 'My profile', onProfile, badge: session.user.needsEmailCheck),
+                if (session.user.isOwner) _open(context, Icons.settings_outlined, 'Settings', onSettings),
+                if (session.user.isOwner)
+                  _open(context, Icons.sms_outlined, 'SMS Sender ID', onSmsSender, badge: session.tenant.smsSenderStatus == 'payment'),
+                const SizedBox(height: 8),
                 ],
               ),
             ),
@@ -283,6 +184,18 @@ class AppDrawer extends StatelessWidget {
       ),
     );
   }
+
+  /// A menu row that closes the menu and opens a page
+  Widget _open(BuildContext context, IconData icon, String label, VoidCallback onTap, {bool badge = false}) => DrawerItem(
+        icon: icon,
+        label: label,
+        selected: false,
+        badge: badge,
+        onTap: () {
+          Navigator.pop(context);
+          onTap();
+        },
+      );
 
   void _go(BuildContext context, int tab) {
     Navigator.pop(context);

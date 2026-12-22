@@ -28,6 +28,9 @@ class _WebReportPageState extends State<WebReportPage> {
   WebViewController? _web;
   String? _error;
   int _progress = 0;
+
+  /// A page is loading: first open, or a filter changed (month, class ...)
+  bool _pageLoading = true;
   bool _saving = false;
   String? _step;
 
@@ -38,15 +41,21 @@ class _WebReportPageState extends State<WebReportPage> {
   }
 
   Future<void> _open() async {
-    setState(() => (_error = null, _web = null));
+    setState(() => (_error = null, _web = null, _pageLoading = true));
     try {
       final url = await sl<GetWebReportUrl>()(widget.path);
       final web = WebViewController()
         ..setJavaScriptMode(JavaScriptMode.unrestricted)
         ..setBackgroundColor(AppColors.background)
         ..setNavigationDelegate(NavigationDelegate(
+          onPageStarted: (_) {
+            if (mounted) setState(() => (_pageLoading = true, _progress = 0));
+          },
           onProgress: (p) {
             if (mounted) setState(() => _progress = p);
+          },
+          onPageFinished: (_) {
+            if (mounted) setState(() => _pageLoading = false);
           },
           onWebResourceError: (e) {
             if (e.isForMainFrame == true && mounted) setState(() => _error = 'The page could not open. Check the internet and try again.');
@@ -166,9 +175,42 @@ class _WebReportPageState extends State<WebReportPage> {
                 ]),
               ),
             )
-          : web == null
-              ? const Center(child: CircularProgressIndicator())
-              : WebViewWidget(controller: web),
+          : Stack(children: [
+              if (web != null) Positioned.fill(child: WebViewWidget(controller: web)),
+              // Loading the report: say so (the page can take a few seconds)
+              if (web == null || _pageLoading)
+                Positioned.fill(child: _Loading(progress: web == null ? null : _progress, title: widget.title)),
+            ]),
+    );
+  }
+}
+
+/// "Loading the report…" over the page
+class _Loading extends StatelessWidget {
+  const _Loading({required this.progress, required this.title});
+
+  /// 0..100, null = still getting the link
+  final int? progress;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: AppColors.background,
+      child: Center(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const SizedBox(width: 44, height: 44, child: CircularProgressIndicator(strokeWidth: 3.5)),
+          const SizedBox(height: 18),
+          Text('Loading $title…',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.navy)),
+          const SizedBox(height: 6),
+          Text(
+            progress == null || progress == 0 ? 'Please wait a moment' : '$progress%',
+            style: const TextStyle(color: AppColors.muted),
+          ),
+        ]),
+      ),
     );
   }
 }

@@ -58,3 +58,19 @@ class DrawerItem extends StatelessWidget {
     );
   }
 }
+
+/// A small heading between groups of the menu: "CLASS DAY"
+class DrawerSection extends StatelessWidget {
+  const DrawerSection(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(28, 18, 20, 6),
+        child: Text(
+          text.toUpperCase(),
+          style: const TextStyle(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.2),
+        ),
+      );
+}
