@@ -95,6 +95,15 @@ void main() {
     expect(bytes.length, greaterThan(1000));
   });
 
+  test('attendance only and fees only PDFs are made too', () async {
+    final r = await repo.classMonth(12, '2027-01');
+    for (final part in [ClassSheet.attendance, ClassSheet.fees]) {
+      final bytes = await buildClassReportPdf(r, tutor: 'Success Academy', now: DateTime(2027, 1, 20), part: part);
+      expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    }
+    expect(classSheetTitle(ClassSheet.fees), 'Class fees');
+  });
+
   testWidgets('reports menu: the class sheet first, quick reports, web reports in groups', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: ReportsPage()));
     expect(find.text('Class attendance & fees'), findsOneWidget);

@@ -44,6 +44,7 @@ class _ClassReportPageState extends State<ClassReportPage> {
   bool _loading = false;
   bool _sharing = false;
   _Show _show = _Show.all;
+  ClassSheet _part = ClassSheet.both;
 
   @override
   void initState() {
@@ -98,8 +99,8 @@ class _ClassReportPageState extends State<ClassReportPage> {
     if (r == null) return;
     setState(() => _sharing = true);
     try {
-      final bytes = await buildClassReportPdf(r, tutor: context.read<AuthCubit>().state.session?.tenant.name);
-      final name = safeFileName('${r.title} ${r.monthLabel}');
+      final bytes = await buildClassReportPdf(r, tutor: context.read<AuthCubit>().state.session?.tenant.name, part: _part);
+      final name = safeFileName('${_part == ClassSheet.both ? '' : _part == ClassSheet.fees ? 'Fees ' : 'Attendance '}${r.title} ${r.monthLabel}');
       debugPrint('REPORT FILE: class PDF ${bytes.length} bytes');
       // The spinner stops; the share / print screen stays as long as needed
       if (mounted) setState(() => _sharing = false);
@@ -142,7 +143,7 @@ class _ClassReportPageState extends State<ClassReportPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Class attendance & fees'),
+        title: Text(classSheetTitle(_part)),
         actions: [
           if (_sharing)
             const Padding(
@@ -166,79 +167,90 @@ class _ClassReportPageState extends State<ClassReportPage> {
       body: _classesLoading
           ? const Center(child: CircularProgressIndicator())
           : _classes.isEmpty
-          ? const Center(child: Text('No classes yet.', style: TextStyle(color: AppColors.muted)))
-          : RefreshIndicator(
-              onRefresh: _load,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-                children: [
-                  DropdownButtonFormField<int>(
-                    value: _category,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Class', prefixIcon: Icon(Icons.class_outlined)),
-                    items: [for (final c in _classes) DropdownMenuItem(value: c.id, child: Text(c.name, overflow: TextOverflow.ellipsis))],
-                    onChanged: (v) {
-                      setState(() => _category = v);
-                      _load();
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                  DropdownButtonFormField<String>(
-                    value: _month,
-                    decoration: const InputDecoration(labelText: 'Month', prefixIcon: Icon(Icons.calendar_month_outlined)),
-                    items: [for (final m in _months) DropdownMenuItem(value: m.$1, child: Text(m.$2))],
-                    onChanged: (v) {
-                      setState(() => _month = v ?? _month);
-                      _load();
-                    },
-                  ),
-                  const SizedBox(height: 14),
-                  if (_loading && r == null)
-                    const Padding(padding: EdgeInsets.only(top: 40), child: Center(child: CircularProgressIndicator()))
-                  else if (_error != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 24),
-                      child: Column(children: [
-                        Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.danger)),
-                        TextButton(onPressed: _load, child: const Text('Try again')),
-                      ]),
-                    )
-                  else if (r != null) ...[
-                    if (r.offline)
-                      const Padding(
-                        padding: EdgeInsets.only(bottom: 10),
-                        child: Text('No internet: the copy saved when you last opened this.',
-                            style: TextStyle(fontSize: 12, color: AppColors.warning)),
+              ? const Center(child: Text('No classes yet.', style: TextStyle(color: AppColors.muted)))
+              : RefreshIndicator(
+                  onRefresh: _load,
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+                    children: [
+                      DropdownButtonFormField<int>(
+                        value: _category,
+                        isExpanded: true,
+                        decoration: const InputDecoration(labelText: 'Class', prefixIcon: Icon(Icons.class_outlined)),
+                        items: [for (final c in _classes) DropdownMenuItem(value: c.id, child: Text(c.name, overflow: TextOverflow.ellipsis))],
+                        onChanged: (v) {
+                          setState(() => _category = v);
+                          _load();
+                        },
                       ),
-                    if (_loading) const LinearProgressIndicator(minHeight: 2),
-                    ReportSummary(report: r),
-                    const SizedBox(height: 14),
-                    SegmentedButton<_Show>(
-                      segments: [
-                        ButtonSegment(value: _Show.all, label: Text('All ${r.rows.length}')),
-                        ButtonSegment(
-                          value: _Show.unpaid,
-                          label: Text('Unpaid ${(r.counts[ReportStatus.unpaid] ?? 0) + (r.counts[ReportStatus.part] ?? 0)}'),
-                        ),
-                        ButtonSegment(value: _Show.cameNotPaid, label: Text('Present, not paid ${r.alerts}')),
+                      const SizedBox(height: 10),
+                      DropdownButtonFormField<String>(
+                        value: _month,
+                        decoration: const InputDecoration(labelText: 'Month', prefixIcon: Icon(Icons.calendar_month_outlined)),
+                        items: [for (final m in _months) DropdownMenuItem(value: m.$1, child: Text(m.$2))],
+                        onChanged: (v) {
+                          setState(() => _month = v ?? _month);
+                          _load();
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      SegmentedButton<ClassSheet>(
+                        segments: const [
+                          ButtonSegment(value: ClassSheet.both, label: Text('Both')),
+                          ButtonSegment(value: ClassSheet.attendance, label: Text('Attendance')),
+                          ButtonSegment(value: ClassSheet.fees, label: Text('Fees')),
+                        ],
+                        selected: {_part},
+                        showSelectedIcon: false,
+                        onSelectionChanged: (s) => setState(() => (_part = s.first, _show = _Show.all)),
+                      ),
+                      const SizedBox(height: 14),
+                      if (_loading && r == null)
+                        const Padding(padding: EdgeInsets.only(top: 40), child: Center(child: CircularProgressIndicator()))
+                      else if (_error != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 24),
+                          child: Column(children: [
+                            Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.danger)),
+                            TextButton(onPressed: _load, child: const Text('Try again')),
+                          ]),
+                        )
+                      else if (r != null) ...[
+                        if (r.offline)
+                          const Padding(
+                            padding: EdgeInsets.only(bottom: 10),
+                            child: Text('No internet: the copy saved when you last opened this.',
+                                style: TextStyle(fontSize: 12, color: AppColors.warning)),
+                          ),
+                        if (_loading) const LinearProgressIndicator(minHeight: 2),
+                        ReportSummary(report: r, part: _part),
+                        const SizedBox(height: 14),
+                        if (_part != ClassSheet.attendance)
+                          SegmentedButton<_Show>(
+                            segments: [
+                              ButtonSegment(value: _Show.all, label: Text('All ${r.rows.length}')),
+                              ButtonSegment(
+                                value: _Show.unpaid,
+                                label: Text('Unpaid ${(r.counts[ReportStatus.unpaid] ?? 0) + (r.counts[ReportStatus.part] ?? 0)}'),
+                              ),
+                              if (_part == ClassSheet.both) ButtonSegment(value: _Show.cameNotPaid, label: Text('Present, not paid ${r.alerts}')),
+                            ],
+                            selected: {_show},
+                            showSelectedIcon: false,
+                            onSelectionChanged: (s) => setState(() => _show = s.first),
+                          ),
+                        const SizedBox(height: 10),
+                        if (rows.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.only(top: 24),
+                            child: Text('Nobody here.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted)),
+                          )
+                        else
+                          for (final row in rows) ReportStudentRow(row: row, days: r.days, part: _part, onPay: () => _pay(row)),
                       ],
-                      selected: {_show},
-                      showSelectedIcon: false,
-                      onSelectionChanged: (s) => setState(() => _show = s.first),
-                    ),
-                    const SizedBox(height: 10),
-                    if (rows.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 24),
-                        child: Text('Nobody here.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted)),
-                      )
-                    else
-                      for (final row in rows) ReportStudentRow(row: row, days: r.days, onPay: () => _pay(row)),
-                  ],
-                ],
-              ),
-            ),
+                    ],
+                  ),
+                ),
     );
   }
 }
-
