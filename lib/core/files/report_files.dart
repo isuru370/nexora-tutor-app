@@ -26,12 +26,28 @@ Future<void> sharePdfAsImages(Uint8List pdf, String name, {String? text, double 
   var page = 0;
   await for (final raster in Printing.raster(pdf, dpi: dpi)) {
     page++;
-    final png = await raster.toPng();
+    final png = await onWhite(raster).toPng();
     final path = await saveTemp(png, '${name}_page$page.png');
     files.add(XFile(path, mimeType: 'image/png'));
   }
   if (files.isEmpty) throw StateError('The PDF has no pages');
   await SharePlus.instance.share(ShareParams(files: files, text: text));
+}
+
+/// A PDF page has no background (see-through): WhatsApp shows it on black
+/// and the black text is lost. Put the page on white.
+PdfRaster onWhite(PdfRaster page) {
+  final px = Uint8List.fromList(page.pixels);
+  for (var i = 0; i < px.length; i += 4) {
+    final a = px[i + 3];
+    if (a == 255) continue;
+    // Straight RGBA: colour * a + white * (1 - a)
+    for (var k = 0; k < 3; k++) {
+      px[i + k] = (px[i + k] * a + 255 * (255 - a)) ~/ 255;
+    }
+    px[i + 3] = 255;
+  }
+  return PdfRaster(page.width, page.height, px);
 }
 
 /// The phone's print screen: print, or "Save as PDF" to the phone
