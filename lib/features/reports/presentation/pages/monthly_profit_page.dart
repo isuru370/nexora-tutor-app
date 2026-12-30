@@ -111,6 +111,8 @@ class _MonthlyProfitPageState extends State<MonthlyProfitPage> {
       if (mounted) setState(() => _sharing = false);
       if (action == 'share') {
         await shareFile(bytes, '$name.pdf', 'application/pdf', text: 'Monthly profit · ${d.monthLabel}');
+      } else if (action == 'image') {
+        await sharePdfAsImages(bytes, name, text: 'Monthly profit · ${d.monthLabel}');
       } else {
         await printOrSavePdf(bytes, name);
       }
@@ -141,6 +143,7 @@ class _MonthlyProfitPageState extends State<MonthlyProfitPage> {
                     onSelected: _pdf,
                     itemBuilder: (_) => const [
                       PopupMenuItem(value: 'share', child: ListTile(leading: Icon(Icons.share), title: Text('Share PDF'))),
+                      PopupMenuItem(value: 'image', child: ListTile(leading: Icon(Icons.image_outlined), title: Text('Share as picture'))),
                       PopupMenuItem(value: 'save', child: ListTile(leading: Icon(Icons.download), title: Text('Save / print PDF'))),
                     ],
                   ),

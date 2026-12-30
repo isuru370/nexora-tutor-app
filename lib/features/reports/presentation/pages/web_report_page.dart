@@ -102,12 +102,14 @@ class _WebReportPageState extends State<WebReportPage> {
       final name = f.name;
       final mime = f.mime;
 
-      step = action == 'save' ? 'Opening print' : 'Opening share';
+      step = switch (action) { 'save' => 'Opening print', 'image' => 'Making the pictures', _ => 'Opening share' };
       _stepTo('$step…');
       // The spinner stops here; the share / print screen stays open as long as needed
       if (mounted) setState(() => _saving = false);
       if (action == 'save') {
         await printOrSavePdf(Uint8List.fromList(bytes), name.replaceAll('.pdf', ''));
+      } else if (action == 'image') {
+        await sharePdfAsImages(Uint8List.fromList(bytes), name.replaceAll('.pdf', ''), text: widget.title);
       } else {
         await shareFile(bytes, name, mime, text: widget.title);
       }
@@ -142,6 +144,7 @@ class _WebReportPageState extends State<WebReportPage> {
               onSelected: _file,
               itemBuilder: (_) => const [
                 PopupMenuItem(value: 'share', child: ListTile(leading: Icon(Icons.picture_as_pdf_outlined), title: Text('Share PDF'))),
+                PopupMenuItem(value: 'image', child: ListTile(leading: Icon(Icons.image_outlined), title: Text('Share as picture'))),
                 PopupMenuItem(value: 'save', child: ListTile(leading: Icon(Icons.print_outlined), title: Text('Save / print PDF'))),
                 PopupMenuItem(value: 'excel', child: ListTile(leading: Icon(Icons.table_view_outlined), title: Text('Share Excel'))),
               ],

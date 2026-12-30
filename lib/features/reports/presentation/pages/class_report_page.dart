@@ -105,6 +105,8 @@ class _ClassReportPageState extends State<ClassReportPage> {
       if (mounted) setState(() => _sharing = false);
       if (action == 'share') {
         await shareFile(bytes, '$name.pdf', 'application/pdf', text: '${r.title} · ${r.monthLabel}');
+      } else if (action == 'image') {
+        await sharePdfAsImages(bytes, name, text: '${r.title} · ${r.monthLabel}');
       } else {
         await printOrSavePdf(bytes, name);
       }
@@ -155,6 +157,7 @@ class _ClassReportPageState extends State<ClassReportPage> {
               onSelected: _share,
               itemBuilder: (_) => const [
                 PopupMenuItem(value: 'share', child: ListTile(leading: Icon(Icons.picture_as_pdf_outlined), title: Text('Share PDF'))),
+                PopupMenuItem(value: 'image', child: ListTile(leading: Icon(Icons.image_outlined), title: Text('Share as picture'))),
                 PopupMenuItem(value: 'save', child: ListTile(leading: Icon(Icons.print_outlined), title: Text('Save / print PDF'))),
               ],
             ),
